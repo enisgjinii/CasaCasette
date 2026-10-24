@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { validateConfiguration } from '@/domain/validation/validate'
 import { TEMPLATES, TEMPLATE_CONFIGS, instantiateTemplate } from './templates'
+import { presetOf } from './openingCatalog'
 
 describe('starting templates', () => {
   it('exposes one descriptor and one configuration per template id', () => {
@@ -14,6 +15,12 @@ describe('starting templates', () => {
     const report = validateConfiguration(cfg)
     expect(report.issues.filter((i) => i.severity === 'error')).toEqual([])
     expect(report.openingIssues).toEqual({})
+  })
+
+  it('keeps the 237 × 209 garage door facing outwards', () => {
+    const p = presetOf('door-garage')
+    expect([Math.round(p.widthM * 100), Math.round(p.heightM * 100)]).toEqual([237, 209])
+    expect(p.model?.rotate180).toBe(true)
   })
 
   it('instantiates a fresh project id so templates never collide in the library', () => {

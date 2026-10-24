@@ -1,7 +1,8 @@
 import { Canvas, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
-import { useDeferredValue, useEffect } from 'react'
+import { useDeferredValue, useEffect, useMemo } from 'react'
 import * as THREE from 'three'
+import { extensionPlanBounds } from '@/domain/geometry/extension'
 import { totalHeight } from '@/domain/geometry/roofs'
 import { validateConfiguration } from '@/domain/validation/validate'
 import type { Props } from './sceneProps'
@@ -40,6 +41,11 @@ export default function Scene({
   const deferred = useDeferredValue(config)
   const validation = validateConfiguration(deferred)
   const totalH = totalHeight(deferred)
+  // Frame the camera on everything that is actually visible, extension included.
+  const bounds = useMemo(
+    () => (deferred.extension ? extensionPlanBounds(deferred, deferred.extension) : undefined),
+    [deferred],
+  )
 
   return (
     <Canvas
@@ -117,6 +123,7 @@ export default function Scene({
         animate={!reduced}
         autoRotate={autoRotate && !reduced}
         enabled={interactive}
+        bounds={bounds}
       />
     </Canvas>
   )

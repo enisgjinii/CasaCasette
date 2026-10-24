@@ -5,6 +5,7 @@ import { WALL_IDS, type ExtensionConfig, type OpeningVariant, type WallId } from
 import { snapOffset, type Snap } from '@/domain/cabin/operations'
 import { editExtension, type ExtensionEditMode } from '@/domain/cabin/extensionEdit'
 import { cornerLogEnds, cornerPlanRects, cornerProjectionM } from '@/domain/geometry/corners'
+import { extensionPlanPoints } from '@/domain/geometry/extension'
 import { findFreeOffset } from '@/domain/geometry/openings'
 import { nearestWall, planPoint, planToWallLocal } from '@/domain/geometry/plan'
 import { wallFrame, wallLength } from '@/domain/geometry/walls'
@@ -72,12 +73,33 @@ export function PlanView() {
   const vt = Math.max(wallCm, 9) // schematic wall thickness in the plan
   const o = config.roof.overhangM * CM
 
+  /** Everything that must stay in view: cabin, roof outline and the optional extension. */
+  const planBounds = useMemo(() => {
+    let minX = -o
+    let maxX = W + o
+    let minY = -o
+    let maxY = D + o
+    if (config.extension) {
+      for (const [x, y] of extensionPlanPoints(config, config.extension)) {
+        minX = Math.min(minX, x * CM)
+        maxX = Math.max(maxX, x * CM)
+        minY = Math.min(minY, y * CM)
+        maxY = Math.max(maxY, y * CM)
+      }
+    }
+    return { minX, minY, width: maxX - minX, height: maxY - minY }
+  }, [config, W, D, o])
+
   const fit = useCallback((): PlanViewport => {
-    const padX = 190
-    const padY = 150
-    const s = clampScale(Math.min(size.w / (W + 2 * padX), size.h / (D + 2 * padY)))
-    return { s, x: (size.w - W * s) / 2, y: (size.h - D * s) / 2 }
-  }, [size.w, size.h, W, D])
+    const padX = 120
+    const padY = 100
+    const s = clampScale(Math.min(size.w / (planBounds.width + 2 * padX), size.h / (planBounds.height + 2 * padY)))
+    return {
+      s,
+      x: (size.w - planBounds.width * s) / 2 - planBounds.minX * s,
+      y: (size.h - planBounds.height * s) / 2 - planBounds.minY * s,
+    }
+  }, [size.w, size.h, planBounds])
 
   const vp = stored ?? fit()
 
@@ -94,6 +116,16 @@ export function PlanView() {
     scaleAbout(zoom.kind === 'in' ? 1.25 : 0.8, size.w / 2, size.h / 2)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoom])
+
+  // Re-frame when another project is opened or an extension appears/disappears: its footprint can
+  // be much larger than the cabin, and the stored viewport belongs to the previous design.
+  const fittedKey = useRef('')
+  useEffect(() => {
+    const key = `${config.id}:${config.extension ? 'ext' : 'plain'}`
+    if (fittedKey.current === key || size.w === 0) return
+    fittedKey.current = key
+    setPlanViewport(fit())
+  }, [config.id, config.extension, fit, setPlanViewport, size.w])
 
   const current = useRef(vp)
   current.current = vp

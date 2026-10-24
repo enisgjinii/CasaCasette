@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeConfig } from '@/tests/helpers'
-import { createDefaultExtension, clampExtension } from './operations'
+import { createDefaultExtension, clampExtension, connectedExtensionPitch, EXTENSION_HEADROOM_M } from './operations'
 import { calculateQuantities } from '@/domain/geometry/quantities'
 import { validateConfiguration } from '@/domain/validation/validate'
 import { parseCabinConfig } from './schema'
@@ -38,6 +38,25 @@ describe('extension', () => {
     const pa = calculateEstimate(a, pricing).totalCents
     const pb = calculateEstimate(b, pricing).totalCents
     expect(pb).toBeGreaterThan(pa)
+  })
+
+  it('derives a connected pitch that keeps headroom at every depth', () => {
+    const cfg = makeConfig({ dimensions: { widthM: 6, depthM: 4, wallHeightM: 2.4 }, openings: [] })
+    for (const depthM of [0.8, 1.2, 2, 3, 4, 6]) {
+      const pitch = connectedExtensionPitch(cfg, depthM)
+      expect(pitch).toBeGreaterThanOrEqual(0)
+      expect(pitch).toBeLessThanOrEqual(15)
+      const clearance = cfg.dimensions.wallHeightM - depthM * Math.tan((pitch * Math.PI) / 180)
+      expect(clearance).toBeGreaterThanOrEqual(EXTENSION_HEADROOM_M - 0.02)
+    }
+  })
+
+  it('re-derives the pitch when the extension depth changes, unless the roof is independent', () => {
+    const cfg = makeConfig({ openings: [] })
+    const ext = clampExtension(cfg, { ...createDefaultExtension(cfg, 'veranda', 'front'), depthM: 2 })
+    expect(ext.roofPitchDeg).toBe(connectedExtensionPitch(cfg, 2))
+    const independent = clampExtension(cfg, { ...ext, depthM: 3, roofIndependent: true, roofPitchDeg: 20 })
+    expect(independent.roofPitchDeg).toBe(20)
   })
 
   it('reports invalid attachment states', () => {

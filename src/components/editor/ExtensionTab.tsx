@@ -85,14 +85,21 @@ export function ExtensionTab() {
                 size="sm"
               />
             </Row>
-            <SliderRow label={t('row.pitch')} unit="°" min={EXTENSION_LIMITS.roofPitchDeg.min} max={EXTENSION_LIMITS.roofPitchDeg.max} step={1} value={ext.roofPitchDeg} onChange={(v) => updateExtension({ roofPitchDeg: v })} />
+            {ext.roofIndependent && ext.roofStyle !== 'flat' && (
+              <SliderRow label={t('row.pitch')} unit="°" min={EXTENSION_LIMITS.roofPitchDeg.min} max={EXTENSION_LIMITS.roofPitchDeg.max} step={1} value={ext.roofPitchDeg} onChange={(v) => updateExtension({ roofPitchDeg: v })} />
+            )}
             <Row>
               <label className="flex items-center justify-between gap-3 text-sm">
                 <span>{t('ext.roofIndependent')}</span>
                 <input type="checkbox" checked={ext.roofIndependent} onChange={(e) => updateExtension({ roofIndependent: e.target.checked })} />
               </label>
             </Row>
-            {!ext.roofIndependent && <p className="px-2 text-xs text-muted">{t('ext.roofConnectedHint')}</p>}
+            {!ext.roofIndependent && (
+              <p className="px-2 text-xs text-muted">
+                {t('ext.roofConnectedHint')}
+                {ext.roofStyle !== 'flat' ? ` · ${ext.roofPitchDeg}°` : ''}
+              </p>
+            )}
             <Row>
               <Segmented
                 label={t('roof.covering')}

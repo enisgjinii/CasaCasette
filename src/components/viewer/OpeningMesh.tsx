@@ -119,7 +119,11 @@ export function OpeningMesh({ opening, hole, thicknessM: t, tone, selected, inva
   return (
     <group ref={root} {...handlers}>
       {model && modelClones.length && spec?.fit ? (
-        <group position={[cx, cy, 0]} scale={[w / (spec.fit.widthCm / 100), (spec.fit.flipY ? -1 : 1) * (h / (spec.fit.heightCm / 100)), w / (spec.fit.widthCm / 100)]}>
+        <group
+          position={[cx, cy, 0]}
+          rotation={[0, spec.rotate180 ? Math.PI : 0, 0]}
+          scale={[w / (spec.fit.widthCm / 100), (spec.fit.flipY ? -1 : 1) * (h / (spec.fit.heightCm / 100)), w / (spec.fit.widthCm / 100)]}
+        >
           <primitive object={modelClones[0]!} scale={0.01} />
         </group>
       ) : model && modelClones.length ? (
@@ -130,6 +134,7 @@ export function OpeningMesh({ opening, hole, thicknessM: t, tone, selected, inva
             <group
               key={i}
               position={[hole.u0 + leafW * (i + 0.5), cy, zc]}
+              rotation={[0, spec?.rotate180 ? Math.PI : 0, 0]}
               scale={[(mirror * leafW) / model.size.x, h / model.size.y, (t + PROTRUDE * 2) / model.size.z]}
             >
               <primitive object={clone} position={[-model.center.x, -model.center.y, -model.center.z]} />

@@ -1,5 +1,6 @@
 import { Html, Line } from '@react-three/drei'
 import { roofRise } from '@/domain/geometry/roofs'
+import { extensionPlanBounds } from '@/domain/geometry/extension'
 import type { Vec3 } from '@/domain/geometry/walls'
 import type { CabinConfiguration } from '@/domain/cabin/types'
 import { formatNumber } from '@/lib/format'
@@ -42,19 +43,35 @@ export function DimensionOverlay({ config }: { config: CabinConfiguration }) {
   const { overhangM: o, pitchDeg, type } = config.roof
   const rise = roofRise(config)
   const off = o + 0.5
-  const zf = D / 2 + off
+  // Keep dimensions outside the extension so they never sit on the deck or its roof.
+  const bounds = config.extension ? extensionPlanBounds(config, config.extension) : null
+  const minX = bounds ? Math.min(-W / 2, bounds.minX) : -W / 2
+  const maxX = bounds ? Math.max(W / 2, bounds.maxX) : W / 2
+  const maxZ = bounds ? Math.max(D / 2, bounds.maxZ) : D / 2
+  const zf = maxZ + off
+  const xf = maxX + off
+  const xh = minX - off
   const slope = Math.cos((pitchDeg * Math.PI) / 180)
   const gap = 0.14
   return (
     <group>
       <Dim from={[-W / 2, 0.02, zf]} to={[W / 2, 0.02, zf]} label={cm(W)} />
-      <Dim from={[W / 2 + off, 0.02, D / 2]} to={[W / 2 + off, 0.02, -D / 2]} label={cm(D)} />
-      <Dim from={[-W / 2 - off, 0, D / 2 + gap]} to={[-W / 2 - off, H, D / 2 + gap]} label={cm(H)} />
+      <Dim from={[xf, 0.02, D / 2]} to={[xf, 0.02, -D / 2]} label={cm(D)} />
+      <Dim from={[xh, 0, zf + gap]} to={[xh, H, zf + gap]} label={cm(H)} />
       {type === 'gable' && (
         <>
-          <Dim from={[0, 0, D / 2 + o + gap]} to={[0, H + rise, D / 2 + o + gap]} label={cm(H + rise)} />
-          <Dim from={[-W / 2 - o, H - o * Math.tan((pitchDeg * Math.PI) / 180) + 0.1, D / 2 + o + 0.3]} to={[0, H + rise + 0.1, D / 2 + o + 0.3]} label={cm((W / 2 + o) / slope)} />
-          <Dim from={[0, H + rise + 0.1, D / 2 + o + 0.3]} to={[W / 2 + o, H - o * Math.tan((pitchDeg * Math.PI) / 180) + 0.1, D / 2 + o + 0.3]} label={cm((W / 2 + o) / slope)} />
+          {/* With an extension the ridge height moves to the side, clear of the veranda roof. */}
+          <Dim
+            from={config.extension ? [xh - 0.55, 0, zf + gap] : [0, 0, zf + gap]}
+            to={config.extension ? [xh - 0.55, H + rise, zf + gap] : [0, H + rise, zf + gap]}
+            label={cm(H + rise)}
+          />
+          {!config.extension && (
+            <>
+              <Dim from={[-W / 2 - o, H - o * Math.tan((pitchDeg * Math.PI) / 180) + 0.1, zf + 0.3]} to={[0, H + rise + 0.1, zf + 0.3]} label={cm((W / 2 + o) / slope)} />
+              <Dim from={[0, H + rise + 0.1, zf + 0.3]} to={[W / 2 + o, H - o * Math.tan((pitchDeg * Math.PI) / 180) + 0.1, zf + 0.3]} label={cm((W / 2 + o) / slope)} />
+            </>
+          )}
         </>
       )}
       <Html position={[0, H + rise + 0.45, D / 2 + o]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>

@@ -94,7 +94,7 @@ function lib(id: string): ModelSpec {
 const BUILT_IN: OpeningPreset[] = [
   { variant: 'door-single', kind: 'door', widthM: 0.9, heightM: 2, sillHeightM: 0, panes: 1, group: 'door-single', plan: 'single', builtIn: true, model: lib('d2-850x1980-50'), ...metaFor('d2-850x1980-50') },
   { variant: 'door-double', kind: 'door', widthM: 1.5, heightM: 2, sillHeightM: 0, panes: 2, group: 'door-double', plan: 'double', builtIn: true, model: { ...lib('d2-850x1980-50'), instances: 2 }, ...metaFor('d2-850x1980-50') },
-  { variant: 'door-garage', kind: 'door', widthM: 2.37, heightM: 2.09, sillHeightM: 0, panes: 1, group: 'door-garage', plan: 'garage', builtIn: true, model: { ...lib('22'), rotateMaps: true }, ...metaFor('22') },
+  { variant: 'door-garage', kind: 'door', widthM: 2.37, heightM: 2.09, sillHeightM: 0, panes: 1, group: 'door-garage', plan: 'garage', builtIn: true, model: { ...lib('22'), rotateMaps: true, rotate180: true }, ...metaFor('22') },
   {
     variant: 'door-garage-wood',
     kind: 'door',

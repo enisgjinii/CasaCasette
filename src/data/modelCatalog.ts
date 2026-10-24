@@ -13,6 +13,8 @@ export interface ModelSpec {
   flipDepth?: boolean
   /** Turns the model's own texture maps by 90° (e.g. the ribs of a garage door). */
   rotateMaps?: boolean
+  /** Turns the whole model 180° about its vertical axis (e.g. a door whose outer face is modelled on the back). */
+  rotate180?: boolean
   /** Number of copies spread across the opening width (every second one mirrored), e.g. 2 leaves for a double door. */
   instances?: number
   /**

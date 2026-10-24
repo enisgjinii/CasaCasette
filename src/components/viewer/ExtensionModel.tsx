@@ -1,94 +1,209 @@
 import type { CabinConfiguration } from '@/domain/cabin/types'
 import { wallFrame } from '@/domain/geometry/walls'
-import { beamMaterial, floorMaterial, roofMaterial } from './materials'
+import { beamMaterial, floorMaterial, roofEdgeMaterial, roofMaterial } from './materials'
 
 interface Props {
   config: CabinConfiguration
   extension: NonNullable<CabinConfiguration['extension']>
 }
 
-/** Procedural exterior extension: deck, frame, posts, optional roof and railing. */
+const POST = 0.09
+const INSET = 0.06
+const BALUSTER = 0.026
+const RAIL = 0.05
+const ROOF_T = 0.06
+const ROOF_OVERHANG = 0.14
+const WALL_TUCK = 0.08
+
+/**
+ * Procedural exterior extension: deck with rim joists, posts and rafters, a lean-to / flat cover,
+ * and a proper railing with balusters. All geometry lives in the attachment wall's local frame
+ * (+x along the wall, +z outward, +y up).
+ */
 export function ExtensionModel({ config, extension: ext }: Props) {
   const frame = wallFrame(ext.wall, config.dimensions.widthM, config.dimensions.depthM)
   const wood = config.finishes.woodTone
-  const cx = ext.offsetM + ext.widthM / 2
-  const cz = ext.depthM / 2
-  const deckY = ext.deckElevationM + ext.deckThicknessM / 2
-  const tan = Math.tan((ext.roofPitchDeg * Math.PI) / 180)
-  const roofBase = config.dimensions.wallHeightM
-  const roofFront = roofBase - ext.depthM * tan
-  const roofMidY = (roofBase + roofFront) / 2
-  const roofDepth = ext.depthM / Math.max(0.001, Math.cos((ext.roofPitchDeg * Math.PI) / 180))
+  const beam = beamMaterial()
 
-  const postPositions: number[] = []
-  for (let i = 0; i < ext.postCount; i++) {
-    const t = ext.postCount === 1 ? 0.5 : i / (ext.postCount - 1)
-    postPositions.push(ext.offsetM + t * ext.widthM)
+  const u0 = ext.offsetM
+  const u1 = ext.offsetM + ext.widthM
+  const cx = (u0 + u1) / 2
+
+  const deckTop = ext.deckElevationM + ext.deckThicknessM
+  const deckZ0 = -WALL_TUCK
+  const deckDepth = ext.depthM + WALL_TUCK
+  const deckCz = deckZ0 + deckDepth / 2
+  const covered = ext.covered
+  const flat = ext.roofStyle === 'flat'
+  const pitch = covered && !flat ? (ext.roofPitchDeg * Math.PI) / 180 : 0
+  const tan = Math.tan(pitch)
+
+  const roofZ = ext.depthM + ROOF_OVERHANG
+  const roofWidth = ext.widthM + 0.2
+  const roofStartY = config.dimensions.wallHeightM - 0.02
+  const roofLowY = roofStartY - roofZ * tan
+  const roofSlope = roofZ / Math.max(0.001, Math.cos(pitch))
+  const roofMidY = (roofStartY + roofLowY) / 2
+
+  const railTop = deckTop + ext.railing.heightM
+  const frontZ = ext.depthM - INSET
+
+  // Covered posts run from the deck to the roof underside at the outer edge.
+  const postUs = Array.from({ length: ext.postCount }, (_, i) => {
+    const t = ext.postCount <= 1 ? 0.5 : i / (ext.postCount - 1)
+    return u0 + POST / 2 + t * (ext.widthM - POST)
+  })
+  const postZ = ext.depthM - POST / 2
+  const postTop = roofStartY - postZ * tan - 0.1
+  const postH = Math.max(POST, postTop - deckTop)
+
+  // Railing segments along the front, split by the centred entry gap.
+  const inner0 = u0 + INSET
+  const inner1 = u1 - INSET
+  const gap = Math.min(Math.max(0, ext.railing.entryGapM), Math.max(0, inner1 - inner0 - 0.2))
+  const gap0 = (inner0 + inner1) / 2 - gap / 2
+  const gap1 = gap0 + gap
+
+  const balustersX = (from: number, to: number, z: number, key: string) => {
+    const len = to - from
+    if (len <= 0.05) return null
+    const count = Math.max(1, Math.round(len / 0.14))
+    return Array.from({ length: count + 1 }, (_, i) => {
+      const x = from + (len * i) / count
+      return (
+        <mesh key={`${key}-b${i}`} position={[x, deckTop + RAIL + (ext.railing.heightM - RAIL) / 2, z]} material={beam} castShadow>
+          <boxGeometry args={[BALUSTER, ext.railing.heightM - RAIL, BALUSTER]} />
+        </mesh>
+      )
+    })
+  }
+
+  const balustersZ = (from: number, to: number, x: number, key: string) => {
+    const len = to - from
+    if (len <= 0.05) return null
+    const count = Math.max(1, Math.round(len / 0.14))
+    return Array.from({ length: count + 1 }, (_, i) => {
+      const z = from + (len * i) / count
+      return (
+        <mesh key={`${key}-b${i}`} position={[x, deckTop + RAIL + (ext.railing.heightM - RAIL) / 2, z]} material={beam} castShadow>
+          <boxGeometry args={[BALUSTER, ext.railing.heightM - RAIL, BALUSTER]} />
+        </mesh>
+      )
+    })
   }
 
   return (
     <group position={frame.origin} rotation={[0, frame.rotationY, 0]}>
-      {/* deck */}
-      <mesh position={[cx, deckY, cz]} castShadow receiveShadow material={floorMaterial(wood)}>
-        <boxGeometry args={[ext.widthM, ext.deckThicknessM, ext.depthM]} />
+      {/* deck and rim */}
+      <mesh position={[cx, ext.deckElevationM + ext.deckThicknessM / 2, deckCz]} castShadow receiveShadow material={floorMaterial(wood)}>
+        <boxGeometry args={[ext.widthM, ext.deckThicknessM, deckDepth]} />
       </mesh>
-      {/* frame beams */}
-      <mesh position={[cx, ext.deckElevationM + 0.04, 0.04]} material={beamMaterial()}>
-        <boxGeometry args={[ext.widthM, 0.08, 0.08]} />
+      {/* rim joist around the three exposed sides */}
+      <mesh position={[cx, deckTop - 0.09, ext.depthM - 0.03]} material={beam} castShadow>
+        <boxGeometry args={[ext.widthM, 0.18, 0.06]} />
       </mesh>
-      <mesh position={[cx, ext.deckElevationM + 0.04, ext.depthM - 0.04]} material={beamMaterial()}>
-        <boxGeometry args={[ext.widthM, 0.08, 0.08]} />
+      <mesh position={[u0 + 0.03, deckTop - 0.09, deckCz]} material={beam} castShadow>
+        <boxGeometry args={[0.06, 0.18, deckDepth]} />
       </mesh>
-      <mesh position={[ext.offsetM + 0.04, ext.deckElevationM + 0.04, cz]} material={beamMaterial()}>
-        <boxGeometry args={[0.08, 0.08, ext.depthM]} />
+      <mesh position={[u1 - 0.03, deckTop - 0.09, deckCz]} material={beam} castShadow>
+        <boxGeometry args={[0.06, 0.18, deckDepth]} />
       </mesh>
-      <mesh position={[ext.offsetM + ext.widthM - 0.04, ext.deckElevationM + 0.04, cz]} material={beamMaterial()}>
-        <boxGeometry args={[0.08, 0.08, ext.depthM]} />
-      </mesh>
-      {/* posts */}
-      {(ext.covered || ext.railing.enabled) &&
-        postPositions.map((u, i) => (
-          <mesh key={`post-${i}`} position={[u, (ext.covered ? roofFront + (roofBase - roofFront) / 2 : ext.railing.heightM / 2), ext.depthM - 0.04]} material={beamMaterial()}>
-            <boxGeometry args={[0.08, ext.covered ? roofBase - roofFront + 0.2 : ext.railing.heightM, 0.08]} />
-          </mesh>
-        ))}
-      {/* roof */}
-      {ext.covered && (
-        <mesh
-          position={[cx, roofMidY, cz]}
-          rotation={[-(ext.roofPitchDeg * Math.PI) / 180, 0, 0]}
-          castShadow
-          receiveShadow
-          material={roofMaterial(ext.roofIndependent ? ext.roofCovering : (ext.roofCovering || config.roof.covering))}
-        >
-          <boxGeometry args={[ext.widthM + 0.2, 0.06, roofDepth + 0.2]} />
-        </mesh>
+      {ext.deckElevationM > 0.04 && (
+        <>
+          {([
+            [u0 + 0.1, deckZ0 + 0.1],
+            [u1 - 0.1, deckZ0 + 0.1],
+            [u0 + 0.1, ext.depthM - 0.1],
+            [u1 - 0.1, ext.depthM - 0.1],
+          ] as const).map(([x, z], i) => (
+            <mesh key={`leg-${i}`} position={[x, ext.deckElevationM / 2, z]} material={beam} castShadow>
+              <boxGeometry args={[0.1, ext.deckElevationM + 0.02, 0.1]} />
+            </mesh>
+          ))}
+        </>
       )}
-      {/* railing top rail */}
+
+      {/* covered structure: posts, rafters and roof */}
+      {covered && (
+        <>
+          {postUs.map((u, i) => (
+            <mesh key={`post-${i}`} position={[u, deckTop + postH / 2, postZ]} material={beam} castShadow>
+              <boxGeometry args={[POST, postH, POST]} />
+            </mesh>
+          ))}
+          {postUs.map((u, i) => (
+            <mesh
+              key={`rafter-${i}`}
+              position={[u, roofMidY - ROOF_T / 2 - 0.045, roofZ / 2]}
+              rotation={[pitch, 0, 0]}
+              material={beam}
+              castShadow
+            >
+              <boxGeometry args={[0.06, 0.09, roofSlope]} />
+            </mesh>
+          ))}
+          <mesh
+            position={[cx, roofMidY, roofZ / 2]}
+            rotation={[pitch, 0, 0]}
+            castShadow
+            receiveShadow
+            material={roofMaterial(ext.roofIndependent ? ext.roofCovering : (ext.roofCovering || config.roof.covering))}
+          >
+            <boxGeometry args={[roofWidth, ROOF_T, roofSlope]} />
+          </mesh>
+          {/* roof edge trim */}
+          <mesh position={[cx, roofLowY - ROOF_T / 2 - 0.04, roofZ - 0.02]} material={roofEdgeMaterial(ext.roofCovering)} castShadow>
+            <boxGeometry args={[roofWidth + 0.02, 0.12, 0.05]} />
+          </mesh>
+          {[u0 - 0.09, u1 + 0.09].map((x, i) => (
+            <mesh key={`fascia-${i}`} position={[x, roofMidY - ROOF_T / 2 - 0.03, roofZ / 2]} rotation={[pitch, 0, 0]} material={roofEdgeMaterial(ext.roofCovering)} castShadow>
+              <boxGeometry args={[0.04, 0.1, roofSlope]} />
+            </mesh>
+          ))}
+        </>
+      )}
+
+      {/* railing: corner posts, top and bottom rails, balusters */}
       {ext.railing.enabled && (
         <>
-          {/* front rail, split by entry gap */}
-          {(() => {
-            const gap = ext.railing.entryGapM
-            const leftW = (ext.widthM - gap) / 2
-            return (
-              <>
-                <mesh position={[ext.offsetM + leftW / 2, ext.deckElevationM + ext.railing.heightM, ext.depthM - 0.04]} material={beamMaterial()}>
-                  <boxGeometry args={[Math.max(0.01, leftW), 0.05, 0.05]} />
+          {!covered &&
+            ([
+              [u0 + INSET, frontZ],
+              [u1 - INSET, frontZ],
+            ] as const).map(([x, z], i) => (
+              <mesh key={`rail-post-${i}`} position={[x, deckTop + ext.railing.heightM / 2, z]} material={beam} castShadow>
+                <boxGeometry args={[POST, ext.railing.heightM, POST]} />
+              </mesh>
+            ))}
+
+          {[
+            { from: inner0, to: gap > 0.04 ? gap0 : (inner0 + inner1) / 2, key: 'front-l' },
+            { from: gap > 0.04 ? gap1 : inner1, to: inner1, key: 'front-r' },
+          ].map((s) =>
+            s.to - s.from > 0.04 ? (
+              <group key={s.key}>
+                <mesh position={[(s.from + s.to) / 2, railTop, frontZ]} material={beam} castShadow>
+                  <boxGeometry args={[s.to - s.from, RAIL, RAIL]} />
                 </mesh>
-                <mesh position={[ext.offsetM + ext.widthM - leftW / 2, ext.deckElevationM + ext.railing.heightM, ext.depthM - 0.04]} material={beamMaterial()}>
-                  <boxGeometry args={[Math.max(0.01, leftW), 0.05, 0.05]} />
+                <mesh position={[(s.from + s.to) / 2, deckTop + RAIL, frontZ]} material={beam} castShadow>
+                  <boxGeometry args={[s.to - s.from, RAIL, RAIL]} />
                 </mesh>
-              </>
-            )
-          })()}
-          {/* side rails */}
-          <mesh position={[ext.offsetM + 0.04, ext.deckElevationM + ext.railing.heightM, cz]} material={beamMaterial()}>
-            <boxGeometry args={[0.05, 0.05, ext.depthM]} />
-          </mesh>
-          <mesh position={[ext.offsetM + ext.widthM - 0.04, ext.deckElevationM + ext.railing.heightM, cz]} material={beamMaterial()}>
-            <boxGeometry args={[0.05, 0.05, ext.depthM]} />
-          </mesh>
+                {balustersX(s.from, s.to, frontZ, s.key)}
+              </group>
+            ) : null,
+          )}
+
+          {[u0 + INSET, u1 - INSET].map((x, i) => (
+            <group key={`side-${i}`}>
+              <mesh position={[x, railTop, ext.depthM / 2 - INSET / 2]} material={beam} castShadow>
+                <boxGeometry args={[RAIL, RAIL, ext.depthM - INSET]} />
+              </mesh>
+              <mesh position={[x, deckTop + RAIL, ext.depthM / 2 - INSET / 2]} material={beam} castShadow>
+                <boxGeometry args={[RAIL, RAIL, ext.depthM - INSET]} />
+              </mesh>
+              {balustersZ(0, ext.depthM - INSET, x, `side-${i}`)}
+            </group>
+          ))}
         </>
       )}
     </group>

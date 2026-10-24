@@ -85,12 +85,17 @@ interface ProjectState {
   dismissNotice(): void
 }
 
+/** Re-applies the current extension rules (derived pitch, limits) to loaded data. */
+function normalizeExtension(config: CabinConfiguration): CabinConfiguration {
+  return config.extension ? { ...config, extension: clampExtension(config, config.extension) } : config
+}
+
 /** Reads the last saved project; falls back to the default for missing, old or corrupted data. */
 export function loadPersistedProject(): CabinConfiguration {
   const stored = readJson(PROJECT_STORAGE_KEY)
   if (stored !== null) {
     const parsed = parseCabinConfig(stored)
-    if (parsed.ok) return parsed.value
+    if (parsed.ok) return normalizeExtension(parsed.value)
   }
   return createDefaultConfig()
 }
@@ -246,7 +251,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       if (sel?.kind === 'extension') set({ selection: null })
     },
     reset: () => commit(createDefaultConfig(), '', { selection: null, notice: null }),
-    load: (config) => commit(config, '', { selection: null, notice: null }),
+    load: (config) => commit(normalizeExtension(config), '', { selection: null, notice: null }),
     select: (selection) => set({ selection }),
     dismissNotice: () => set({ notice: null }),
   }

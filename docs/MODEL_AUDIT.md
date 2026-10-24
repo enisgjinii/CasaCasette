@@ -24,7 +24,7 @@ Source: `~/Desktop/CabinPlanner-3D-Models/import-ready` — 69 OBJ + 41 MTL + th
 | Doors (single) | 76, 77, 78, 85, 84, 12, 134, d1, d2, d9, d10–d12 (+ _218 variants) | 17 incl. built-in |
 | Double doors | 79, 81, 83, door 1850/1870, d4–d6 (+ _218) | 11 |
 | Wide / glazed doors | door 1850×1400, d7, d8 (+ _218) | 5 |
-| Garage doors | 22 (built-in), 24 (built-in, wooden), 23 | 3 |
+| Garage doors | 22 (built-in, rotated 180° so the finished face points outwards), 24 (built-in, wooden), 23 | 3 |
 | Sliding doors | alu 2200×1000/2200/3000/4000, Sliding 3000, Sliding HQ/PVC, Naujas 5 | 7 |
 | French windows | w5, w7, w11, w12, w13 | 5 |
 | Windows | w1, w2, w4, w8, w9, w10, 920×700v, Naujas 1–4 (+ 2 built-in procedural) | 13 |
