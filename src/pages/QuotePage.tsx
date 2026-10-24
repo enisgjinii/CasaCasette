@@ -143,6 +143,9 @@ export default function QuotePage() {
             <Pair label={t('quote.corner')} value={t(`corner.${config.cornerJoint}`)} />
             <Pair label={t('fin.floor')} value={`${config.finishes.floorThicknessMm} mm`} />
             <Pair label={t('sum.roof')} value={`${t(`roof.${config.roof.type}`)} · ${config.roof.pitchDeg}° · ${formatM(config.roof.overhangM)}`} />
+            {config.extension && (
+              <Pair label={t('ext.group')} value={`${t(`ext.type.${config.extension.type}`)} · ${formatM(config.extension.widthM)} × ${formatM(config.extension.depthM)} · ${t(`wallName.${config.extension.wall}Long`)}`} />
+            )}
             <Pair label={t('fin.glazing')} value={t(`fin.glazing.${config.finishes.glazing}`)} />
           </dl>
         </Block>

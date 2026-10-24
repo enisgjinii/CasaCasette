@@ -10,6 +10,7 @@ import type { ValidationReport } from '@/domain/validation/validate'
 import { buildSlabGeometry, buildWallGeometry } from './buildGeometry'
 import { CornerLogEnds, CornerPosts, Purlins } from './LogDetails'
 import { OpeningMesh } from './OpeningMesh'
+import { ExtensionModel } from './ExtensionModel'
 import { floorMaterial, platformMaterial, roofEdgeMaterial, roofMaterial, wallMaterial } from './materials'
 import type { Selection } from '@/store/projectStore'
 
@@ -134,6 +135,7 @@ export function CabinModel({ config, validation, selection, showRoof, interactiv
         <Wall key={wall} wall={wall} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
       ))}
       {config.cornerJoint === 'protruding' ? <CornerLogEnds config={config} /> : <CornerPosts config={config} />}
+      {config.extension && <ExtensionModel config={config} extension={config.extension} />}
       {showRoof && (
         <>
           <Roof config={config} />

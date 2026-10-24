@@ -3,6 +3,8 @@ import { MAX_NAME_LENGTH, OPENING_RULES } from '@/data/limits'
 import { isKnownVariant } from '@/data/openingCatalog'
 import {
   CABIN_SCHEMA_VERSION,
+  EXTENSION_ROOF_STYLES,
+  EXTENSION_TYPES,
   FLOOR_THICKNESSES_MM,
   FRAME_FINISHES,
   CORNER_JOINTS,
@@ -35,7 +37,31 @@ const openingSchema = z.object({
   sillHeightM: finite(0, 10),
 })
 
-export const cabinConfigSchema = z.object({
+
+const extensionSchema = z.object({
+  id: z.string().min(1).max(64),
+  type: z.enum(EXTENSION_TYPES),
+  wall: z.enum(WALL_IDS),
+  offsetM: finite(-20, 40),
+  widthM: finite(0.5, 20),
+  depthM: finite(0.3, 10),
+  deckElevationM: finite(0, 2),
+  deckThicknessM: finite(0.02, 0.3),
+  covered: z.boolean(),
+  roofStyle: z.enum(EXTENSION_ROOF_STYLES),
+  roofPitchDeg: finite(0, 60),
+  roofCovering: z.enum(ROOF_COVERINGS),
+  roofIndependent: z.boolean(),
+  postCount: z.number().int().min(2).max(12),
+  railing: z.object({
+    enabled: z.boolean(),
+    heightM: finite(0.6, 1.3),
+    entryGapM: finite(0, 6),
+  }),
+  finishId: z.string().max(64).optional(),
+})
+
+const cabinConfigBaseSchema = z.object({
   schemaVersion: z.literal(CABIN_SCHEMA_VERSION),
   id: z.string().min(1).max(64),
   name: z.string().max(MAX_NAME_LENGTH),
@@ -66,7 +92,20 @@ export const cabinConfigSchema = z.object({
     gutters: z.boolean(),
     installation: z.boolean(),
   }),
+  extension: extensionSchema.optional(),
 })
+
+
+
+export const cabinConfigSchema = z.preprocess((input) => {
+  if (input && typeof input === 'object' && !Array.isArray(input)) {
+    const out = { ...(input as Record<string, unknown>) }
+    if (out.schemaVersion === 1) out.schemaVersion = CABIN_SCHEMA_VERSION
+    if (out.extension === null) delete out.extension
+    return out
+  }
+  return input
+}, cabinConfigBaseSchema)
 
 export type ParseResult<T> = { ok: true; value: T } | { ok: false; error: string }
 

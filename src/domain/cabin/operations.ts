@@ -1,10 +1,10 @@
-import { DIMENSION_LIMITS, OPENING_LIMITS, OPENING_RULES, ROOF_LIMITS } from '@/data/limits'
+import { DIMENSION_LIMITS, EXTENSION_LIMITS, OPENING_LIMITS, OPENING_RULES, ROOF_LIMITS } from '@/data/limits'
 import { presetOf } from '@/data/openingCatalog'
 import { newId } from '@/lib/id'
 import { findFreeOffset, offsetRange } from '@/domain/geometry/openings'
 import { wallLength } from '@/domain/geometry/walls'
 import { maxOpeningTop, validateOpening, type Issue } from '@/domain/validation/validate'
-import type { CabinConfiguration, Dimensions, Opening, OpeningVariant, WallId } from './types'
+import type { CabinConfiguration, Dimensions, ExtensionConfig, Opening, OpeningVariant, WallId } from './types'
 import { WALL_IDS } from './types'
 
 export const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v))
@@ -202,4 +202,64 @@ export function snapOffset(cfg: CabinConfiguration, id: string, wall: WallId, of
     }
   }
   return best ?? { offsetM: roundTo(Math.round(offsetM / 0.05) * 0.05), to: 'grid' }
+}
+
+/** Creates a sensible default extension attached to a wall. */
+export function createDefaultExtension(cfg: CabinConfiguration, type: ExtensionConfig['type'] = 'veranda', wall: WallId = 'front'): ExtensionConfig {
+  const L = wallLength(cfg, wall)
+  const covered = type === 'veranda' || type === 'covered-porch'
+  const width = Math.min(EXTENSION_LIMITS.widthM.max, Math.max(EXTENSION_LIMITS.widthM.min, Math.round((L * 0.6) / EXTENSION_LIMITS.widthM.step) * EXTENSION_LIMITS.widthM.step))
+  const railingEnabled = type === 'veranda' || type === 'covered-porch'
+  return {
+    id: newId('ext'),
+    type,
+    wall,
+    offsetM: roundTo(Math.max(0, (L - width) / 2)),
+    widthM: width,
+    depthM: type === 'terrace' ? 2 : 1.8,
+    deckElevationM: 0,
+    deckThicknessM: 0.05,
+    covered,
+    roofStyle: covered ? 'lean-to' : 'none',
+    roofPitchDeg: covered ? Math.min(15, cfg.roof.pitchDeg) : 0,
+    roofCovering: cfg.roof.covering,
+    roofIndependent: false,
+    postCount: clamp(Math.ceil(width / 1.5) + 1, EXTENSION_LIMITS.postCount.min, EXTENSION_LIMITS.postCount.max),
+    railing: { enabled: railingEnabled, heightM: 1, entryGapM: railingEnabled ? Math.min(1.2, width * 0.35) : 0 },
+  }
+}
+
+/** Clamps an extension into the cabin geometry and sensible limits. */
+export function clampExtension(cfg: CabinConfiguration, ext: ExtensionConfig): ExtensionConfig {
+  const L = wallLength(cfg, ext.wall)
+  const lim = EXTENSION_LIMITS
+  const widthM = roundTo(clamp(ext.widthM, lim.widthM.min, Math.min(lim.widthM.max, L)), 2)
+  const maxOffset = Math.max(0, L - widthM)
+  const offsetM = roundTo(clamp(ext.offsetM, 0, maxOffset), 2)
+  const covered = ext.covered
+  const roofIndependent = ext.roofIndependent
+  const roofCovering = roofIndependent ? ext.roofCovering : cfg.roof.covering
+  const roofPitchDeg = covered
+    ? (roofIndependent ? clamp(ext.roofPitchDeg, lim.roofPitchDeg.min, lim.roofPitchDeg.max) : Math.min(15, cfg.roof.pitchDeg))
+    : 0
+  const roofStyle = covered ? (ext.roofStyle === 'none' ? 'lean-to' : ext.roofStyle) : 'none'
+  return {
+    ...ext,
+    offsetM,
+    widthM,
+    depthM: roundTo(clamp(ext.depthM, lim.depthM.min, lim.depthM.max), 2),
+    deckElevationM: roundTo(clamp(ext.deckElevationM, lim.deckElevationM.min, lim.deckElevationM.max), 2),
+    deckThicknessM: roundTo(clamp(ext.deckThicknessM, lim.deckThicknessM.min, lim.deckThicknessM.max), 2),
+    covered,
+    roofStyle,
+    roofPitchDeg: Math.round(roofPitchDeg),
+    roofCovering,
+    roofIndependent,
+    postCount: clamp(Math.round(ext.postCount), lim.postCount.min, lim.postCount.max),
+    railing: {
+      enabled: ext.railing.enabled,
+      heightM: roundTo(clamp(ext.railing.heightM, lim.railingHeightM.min, lim.railingHeightM.max), 2),
+      entryGapM: roundTo(clamp(ext.railing.entryGapM, 0, Math.max(0, widthM)), 2),
+    },
+  }
 }

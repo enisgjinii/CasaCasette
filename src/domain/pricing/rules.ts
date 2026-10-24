@@ -117,4 +117,48 @@ export const demoRules: PricingRule[] = [
     category: 'services',
     evaluate: ({ pricing }) => ({ quantity: 1, unit: 'forfait', costCents: eurosToCents(pricing.services.transportFlat) }),
   },
+  {
+    id: 'extension:deck',
+    category: 'extension',
+    evaluate: ({ config, quantities, pricing }) => {
+      const ext = config.extension
+      if (!ext) return null
+      const q = quantities.extension
+      if (!q) return null
+      return { quantity: q.deckAreaM2, unit: 'm²', costCents: rate(pricing.extension.deckRatePerM2, q.deckAreaM2) }
+    },
+  },
+  {
+    id: 'extension:roof',
+    category: 'extension',
+    evaluate: ({ config, quantities, pricing }) => {
+      const ext = config.extension
+      if (!ext || !ext.covered) return null
+      const q = quantities.extension
+      if (!q || q.roofAreaM2 <= 0) return null
+      return { quantity: q.roofAreaM2, unit: 'm²', costCents: rate(pricing.extension.roofRatePerM2, q.roofAreaM2) }
+    },
+  },
+  {
+    id: 'extension:railing',
+    category: 'extension',
+    evaluate: ({ config, quantities, pricing }) => {
+      const ext = config.extension
+      if (!ext || !ext.railing.enabled) return null
+      const q = quantities.extension
+      if (!q || q.railingLengthM <= 0) return null
+      return { quantity: q.railingLengthM, unit: 'm', costCents: rate(pricing.extension.railingRatePerM, q.railingLengthM) }
+    },
+  },
+  {
+    id: 'extension:posts',
+    category: 'extension',
+    evaluate: ({ config, quantities, pricing }) => {
+      const ext = config.extension
+      if (!ext) return null
+      const q = quantities.extension
+      if (!q) return null
+      return { quantity: q.postCount, unit: 'pz', costCents: Math.round(eurosToCents(pricing.extension.postRateEach) * q.postCount) }
+    },
+  },
 ]

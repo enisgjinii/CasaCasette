@@ -1,5 +1,5 @@
-import { DIMENSION_LIMITS, OPENING_LIMITS, OPENING_RULES, ROOF_LIMITS, TECHNICAL_REVIEW_THRESHOLDS } from '@/data/limits'
-import type { CabinConfiguration, Opening, WallId } from '@/domain/cabin/types'
+import { DIMENSION_LIMITS, EXTENSION_LIMITS, OPENING_LIMITS, OPENING_RULES, ROOF_LIMITS, TECHNICAL_REVIEW_THRESHOLDS } from '@/data/limits'
+import type { CabinConfiguration, ExtensionConfig, Opening, WallId } from '@/domain/cabin/types'
 import { WALL_IDS } from '@/domain/cabin/types'
 import { minTopOver, wallLength, wallTopProfile } from '@/domain/geometry/walls'
 
@@ -15,6 +15,11 @@ export type IssueCode =
   | 'opening-corner-margin'
   | 'opening-overlap'
   | 'opening-too-tall'
+  | 'extension-dimensions'
+  | 'extension-bounds'
+  | 'extension-clearance'
+  | 'extension-door-conflict'
+  | 'extension-roof'
   | 'opening-sill'
   | 'too-many-openings'
 
@@ -24,6 +29,7 @@ export interface Issue {
   /** Values for message interpolation. */
   params?: Record<string, string | number>
   openingId?: string
+  extensionId?: string
 }
 
 export interface ValidationReport {
@@ -87,6 +93,36 @@ export function technicalReviewNeeded(cfg: CabinConfiguration): boolean {
   return Math.max(widthM, depthM) > th.maxSideM || widthM * depthM > th.maxAreaM2
 }
 
+
+export function validateExtension(cfg: CabinConfiguration, ext: ExtensionConfig): Issue[] {
+  const issues: Issue[] = []
+  const L = wallLength(cfg, ext.wall)
+  const add = (code: IssueCode, params?: Issue['params'], severity: IssueSeverity = 'error') =>
+    issues.push({ code, severity, params, extensionId: ext.id })
+  const lim = EXTENSION_LIMITS
+  if (ext.widthM < lim.widthM.min || ext.widthM > Math.min(lim.widthM.max, L) || ext.depthM < lim.depthM.min || ext.depthM > lim.depthM.max) {
+    add('extension-dimensions', { minW: lim.widthM.min, maxW: lim.widthM.max, minD: lim.depthM.min, maxD: lim.depthM.max })
+  }
+  if (ext.offsetM < 0 || ext.offsetM + ext.widthM > L + 1e-9) {
+    add('extension-bounds', { wallLength: L })
+  } else if (ext.offsetM < OPENING_RULES.cornerMarginM - 1e-9 || ext.offsetM + ext.widthM > L - OPENING_RULES.cornerMarginM + 1e-9) {
+    add('extension-clearance', { margin: OPENING_RULES.cornerMarginM }, 'warning')
+  }
+  for (const o of cfg.openings) {
+    if (o.wall !== ext.wall || o.kind !== 'door') continue
+    const a = ext.offsetM
+    const b = ext.offsetM + ext.widthM
+    if (a < o.offsetM + o.widthM + 1e-9 && o.offsetM < b + 1e-9) add('extension-door-conflict', { openingId: o.id })
+  }
+  if (ext.covered) {
+    if (ext.roofStyle === 'none') add('extension-roof', { reason: 'covered-requires-roof' })
+    if (ext.roofPitchDeg < lim.roofPitchDeg.min || ext.roofPitchDeg > lim.roofPitchDeg.max) add('extension-roof', { min: lim.roofPitchDeg.min, max: lim.roofPitchDeg.max })
+  } else if (ext.roofStyle !== 'none') {
+    add('extension-roof', { reason: 'uncovered-no-roof' }, 'warning')
+  }
+  return issues
+}
+
 export function validateConfiguration(cfg: CabinConfiguration): ValidationReport {
   const issues: Issue[] = []
   const d = cfg.dimensions
@@ -110,6 +146,7 @@ export function validateConfiguration(cfg: CabinConfiguration): ValidationReport
     issues.push({ code: 'too-many-openings', severity: 'error', params: { max: OPENING_RULES.maxOpenings } })
   }
   if (technicalReviewNeeded(cfg)) issues.push({ code: 'technical-review', severity: 'warning' })
+  if (cfg.extension) issues.push(...validateExtension(cfg, cfg.extension))
 
   const openingIssues: Record<string, Issue[]> = {}
   for (const o of cfg.openings) {

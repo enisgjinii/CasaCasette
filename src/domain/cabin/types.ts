@@ -44,6 +44,38 @@ export type GlassTint = (typeof GLASS_TINTS)[number]
 export const CORNER_JOINTS = ['flush', 'protruding'] as const
 export type CornerJoint = (typeof CORNER_JOINTS)[number]
 
+export const EXTENSION_TYPES = ['terrace', 'veranda', 'covered-porch', 'deck'] as const
+export type ExtensionType = (typeof EXTENSION_TYPES)[number]
+
+export const EXTENSION_ROOF_STYLES = ['none', 'flat', 'lean-to', 'gable'] as const
+export type ExtensionRoofStyle = (typeof EXTENSION_ROOF_STYLES)[number]
+
+export interface ExtensionRailing {
+  enabled: boolean
+  heightM: number
+  entryGapM: number
+}
+
+export interface ExtensionConfig {
+  id: string
+  type: ExtensionType
+  wall: WallId
+  offsetM: number
+  widthM: number
+  depthM: number
+  deckElevationM: number
+  deckThicknessM: number
+  covered: boolean
+  roofStyle: ExtensionRoofStyle
+  roofPitchDeg: number
+  roofCovering: RoofCovering
+  roofIndependent: boolean
+  postCount: number
+  railing: ExtensionRailing
+  finishId?: string
+}
+
+
 export interface Dimensions {
   /** External width (x axis), m. */
   widthM: number
@@ -90,7 +122,7 @@ export interface Accessories {
   installation: boolean
 }
 
-export const CABIN_SCHEMA_VERSION = 1
+export const CABIN_SCHEMA_VERSION = 2
 
 export interface CabinConfiguration {
   schemaVersion: typeof CABIN_SCHEMA_VERSION
@@ -103,4 +135,6 @@ export interface CabinConfiguration {
   openings: Opening[]
   finishes: Finishes
   accessories: Accessories
+  /** Optional exterior extension attached to one cabin wall. */
+  extension?: ExtensionConfig
 }

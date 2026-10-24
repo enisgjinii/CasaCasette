@@ -9,7 +9,7 @@ const pct = z.number().finite().min(0).max(300)
 const rec = <K extends string>(keys: readonly K[], v: z.ZodType<number>) =>
   z.object(Object.fromEntries(keys.map((k) => [k, v])) as Record<K, z.ZodType<number>>)
 
-export const pricingConfigSchema = z
+const pricingConfigBaseSchema = z
   .object({
     schemaVersion: z.literal(PRICING_SCHEMA_VERSION),
     wallRatePerM2: rec(['28', '35', '45', '58'], eur),
@@ -20,6 +20,7 @@ export const pricingConfigSchema = z
     glazingMultiplier: rec(['single', 'double', 'premium'], z.number().finite().min(0.1).max(5)),
     accessories: z.object({ woodTreatmentPerM2: eur, guttersPerM: eur }),
     services: z.object({ installationPerM2Floor: eur, transportFlat: eur }),
+    extension: z.object({ deckRatePerM2: eur, roofRatePerM2: eur, railingRatePerM: eur, postRateEach: eur }),
     markup: z.object({
       method: z.enum(['on-cost', 'margin-on-price']),
       percentByCategory: rec(COST_CATEGORIES, pct),
@@ -35,6 +36,25 @@ export const pricingConfigSchema = z
       }
     }
   })
+
+
+export const pricingConfigSchema = z.preprocess((input) => {
+  if (input && typeof input === 'object' && !Array.isArray(input)) {
+    const out = { ...(input as Record<string, unknown>) }
+    if (out.schemaVersion === 2) {
+      out.schemaVersion = PRICING_SCHEMA_VERSION
+      const demo = DEMO_PRICING
+      out.extension = out.extension ?? demo.extension
+      if (out.markup && typeof out.markup === 'object' && out.markup !== null) {
+        const m = out.markup as Record<string, unknown>
+        const pb = (m.percentByCategory && typeof m.percentByCategory === 'object' && m.percentByCategory !== null) ? m.percentByCategory as Record<string, unknown> : {}
+        m.percentByCategory = { ...pb, extension: pb.extension ?? demo.markup.percentByCategory.extension }
+      }
+    }
+    return out
+  }
+  return input
+}, pricingConfigBaseSchema)
 
 export type PricingParseResult = { ok: true; value: PricingConfig } | { ok: false; error: string; path: string }
 

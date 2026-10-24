@@ -27,9 +27,10 @@ export const DEMO_PRICING: PricingConfig = {
   glazingMultiplier: { single: 0.8, double: 1, premium: 1.35 },
   accessories: { woodTreatmentPerM2: 4.2, guttersPerM: 18 },
   services: { installationPerM2Floor: 120, transportFlat: 250 },
+  extension: { deckRatePerM2: 85, roofRatePerM2: 60, railingRatePerM: 45, postRateEach: 35 },
   markup: {
     method: 'on-cost',
-    percentByCategory: { walls: 35, roof: 30, floor: 30, doors: 40, windows: 40, accessories: 35, services: 20 },
+    percentByCategory: { walls: 35, roof: 30, floor: 30, doors: 40, windows: 40, accessories: 35, services: 20, extension: 35 },
   },
   vat: { enabled: true, percent: 22 },
 }

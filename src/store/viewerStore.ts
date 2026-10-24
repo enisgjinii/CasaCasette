@@ -3,7 +3,7 @@ import { create } from 'zustand'
 /** `plan` = 2D floor plan editor, `3d` = orbit view of the model. */
 export type ViewMode = 'plan' | '3d'
 export type ViewPreset = 'iso' | 'front' | 'back' | 'left' | 'right'
-export type InspectorTab = 'structure' | 'elements' | 'finishes'
+export type InspectorTab = 'structure' | 'elements' | 'finishes' | 'extension'
 export type ZoomKind = 'in' | 'out' | 'fit'
 
 export interface PlanViewport {

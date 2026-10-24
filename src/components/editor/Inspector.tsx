@@ -5,6 +5,7 @@ import { t } from '@/lib/i18n'
 import { useProjectStore } from '@/store/projectStore'
 import { useViewerStore, type InspectorTab } from '@/store/viewerStore'
 import { ElementsTab } from './ElementsTab'
+import { ExtensionTab } from './ExtensionTab'
 import { FinishesTab } from './FinishesTab'
 import { StructureTab } from './StructureTab'
 
@@ -34,6 +35,7 @@ export function Inspector({ onClose, compact }: { onClose?: () => void; compact?
             { value: 'structure', label: t('insp.structure') },
             { value: 'elements', label: t('insp.elements') },
             { value: 'finishes', label: t('insp.finishes') },
+            { value: 'extension', label: t('insp.extension') },
           ]}
         />
         {onClose && (
@@ -46,6 +48,7 @@ export function Inspector({ onClose, compact }: { onClose?: () => void; compact?
         {tab === 'structure' && <StructureTab />}
         {tab === 'elements' && <ElementsTab />}
         {tab === 'finishes' && <FinishesTab />}
+        {tab === 'extension' && <ExtensionTab />}
       </div>
     </div>
   )

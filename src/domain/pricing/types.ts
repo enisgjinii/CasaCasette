@@ -7,9 +7,9 @@ import type {
   WallThicknessMm,
 } from '@/domain/cabin/types'
 
-export const PRICING_SCHEMA_VERSION = 2
+export const PRICING_SCHEMA_VERSION = 3
 
-export const COST_CATEGORIES = ['walls', 'roof', 'floor', 'doors', 'windows', 'accessories', 'services'] as const
+export const COST_CATEGORIES = ['walls', 'roof', 'floor', 'doors', 'windows', 'accessories', 'services', 'extension'] as const
 export type CostCategory = (typeof COST_CATEGORIES)[number]
 
 /**
@@ -40,6 +40,12 @@ export interface PricingConfig {
   services: {
     installationPerM2Floor: number
     transportFlat: number
+  }
+  extension: {
+    deckRatePerM2: number
+    roofRatePerM2: number
+    railingRatePerM: number
+    postRateEach: number
   }
   markup: {
     method: MarkupMethod

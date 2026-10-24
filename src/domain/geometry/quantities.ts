@@ -3,6 +3,7 @@ import { WALL_IDS } from '@/domain/cabin/types'
 import { gutterLength, roofRise, roofSurfaceArea, totalHeight } from './roofs'
 import { wallHoles } from './openings'
 import { profileArea, wallLength, wallTopProfile } from './walls'
+import { extensionQuantities } from './extension'
 
 export interface WallQuantities {
   lengthM: number
@@ -27,6 +28,7 @@ export interface CabinQuantities {
   windowCount: number
   openingCount: number
   openingsByVariant: Record<OpeningVariant, { count: number; areaM2: number }>
+  extension?: import('./extension').ExtensionQuantities
 }
 
 /** Derived material quantities. Pure and deterministic. */
@@ -56,6 +58,8 @@ export function calculateQuantities(cfg: CabinConfiguration): CabinQuantities {
     entry.areaM2 += o.widthM * o.heightM
   }
 
+  const extension = cfg.extension ? extensionQuantities(cfg, cfg.extension) : undefined
+
   return {
     perimeterM: 2 * (W + D),
     floorAreaM2: W * D,
@@ -72,5 +76,6 @@ export function calculateQuantities(cfg: CabinConfiguration): CabinQuantities {
     windowCount: cfg.openings.filter((o) => o.kind === 'window').length,
     openingCount: cfg.openings.length,
     openingsByVariant,
+    extension,
   }
 }

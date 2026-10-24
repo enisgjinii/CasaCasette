@@ -11,6 +11,8 @@ import {
   clampDimension,
   clampOpening,
   clampOverhang,
+  createDefaultExtension,
+  clampExtension,
   clampPitch,
   moveOpeningToWall,
   pitchForTotalHeight,
@@ -29,6 +31,7 @@ import type {
   WallThicknessMm,
   CornerJoint,
 } from '@/domain/cabin/types'
+import type { ExtensionConfig } from '@/domain/cabin/types'
 import { findFreeOffset, offsetRange } from '@/domain/geometry/openings'
 import { validateOpening } from '@/domain/validation/validate'
 import { readJson, writeJson } from '@/lib/storage'
@@ -36,7 +39,7 @@ import type { TranslationKey } from '@/lib/i18n'
 
 export const PROJECT_STORAGE_KEY = 'casacasette:project:v1'
 
-export type Selection = { kind: 'opening'; id: string } | { kind: 'wall'; wall: WallId } | null
+export type Selection = { kind: 'opening'; id: string } | { kind: 'wall'; wall: WallId } | { kind: 'extension' } | null
 
 export interface Notice {
   id: number
@@ -63,6 +66,9 @@ interface ProjectState {
   setRoof(patch: Partial<RoofConfig>): void
   setFinishes(patch: Partial<Finishes>): void
   setAccessories(patch: Partial<Accessories>): void
+  addExtension(type?: ExtensionConfig['type']): void
+  updateExtension(patch: Partial<ExtensionConfig>): void
+  removeExtension(): void
   addOpening(variant: OpeningVariant): void
   updateOpening(id: string, patch: Partial<Pick<Opening, 'widthM' | 'heightM' | 'offsetM' | 'sillHeightM'>>): void
   /** Drag placement: snaps to the nearest free slot on the opening's wall; windows also follow the pointer vertically. */
@@ -112,7 +118,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
   const patch = (key: string, fn: (c: CabinConfiguration) => CabinConfiguration) => commit(fn(get().config), key)
 
   const keepSelection = (config: CabinConfiguration, sel: Selection): Selection =>
-    sel?.kind === 'opening' && !config.openings.some((o) => o.id === sel.id) ? null : sel
+    sel?.kind === 'opening' && !config.openings.some((o) => o.id === sel.id) ? null :
+    sel?.kind === 'extension' && !config.extension ? null : sel
 
   return {
     config: loadPersistedProject(),
@@ -224,9 +231,23 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       set({ notice: notice('op.fixed') })
     },
 
-    select: (selection) => set({ selection }),
+    addExtension: (type = 'veranda') => {
+      const { config } = get()
+      const ext = clampExtension(config, createDefaultExtension(config, type, 'front'))
+      commit({ ...config, extension: ext }, '', { selection: { kind: 'extension' }, notice: null })
+    },
+    updateExtension: (p) => patch('extension', (c) => {
+      if (!c.extension) return c
+      return { ...c, extension: clampExtension(c, { ...c.extension, ...p }) }
+    }),
+    removeExtension: () => {
+      patch('', (c) => ({ ...c, extension: undefined }))
+      const sel = get().selection
+      if (sel?.kind === 'extension') set({ selection: null })
+    },
     reset: () => commit(createDefaultConfig(), '', { selection: null, notice: null }),
     load: (config) => commit(config, '', { selection: null, notice: null }),
+    select: (selection) => set({ selection }),
     dismissNotice: () => set({ notice: null }),
   }
 })

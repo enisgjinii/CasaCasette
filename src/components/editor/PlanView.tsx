@@ -427,6 +427,31 @@ export function PlanView() {
                 <rect key={i} x={x} y={y} width={post} height={post} fill={POST} stroke={WALL_EDGE} {...stroke} strokeWidth={0.8} pointerEvents="none" />
               ))}
 
+          {/* extension outline */}
+          {config.extension && (() => {
+            const ext = config.extension!
+            // polygon points in order
+            const poly = [
+              planPoint(config, ext.wall, ext.offsetM, 0),
+              planPoint(config, ext.wall, ext.offsetM + ext.widthM, 0),
+              planPoint(config, ext.wall, ext.offsetM + ext.widthM, ext.depthM),
+              planPoint(config, ext.wall, ext.offsetM, ext.depthM),
+            ].map(([x, y]) => `${x * CM},${y * CM}`).join(' ')
+            const selected = selection?.kind === 'extension'
+            return (
+              <g>
+                <polygon points={poly} fill={selected ? '#cfe07a55' : '#b7d98a33'} stroke={selected ? SELECT : '#6f8700'} strokeDasharray="6 4" {...stroke} strokeWidth={1.4} style={{ cursor: 'pointer' }} onPointerDown={(e) => { e.stopPropagation(); select({ kind: 'extension' }) }} />
+                {showDimensions && (
+                  <>
+                    <text x={planPoint(config, ext.wall, ext.offsetM + ext.widthM / 2, ext.depthM / 2)[0] * CM} y={planPoint(config, ext.wall, ext.offsetM + ext.widthM / 2, ext.depthM / 2)[1] * CM} fontSize={px(11)} fill="#333" textAnchor="middle" pointerEvents="none">
+                      {t('ext.group')} · {formatNumber(ext.widthM * ext.depthM, 2)} m²
+                    </text>
+                  </>
+                )}
+              </g>
+            )
+          })()}
+
           {/* openings */}
           {openings.map(({ op, matrix }) => {
             const on = selection?.kind === 'opening' && selection.id === op.id
