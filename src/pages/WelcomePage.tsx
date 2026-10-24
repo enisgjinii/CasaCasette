@@ -67,7 +67,10 @@ export default function WelcomePage() {
                 <ArrowRight size={17} aria-hidden />
               </Link>
             </motion.div>
-            <Link to="/admin/pricing" className="inline-flex h-12 items-center rounded-full px-5 text-[15px] font-bold text-secondary transition-colors hover:bg-primary-soft">
+            <Link to="/configurator?hub=templates" className="inline-flex h-12 items-center rounded-full px-5 text-[15px] font-bold text-secondary transition-colors hover:bg-primary-soft">
+              {t('hub.templates')}
+            </Link>
+            <Link to="/admin/pricing" className="inline-flex h-12 items-center rounded-full px-5 text-[15px] font-bold text-muted transition-colors hover:bg-primary-soft">
               {t('welcome.admin')}
             </Link>
           </div>

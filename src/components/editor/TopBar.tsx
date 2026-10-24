@@ -1,4 +1,4 @@
-import { Download, Ellipsis, FileCheck2, FilePlus2, FolderOpen, Home, Image, Link2, Printer, Redo2, Save, Tags, Undo2 } from 'lucide-react'
+import { Download, Ellipsis, FileCheck2, FilePlus2, FolderKanban, FolderOpen, Home, Image, LayoutTemplate, Link2, Printer, Redo2, Save, Tags, Undo2 } from 'lucide-react'
 import { useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Wordmark } from '@/components/layout/Wordmark'
@@ -11,16 +11,18 @@ import { downloadProject } from '@/lib/download'
 import { t, useLocaleStore, type Locale } from '@/lib/i18n'
 import { encodeShareHash } from '@/lib/share'
 import { useProjectStore } from '@/store/projectStore'
+import { useProjectLibraryStore } from '@/store/projectLibraryStore'
 import { useViewerStore, type ViewMode } from '@/store/viewerStore'
 
 const iconBtn = 'grid size-9 shrink-0 place-items-center rounded-full text-ink transition-colors hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent'
 
-export function TopBar({ onMessage, onNew }: { onMessage(text: string): void; onNew(): void }) {
+export function TopBar({ onMessage, onNew, onOpenHub }: { onMessage(text: string): void; onNew(): void; onOpenHub(tab: 'projects' | 'templates'): void }) {
   const navigate = useNavigate()
   const config = useProjectStore((s) => s.config)
   const canUndo = useProjectStore((s) => s.past.length > 0)
   const canRedo = useProjectStore((s) => s.future.length > 0)
   const { undo, redo, save, load } = useProjectStore()
+  const saveToLibrary = useProjectLibraryStore((s) => s.save)
   const viewer = useViewerStore()
   const locale = useLocaleStore((s) => s.locale)
   const setLocale = useLocaleStore((s) => s.setLocale)
@@ -78,7 +80,9 @@ export function TopBar({ onMessage, onNew }: { onMessage(text: string): void; on
           <MenuContent align="end">
             <MenuItem icon={<FilePlus2 size={16} />} onSelect={onNew}>{t('proj.new')}</MenuItem>
             <MenuItem icon={<FolderOpen size={16} />} onSelect={() => fileRef.current?.click()}>{t('proj.open')}</MenuItem>
-            <MenuItem icon={<Save size={16} />} onSelect={() => { save(); onMessage(t('bar.savedToast')) }}>{t('bar.save')}</MenuItem>
+            <MenuItem icon={<Save size={16} />} onSelect={() => { save(); saveToLibrary(config); onMessage(t('bar.savedToast')) }}>{t('bar.save')}</MenuItem>
+            <MenuItem icon={<FolderKanban size={16} />} onSelect={() => onOpenHub('projects')}>{t('hub.projects')}</MenuItem>
+            <MenuItem icon={<LayoutTemplate size={16} />} onSelect={() => onOpenHub('templates')}>{t('hub.templates')}</MenuItem>
             <MenuSeparator />
             <MenuItem icon={<Image size={16} />} onSelect={exportPng}>{t('exp.png')}</MenuItem>
             <MenuItem icon={<Printer size={16} />} onSelect={() => navigate('/preventivo?print=1')}>{t('exp.pdf')}</MenuItem>

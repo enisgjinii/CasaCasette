@@ -6,6 +6,7 @@ import { Inspector } from '@/components/editor/Inspector'
 import { PlanView } from '@/components/editor/PlanView'
 import { SummaryCard } from '@/components/editor/SummaryCard'
 import { TopBar } from '@/components/editor/TopBar'
+import { ProjectHub } from '@/components/projects/ProjectHub'
 import { ZoomControls } from '@/components/editor/ZoomControls'
 import { ModelStatusPill } from '@/components/viewer/ModelStatusPill'
 import { Viewer3D, preloadScene } from '@/components/viewer/Viewer3D'
@@ -27,12 +28,23 @@ function isTyping(target: EventTarget | null): boolean {
 export default function ConfiguratorPage() {
   const est = useEstimate()
   const selection = useProjectStore((s) => s.selection)
-  const { select, load, moveOpening, reset, undo, redo, removeOpening } = useProjectStore()
+  const { select, load, moveOpening, reset, undo, redo, removeOpening, removeExtension } = useProjectStore()
   const viewer = useViewerStore()
   const wide = useMediaQuery('(min-width: 1024px)')
   const toast = viewer.toast
   const setToast = viewer.setToast
   const [confirmNew, setConfirmNew] = useState(false)
+  const [hubOpen, setHubOpen] = useState(false)
+  const [hubTab, setHubTab] = useState<'projects' | 'templates'>('projects')
+
+  useEffect(() => {
+    const hub = new URLSearchParams(location.search).get('hub')
+    if (hub === 'templates' || hub === 'projects') {
+      setHubTab(hub)
+      setHubOpen(true)
+      history.replaceState(null, '', location.pathname)
+    }
+  }, [])
 
   useEffect(preloadScene, [])
 
@@ -53,7 +65,7 @@ export default function ConfiguratorPage() {
     return () => clearTimeout(id)
   }, [toast, setToast])
 
-  // Keyboard shortcuts: undo/redo, delete the selected opening.
+  // Keyboard shortcuts: undo/redo, delete the selected opening or extension.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(e.target)) return
@@ -68,17 +80,20 @@ export default function ConfiguratorPage() {
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'opening') {
         e.preventDefault()
         removeOpening(selection.id)
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'extension') {
+        e.preventDefault()
+        removeExtension()
       } else if (e.key === 'Escape') select(null)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [undo, redo, removeOpening, select, selection])
+  }, [undo, redo, removeOpening, removeExtension, select, selection])
 
   const panelOpen = viewer.inspectorOpen
 
   return (
     <div className="viewer-bg flex h-dvh flex-col overflow-hidden">
-      <TopBar onMessage={setToast} onNew={() => setConfirmNew(true)} />
+      <TopBar onMessage={setToast} onNew={() => setConfirmNew(true)} onOpenHub={(tab) => { setHubTab(tab); setHubOpen(true) }} />
       <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
         <main className="relative min-h-0 min-w-0 flex-1" aria-label={viewer.mode === 'plan' ? t('plan.label') : t('view.label')}>
           <div className="absolute inset-0">
@@ -154,6 +169,7 @@ export default function ConfiguratorPage() {
         )}
       </div>
       <CatalogDialog />
+      <ProjectHub open={hubOpen} onOpenChange={setHubOpen} initialTab={hubTab} onMessage={setToast} />
       <ConfirmDialog
         open={confirmNew}
         onOpenChange={setConfirmNew}

@@ -1,6 +1,6 @@
 import type { CabinConfiguration, WallId } from '@/domain/cabin/types'
 import { WALL_IDS } from '@/domain/cabin/types'
-import { wallLength, wallToPlan } from './walls'
+import { wallFrame, wallLength, wallToPlan } from './walls'
 
 /**
  * Plan-view helpers. The plan uses metres with the origin at the cabin's outer top-left (back-left) corner,
@@ -47,4 +47,20 @@ export function nearestWall(cfg: CabinConfiguration, x: number, y: number): { wa
     if (p.distance < best.distance) best = { wall, ...p }
   }
   return best
+}
+
+/**
+ * Inverse of wallToPlan for a plan point (top-left origin, metres): position along the wall and
+ * signed distance along its outward normal. `dOut` is 0 on the wall's outer face.
+ */
+export function planToWallLocal(cfg: CabinConfiguration, wall: WallId, x: number, y: number): { u: number; dOut: number } {
+  const { widthM: W, depthM: D } = cfg.dimensions
+  const { origin, rotationY: th } = wallFrame(wall, W, D)
+  const wx = x - W / 2
+  const wz = y - D / 2
+  const dx = wx - origin[0]
+  const dz = wz - origin[2]
+  const cos = Math.cos(th)
+  const sin = Math.sin(th)
+  return { u: dx * cos - dz * sin, dOut: dx * sin + dz * cos }
 }

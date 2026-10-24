@@ -18,9 +18,10 @@ What it proves:
 Apple-style interface using CasaCasette's own design system (palette `#9ebc05` / `#3c5e00` and Montserrat + Lato, taken from casacasette.it's stylesheet):
 
 - **Top bar** — project, **Pianta | 3D** switch, undo/redo (Ctrl+Z / Ctrl+Shift+Z), "Preventivo", and a menu (new, open, save, export PNG/PDF/JSON, share link, view options, IT/EN, price list).
-- **Canvas** — 2D plan (drag edges, click a dimension to type it, drag doors/windows along and between walls, drop catalogue items, pan/zoom/pinch) or the 3D model (orbit, CAD dimension lines, viewpoints: isometric / front / rear / left / right).
+- **Canvas** — 2D plan (drag edges, click a dimension to type it, drag doors/windows along and between walls, drag or resize the extension with plan handles, drop catalogue items, pan/zoom/pinch) or the 3D model (orbit, CAD dimension lines, viewpoints: isometric / front / rear / left / right).
 - **Settings panel** — *Struttura* (dimensions, wall thickness, roof, pitch ↔ ridge height, overhang, covering), *Elementi* (catalogue, placed elements, properties of the selection), *Finiture* (wood tone, floor, glazing, assembly and accessories).
 - **Price card** — live indicative price, expandable breakdown, quotation button.
+- **Projects and templates** — *Menu → I miei progetti / Modelli di partenza* (also linked from the welcome page). Six generic starting templates (compact, garden office, studio, garden room, terrace, veranda) and a local multi-project collection with SVG plan previews, rename, duplicate and delete. Saved in localStorage only: 40 projects maximum, no account or backend.
 
 ### Models and textures
 
@@ -70,9 +71,11 @@ src/
     pricing/              types, rules (PricingRule), calculate, money (integer cents), schema,
                           demo-pricing (all invented data), excel-mapping (documentation as code)
   data/                   limits (all prototype limits), opening catalogue, defaults
-  store/                  zustand: project (autosave), pricing (validated), viewer (UI state)
+  store/                  zustand: project (autosave), project library, pricing (validated), viewer (UI state)
+  data/templates.ts       generic starting presets, built from the same domain operations
+  lib/projects.ts         local collection validation, upsert and quota-aware persistence
   components/viewer/      react-three-fiber scene: textures, materials, geometry builders, camera rig
-  components/configurator|pricing|admin|ui|layout
+  components/configurator|projects|pricing|admin|ui|layout
   pages/                  Welcome, Configurator, Quote, AdminPricing
   lib/                    i18n dictionary (Italian, typed keys), formatting, storage, share links
 ```
@@ -83,7 +86,7 @@ Key decisions:
 - **Geometry is data first**: `domain/geometry` produces plain polygons/slabs; the viewer only turns them into meshes. This keeps the geometry unit-testable (e.g. solid pieces + hole areas = wall area).
 - **Pricing pipeline**: `configuration → validate → quantities → rules → costs → markup → VAT → breakdown`. Money is integer cents. Markup is either *on cost* (`price = cost × (1+p)`) or *margin on price* (`price = cost ÷ (1−p)`); the convention is a setting. VAT is applied once, on the marked-up subtotal.
 - **Server-ready**: `calculateEstimate(config, pricing, quantities, rules)` is pure; moving rates/rules behind a protected API only changes where `pricing` and `rules` come from.
-- **Versioned persistence**: `casacasette:project:v1` (now schema version 2 with optional extension) and `casacasette:pricing:v1` (now schema version 3 with extension rates) in localStorage, validated with zod on load; v1/v2 data is migrated; corrupted data falls back to defaults.
+- **Versioned persistence**: `casacasette:project:v1` (now schema version 2 with optional extension), `casacasette:pricing:v1` (now schema version 3 with extension rates) and `casacasette:projects:v1` (local project collection) in localStorage, validated with zod on load; v1/v2 data is migrated; corrupted data falls back to defaults. Project saves also update the collection; quota failures surface a notice instead of silently losing data.
 
 ## Known limitations
 

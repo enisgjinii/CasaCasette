@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { DIMENSION_LIMITS } from '@/data/limits'
 import { isKnownVariant, openingLabel, presetOf } from '@/data/openingCatalog'
-import { WALL_IDS, type OpeningVariant, type WallId } from '@/domain/cabin/types'
+import { WALL_IDS, type ExtensionConfig, type OpeningVariant, type WallId } from '@/domain/cabin/types'
 import { snapOffset, type Snap } from '@/domain/cabin/operations'
+import { editExtension, type ExtensionEditMode } from '@/domain/cabin/extensionEdit'
 import { cornerLogEnds, cornerPlanRects, cornerProjectionM } from '@/domain/geometry/corners'
 import { findFreeOffset } from '@/domain/geometry/openings'
-import { nearestWall, planPoint } from '@/domain/geometry/plan'
+import { nearestWall, planPoint, planToWallLocal } from '@/domain/geometry/plan'
 import { wallFrame, wallLength } from '@/domain/geometry/walls'
 import { useElementSize } from '@/hooks/useElementSize'
 import { useEstimate } from '@/hooks/useEstimate'
@@ -28,11 +29,13 @@ const MIN_SCALE = 0.05
 const MAX_SCALE = 6
 
 type Side = 'left' | 'right' | 'top' | 'bottom'
+
 type Drag =
   | { type: 'pan'; sx: number; sy: number; vp: PlanViewport; moved: boolean }
   | { type: 'pinch'; dist: number; vp: PlanViewport }
   | { type: 'edge'; side: Side; sx: number; sy: number; vp: PlanViewport; w0: number; d0: number }
   | { type: 'opening'; id: string; grabU: number }
+  | { type: 'extension'; mode: ExtensionEditMode; startU: number; startD: number; ext: ExtensionConfig }
 
 interface Editing {
   key: 'widthM' | 'depthM'
@@ -52,7 +55,7 @@ const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s))
 export function PlanView() {
   const { config, quantities, validation } = useEstimate()
   const selection = useProjectStore((s) => s.selection)
-  const { select, setDimension, moveOpening, addOpeningAt } = useProjectStore()
+  const { select, setDimension, moveOpening, addOpeningAt, updateExtension } = useProjectStore()
   const { planViewport: stored, setPlanViewport, zoom, showGrid, showDimensions } = useViewerStore()
 
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -171,6 +174,11 @@ export function PlanView() {
           setPlanViewport({ ...d.vp, y: d.vp.y + (d.d0 - applied) * CM * d.vp.s })
         }
       }
+    } else if (d.type === 'extension') {
+      const cfg = useProjectStore.getState().config
+      const [x, y] = toPlan(e.clientX, e.clientY)
+      const local = planToWallLocal(cfg, d.ext.wall, x, y)
+      updateExtension(editExtension(cfg, d.ext, d.mode, local.u - d.startU, local.dOut - d.startD))
     } else if (d.type === 'opening') {
       const [x, y] = toPlan(e.clientX, e.clientY)
       const cfg = useProjectStore.getState().config
@@ -214,6 +222,17 @@ export function PlanView() {
     const [x, y] = toPlan(e.clientX, e.clientY)
     const hit = nearestWall(config, x, y)
     drag.current = { type: 'opening', id, grabU: hit.wall === wall ? hit.u - offsetM : 0 }
+  }
+
+  const startExtensionDrag = (mode: ExtensionEditMode) => (e: React.PointerEvent) => {
+    const ext = config.extension
+    if (!ext) return
+    e.stopPropagation()
+    capture(e)
+    select({ kind: 'extension' })
+    const [x, y] = toPlan(e.clientX, e.clientY)
+    const local = planToWallLocal(config, ext.wall, x, y)
+    drag.current = { type: 'extension', mode, startU: local.u, startD: local.dOut, ext }
   }
 
   const onDrop = (e: React.DragEvent) => {
@@ -427,26 +446,93 @@ export function PlanView() {
                 <rect key={i} x={x} y={y} width={post} height={post} fill={POST} stroke={WALL_EDGE} {...stroke} strokeWidth={0.8} pointerEvents="none" />
               ))}
 
-          {/* extension outline */}
+          {/* extension outline, drag handles and dimensions */}
           {config.extension && (() => {
             const ext = config.extension!
-            // polygon points in order
+            const selected = selection?.kind === 'extension'
+            const [ax, ay] = planPoint(config, ext.wall, 0, 0)
+            const th = wallFrame(ext.wall, config.dimensions.widthM, config.dimensions.depthM).rotationY
+            const cos = Math.cos(th)
+            const sin = Math.sin(th)
+            const matrix = `matrix(${cos} ${-sin} ${sin} ${cos} ${ax * CM} ${ay * CM})`
+            const u0 = ext.offsetM * CM
+            const u1 = (ext.offsetM + ext.widthM) * CM
+            const dep = ext.depthM * CM
             const poly = [
               planPoint(config, ext.wall, ext.offsetM, 0),
               planPoint(config, ext.wall, ext.offsetM + ext.widthM, 0),
               planPoint(config, ext.wall, ext.offsetM + ext.widthM, ext.depthM),
               planPoint(config, ext.wall, ext.offsetM, ext.depthM),
             ].map(([x, y]) => `${x * CM},${y * CM}`).join(' ')
-            const selected = selection?.kind === 'extension'
+            const horizontal = ext.wall === 'front' || ext.wall === 'back'
+            const handles: Array<{ key: string; mode: ExtensionEditMode; x: number; y: number; cursor: string }> = [
+              { key: 'left', mode: 'left', x: u0, y: dep / 2, cursor: horizontal ? 'ew-resize' : 'ns-resize' },
+              { key: 'right', mode: 'right', x: u1, y: dep / 2, cursor: horizontal ? 'ew-resize' : 'ns-resize' },
+              { key: 'far', mode: 'far', x: (u0 + u1) / 2, y: dep, cursor: horizontal ? 'ns-resize' : 'ew-resize' },
+              { key: 'left-far', mode: 'left-far', x: u0, y: dep, cursor: horizontal ? 'nesw-resize' : 'nwse-resize' },
+              { key: 'right-far', mode: 'right-far', x: u1, y: dep, cursor: horizontal ? 'nwse-resize' : 'nesw-resize' },
+            ]
             return (
               <g>
-                <polygon points={poly} fill={selected ? '#cfe07a55' : '#b7d98a33'} stroke={selected ? SELECT : '#6f8700'} strokeDasharray="6 4" {...stroke} strokeWidth={1.4} style={{ cursor: 'pointer' }} onPointerDown={(e) => { e.stopPropagation(); select({ kind: 'extension' }) }} />
+                <polygon
+                  points={poly}
+                  fill={selected ? '#cfe07a55' : '#b7d98a33'}
+                  stroke={selected ? SELECT : '#6f8700'}
+                  strokeDasharray="6 4"
+                  {...stroke}
+                  strokeWidth={1.4}
+                  style={{ cursor: selected ? 'move' : 'pointer' }}
+                  onPointerDown={startExtensionDrag('move')}
+                >
+                  <title>{t('ext.group')}</title>
+                </polygon>
                 {showDimensions && (
-                  <>
-                    <text x={planPoint(config, ext.wall, ext.offsetM + ext.widthM / 2, ext.depthM / 2)[0] * CM} y={planPoint(config, ext.wall, ext.offsetM + ext.widthM / 2, ext.depthM / 2)[1] * CM} fontSize={px(11)} fill="#333" textAnchor="middle" pointerEvents="none">
-                      {t('ext.group')} · {formatNumber(ext.widthM * ext.depthM, 2)} m²
+                  <g transform={matrix} pointerEvents="none">
+                    <text
+                      x={(u0 + u1) / 2}
+                      y={dep / 2}
+                      fontSize={px(11)}
+                      fill="#333"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      style={{ fontVariantNumeric: 'tabular-nums' }}
+                    >
+                      {formatNumber(ext.widthM * ext.depthM, 2)} m²
                     </text>
-                  </>
+                    {ext.offsetM > 0.05 && (
+                      <>
+                        {arrowH(0, u0, -px(13))}
+                        {dimLabel(formatNumber(ext.offsetM * CM, 0), u0 / 2, -px(13), { color: SELECT })}
+                      </>
+                    )}
+                    {arrowH(u0, u1, dep + px(15))}
+                    {dimLabel(formatNumber(ext.widthM * CM, 0), (u0 + u1) / 2, dep + px(15), { color: SELECT })}
+                    {arrowV(0, dep, u1 + px(17))}
+                    {dimLabel(formatNumber(ext.depthM * CM, 0), u1 + px(17), dep / 2, { rotate: true, color: SELECT })}
+                  </g>
+                )}
+                {selected && (
+                  <g transform={matrix}>
+                    <rect x={u0} y={0} width={u1 - u0} height={dep} fill="none" stroke={SELECT} strokeDasharray="6 4" {...stroke} strokeWidth={1.2} pointerEvents="none" />
+                    {handles.map((h) => (
+                      <rect
+                        key={h.key}
+                        x={h.x - handle / 2}
+                        y={h.y - handle / 2}
+                        width={handle}
+                        height={handle}
+                        rx={px(2)}
+                        fill="#fff"
+                        stroke={SELECT}
+                        {...stroke}
+                        strokeWidth={1.5}
+                        style={{ cursor: h.cursor }}
+                        onPointerDown={startExtensionDrag(h.mode)}
+                      >
+                        <title>{t('plan.resize')}</title>
+                      </rect>
+                    ))}
+                  </g>
                 )}
               </g>
             )

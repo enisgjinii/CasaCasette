@@ -20,6 +20,14 @@ Fields:
 - 3D: `ExtensionModel` builds the deck, supporting frame, posts, optional lean-to/flat/gable roof and railing procedurally in the wall's local frame, then transforms it with `wallFrame()`.
 - Quantities: `extensionQuantities()` adds deck area, optional roof area, railing length and post count. These feed separate pricing rules under the `extension` cost category.
 
+## Editing in the 2D plan
+
+- Selecting the extension shows five handles in the wall's local frame: near edge, far end and the two far corners, plus the body of the deck for moving it.
+- Dragging the body changes `offsetM` (sliding along the wall) and `depthM` (moving outward). The handle drags resize `widthM` and/or `depthM`; the opposite edge stays pinned until a limit is reached.
+- Pointer positions are converted back with `planToWallLocal()` (the inverse of `wallToPlan()`), so the same maths works for all four walls regardless of their rotation.
+- Updates go through the store's `updateExtension()`, so `clampExtension()` enforces limits, and undo/redo and autosave behave exactly as for other edits.
+- Width, depth and offset dimensions are drawn in the extension's local frame and are read-only; numeric editing stays in the inspector.
+
 ## Assumptions
 
 - The cabin footprint remains rectangular; the extension is an attached rectangle, not a general polygon.
