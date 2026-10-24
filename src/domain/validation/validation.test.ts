@@ -7,6 +7,7 @@ import { parseCabinConfig, deserializeCabinConfig, serializeCabinConfig } from '
 import { configReference } from '@/domain/cabin/reference'
 import { createDefaultConfig } from '@/data/defaults'
 import { DIMENSION_LIMITS } from '@/data/limits'
+import { createDefaultExtension } from '@/domain/cabin/operations'
 
 const codes = (cfg: ReturnType<typeof makeConfig>, id: string) => (validateConfiguration(cfg).openingIssues[id] ?? []).map((i) => i.code)
 
@@ -29,6 +30,25 @@ describe('dimensions', () => {
     expect(technicalReviewNeeded(makeConfig({ dimensions: { widthM: 8, depthM: 6 }, wallThicknessMm: 28 }))).toBe(true)
     expect(technicalReviewNeeded(makeConfig({ dimensions: { widthM: 8, depthM: 6 }, wallThicknessMm: 58 }))).toBe(false)
     expect(validateConfiguration(makeConfig({ dimensions: { widthM: 8, depthM: 6 }, wallThicknessMm: 28, openings: [] })).issues.map((i) => i.code)).toContain('technical-review')
+  })
+})
+
+describe('extension access validation', () => {
+  it('allows a centered entrance to open onto an attached veranda on all four walls', () => {
+    for (const wall of ['front', 'back', 'left', 'right'] as const) {
+      const cfg = makeConfig({ openings: [] })
+      const ext = { ...createDefaultExtension(cfg, 'veranda', wall), offsetM: 1.1, widthM: 2.8, railing: { enabled: true, heightM: 1, entryGapM: 1.2 } }
+      const entrance = door(`door-${wall}`, wall, ext.offsetM + (ext.widthM - 0.85) / 2)
+      const report = validateConfiguration({ ...cfg, extension: ext, openings: [entrance] })
+      expect(report.issues.filter((i) => i.code === 'extension-door-conflict')).toEqual([])
+    }
+  })
+
+  it('reports a railing collision when the entry gap misses the door', () => {
+    const cfg = makeConfig({ openings: [] })
+    const ext = { ...createDefaultExtension(cfg, 'veranda'), offsetM: 0.5, widthM: 3, railing: { enabled: true, heightM: 1, entryGapM: 0.8 } }
+    const report = validateConfiguration({ ...cfg, extension: ext, openings: [door('side-door', 'front', 0.7)] })
+    expect(report.issues.filter((i) => i.code === 'extension-door-conflict')).toHaveLength(1)
   })
 })
 

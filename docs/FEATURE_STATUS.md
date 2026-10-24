@@ -12,11 +12,11 @@
 - Optional exterior extension (terrace, covered veranda, covered porch, deck) in the domain model, schema, validation, quantities, pricing and UI.
 - Extension controls in a dedicated inspector tab.
 - 2D plan outline and 3D procedural geometry for the extension: deck with rim joists and legs, posts, rafters, roof fascia/trim and a railing with balusters and a centred entry gap.
-- Connected extension roofs derive their pitch from available headroom (2.05 m minimum at the outer edge), so the roof cannot cut through doors or windows; independent roofs keep a manual pitch slider.
+- Connected lean-to extension roofs derive pitch from available wall height, deck elevation/thickness, slab thickness and overhang. A clearance below the 2.05 m demo target produces a technical-review advisory; independent roofs keep a manual pitch slider. Flat, lean-to and gable covers render distinct shapes.
 - 3D camera framing and dimension lines take the extension footprint into account.
 - Backward-compatible schema migration for v1 cabin configurations and v2 pricing configurations.
 - Separate `extension` pricing category with demo rates.
-- Tests for extension geometry, quantities, pricing, validation, migration and the connected pitch rule.
+- Tests for extension quantities/pricing, railing-gap-to-door validation, low-wall clearance advisory, migration and connected pitch.
 - Garage door 237 × 209 (`door-garage`) is rotated 180° so its finished face points outwards; `ModelSpec.rotate180` is available for any other model that needs the same treatment.
 
 ## Existing capabilities preserved

@@ -19,6 +19,7 @@ export type IssueCode =
   | 'extension-bounds'
   | 'extension-clearance'
   | 'extension-door-conflict'
+  | 'extension-headroom'
   | 'extension-roof'
   | 'opening-sill'
   | 'too-many-openings'
@@ -112,11 +113,26 @@ export function validateExtension(cfg: CabinConfiguration, ext: ExtensionConfig)
     if (o.wall !== ext.wall || o.kind !== 'door') continue
     const a = ext.offsetM
     const b = ext.offsetM + ext.widthM
-    if (a < o.offsetM + o.widthM + 1e-9 && o.offsetM < b + 1e-9) add('extension-door-conflict', { openingId: o.id })
+    // A doorway opening onto the deck is valid. Report only a real access conflict:
+    // the front railing spans part of the doorway because its gap misses the door.
+    const overlapsDeck = a < o.offsetM + o.widthM - EPS && o.offsetM < b - EPS
+    if (overlapsDeck && ext.railing.enabled) {
+      const innerStart = a + 0.06
+      const innerEnd = b - 0.06
+      const gap = Math.min(Math.max(0, ext.railing.entryGapM), Math.max(0, innerEnd - innerStart - 0.2))
+      const gapStart = (innerStart + innerEnd) / 2 - gap / 2
+      const gapEnd = gapStart + gap
+      if (o.offsetM < gapStart - EPS || o.offsetM + o.widthM > gapEnd + EPS) {
+        add('extension-door-conflict', { openingId: o.id })
+      }
+    }
   }
   if (ext.covered) {
     if (ext.roofStyle === 'none') add('extension-roof', { reason: 'covered-requires-roof' })
     if (ext.roofPitchDeg < lim.roofPitchDeg.min || ext.roofPitchDeg > lim.roofPitchDeg.max) add('extension-roof', { min: lim.roofPitchDeg.min, max: lim.roofPitchDeg.max })
+    const roofProjection = ext.roofStyle === 'flat' ? 0 : ext.roofStyle === 'gable' ? ext.widthM / 2 + 0.1 : ext.depthM + 0.14
+    const clearance = cfg.dimensions.wallHeightM - 0.02 - roofProjection * Math.tan((ext.roofPitchDeg * Math.PI) / 180) - ext.deckElevationM - ext.deckThicknessM - 0.06
+    if (clearance < 2.05 - EPS) add('extension-headroom', { clearance: Math.round(clearance * 100) / 100 }, 'warning')
   } else if (ext.roofStyle !== 'none') {
     add('extension-roof', { reason: 'uncovered-no-roof' }, 'warning')
   }

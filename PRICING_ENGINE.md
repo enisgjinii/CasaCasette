@@ -24,8 +24,10 @@ Dimensions (m), wall thickness (mm), roof type/pitch/overhang/covering, openings
 | Gross wall area (per wall) | area under the wall's top profile over its outer length (gable ends include the triangle; mono-pitch walls are trapezoids) |
 | Opening area | Σ clamped hole areas (never negative net area) |
 | Net wall area | gross − openings |
-| Roof surface | (W + 2o)(D + 2o) / cos(pitch), o = overhang — identical for gable and mono-pitch |
+| Cabin roof surface | Roof-specific derived area with cabin overhang included |
+| Extension roof surface | Flat: projected roof area; lean-to: slope-corrected area; gable: both sloped planes; extension roof overhang included |
 | Roof rise | gable: (W/2)·tan p; mono: span·tan p |
+| Extension railing | Exposed front rail less the configured entry gap, plus both side rails |
 | Gutter length | gable: 2 (D + 2o); mono: low eave length |
 | Wall volume | net area × thickness (informational) |
 

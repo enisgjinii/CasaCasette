@@ -137,6 +137,13 @@ export default function AdminPricingPage() {
           <Rate label={t('admin.accessories.gutters')} unit="€/m" value={pricing.accessories.guttersPerM} onCommit={(v) => update((d) => { d.accessories.guttersPerM = v })} />
         </Card>
 
+        <Card title={t('admin.extension.title')} help={t('admin.extension.help')}>
+          <Rate label={t('admin.extension.deck')} unit={t('admin.unit.eurM2')} value={pricing.extension.deckRatePerM2} onCommit={(v) => update((d) => { d.extension.deckRatePerM2 = v })} />
+          <Rate label={t('admin.extension.roof')} unit={t('admin.unit.eurM2')} value={pricing.extension.roofRatePerM2} onCommit={(v) => update((d) => { d.extension.roofRatePerM2 = v })} />
+          <Rate label={t('admin.extension.railing')} unit="€/m" value={pricing.extension.railingRatePerM} onCommit={(v) => update((d) => { d.extension.railingRatePerM = v })} />
+          <Rate label={t('admin.extension.posts')} unit={t('admin.unit.eurPz')} value={pricing.extension.postRateEach} onCommit={(v) => update((d) => { d.extension.postRateEach = v })} />
+        </Card>
+
         <Card title={t('admin.services.title')}>
           <Rate label={t('admin.services.installation')} unit={t('admin.unit.eurM2')} value={pricing.services.installationPerM2Floor} onCommit={(v) => update((d) => { d.services.installationPerM2Floor = v })} />
           <Rate label={t('admin.services.transport')} unit="€" value={pricing.services.transportFlat} onCommit={(v) => update((d) => { d.services.transportFlat = v })} />

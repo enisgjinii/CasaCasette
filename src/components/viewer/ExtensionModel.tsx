@@ -1,5 +1,6 @@
 import type { CabinConfiguration } from '@/domain/cabin/types'
 import { wallFrame } from '@/domain/geometry/walls'
+import { EXTENSION_ROOF_OVERHANG_M } from '@/domain/geometry/extension'
 import { beamMaterial, floorMaterial, roofEdgeMaterial, roofMaterial } from './materials'
 
 interface Props {
@@ -12,7 +13,7 @@ const INSET = 0.06
 const BALUSTER = 0.026
 const RAIL = 0.05
 const ROOF_T = 0.06
-const ROOF_OVERHANG = 0.14
+const ROOF_OVERHANG = EXTENSION_ROOF_OVERHANG_M
 const WALL_TUCK = 0.08
 
 /**
@@ -35,14 +36,15 @@ export function ExtensionModel({ config, extension: ext }: Props) {
   const deckCz = deckZ0 + deckDepth / 2
   const covered = ext.covered
   const flat = ext.roofStyle === 'flat'
+  const gable = ext.roofStyle === 'gable'
   const pitch = covered && !flat ? (ext.roofPitchDeg * Math.PI) / 180 : 0
   const tan = Math.tan(pitch)
 
   const roofZ = ext.depthM + ROOF_OVERHANG
   const roofWidth = ext.widthM + 0.2
   const roofStartY = config.dimensions.wallHeightM - 0.02
-  const roofLowY = roofStartY - roofZ * tan
-  const roofSlope = roofZ / Math.max(0.001, Math.cos(pitch))
+  const roofLowY = roofStartY - (gable ? roofWidth / 2 : roofZ) * tan
+  const roofSlope = (gable ? roofWidth / 2 : roofZ) / Math.max(0.001, Math.cos(pitch))
   const roofMidY = (roofStartY + roofLowY) / 2
 
   const railTop = deckTop + ext.railing.heightM
@@ -54,7 +56,8 @@ export function ExtensionModel({ config, extension: ext }: Props) {
     return u0 + POST / 2 + t * (ext.widthM - POST)
   })
   const postZ = ext.depthM - POST / 2
-  const postTop = roofStartY - postZ * tan - 0.1
+  const supportUs = gable ? [u0 + POST / 2, u1 - POST / 2] : postUs
+  const postTop = roofStartY - (gable ? roofWidth / 2 : postZ) * tan - 0.1
   const postH = Math.max(POST, postTop - deckTop)
 
   // Railing segments along the front, split by the centred entry gap.
@@ -126,12 +129,12 @@ export function ExtensionModel({ config, extension: ext }: Props) {
       {/* covered structure: posts, rafters and roof */}
       {covered && (
         <>
-          {postUs.map((u, i) => (
+          {supportUs.map((u, i) => (
             <mesh key={`post-${i}`} position={[u, deckTop + postH / 2, postZ]} material={beam} castShadow>
               <boxGeometry args={[POST, postH, POST]} />
             </mesh>
           ))}
-          {postUs.map((u, i) => (
+          {!gable && postUs.map((u, i) => (
             <mesh
               key={`rafter-${i}`}
               position={[u, roofMidY - ROOF_T / 2 - 0.045, roofZ / 2]}
@@ -142,24 +145,64 @@ export function ExtensionModel({ config, extension: ext }: Props) {
               <boxGeometry args={[0.06, 0.09, roofSlope]} />
             </mesh>
           ))}
-          <mesh
-            position={[cx, roofMidY, roofZ / 2]}
-            rotation={[pitch, 0, 0]}
-            castShadow
-            receiveShadow
-            material={roofMaterial(ext.roofIndependent ? ext.roofCovering : (ext.roofCovering || config.roof.covering))}
-          >
-            <boxGeometry args={[roofWidth, ROOF_T, roofSlope]} />
-          </mesh>
+          {gable ? (
+            <>
+              {([-1, 1] as const).map((side) => (
+                <mesh key={`gable-plane-${side}`} position={[cx + side * roofWidth / 4, roofMidY, roofZ / 2]} rotation={[0, 0, -side * pitch]} castShadow receiveShadow material={roofMaterial(ext.roofIndependent ? ext.roofCovering : (ext.roofCovering || config.roof.covering))}>
+                  <boxGeometry args={[roofSlope, ROOF_T, roofZ]} />
+                </mesh>
+              ))}
+              <mesh position={[cx, roofStartY + ROOF_T / 2, roofZ / 2]} material={roofEdgeMaterial(ext.roofCovering)} castShadow>
+                <boxGeometry args={[0.08, 0.08, roofZ]} />
+              </mesh>
+              {Array.from({ length: ext.postCount }, (_, i) => {
+                const z = ROOF_OVERHANG / 2 + i * (ext.depthM / Math.max(1, ext.postCount - 1))
+                return ([-1, 1] as const).map((side) => (
+                  <mesh key={`gable-rafter-${i}-${side}`} position={[cx + side * roofSlope / 4, roofMidY - ROOF_T / 2, z]} rotation={[0, 0, -side * pitch]} material={beam} castShadow>
+                    <boxGeometry args={[roofSlope / 2, 0.09, 0.06]} />
+                  </mesh>
+                ))
+              })}
+            </>
+          ) : (
+            <>
+              <mesh
+                position={[cx, flat ? roofStartY : roofMidY, roofZ / 2]}
+                rotation={[pitch, 0, 0]}
+                castShadow
+                receiveShadow
+                material={roofMaterial(ext.roofIndependent ? ext.roofCovering : (ext.roofCovering || config.roof.covering))}
+              >
+                <boxGeometry args={[roofWidth, ROOF_T, flat ? roofZ : roofSlope]} />
+              </mesh>
           {/* roof edge trim */}
-          <mesh position={[cx, roofLowY - ROOF_T / 2 - 0.04, roofZ - 0.02]} material={roofEdgeMaterial(ext.roofCovering)} castShadow>
-            <boxGeometry args={[roofWidth + 0.02, 0.12, 0.05]} />
-          </mesh>
-          {[u0 - 0.09, u1 + 0.09].map((x, i) => (
-            <mesh key={`fascia-${i}`} position={[x, roofMidY - ROOF_T / 2 - 0.03, roofZ / 2]} rotation={[pitch, 0, 0]} material={roofEdgeMaterial(ext.roofCovering)} castShadow>
-              <boxGeometry args={[0.04, 0.1, roofSlope]} />
-            </mesh>
-          ))}
+          {gable ? (
+            <>
+              {[-1, 1].map((side) => (
+                <mesh key={`gable-eave-${side}`} position={[cx + side * roofWidth / 2, roofLowY - 0.04, roofZ / 2]} material={roofEdgeMaterial(ext.roofCovering)} castShadow>
+                  <boxGeometry args={[0.1, 0.12, roofZ]} />
+                </mesh>
+              ))}
+              {[-1, 1].flatMap((side) => [-1, 1].map((end) => (
+                <mesh key={`gable-rake-${side}-${end}`} position={[cx + side * roofWidth / 4, roofMidY, end === -1 ? 0 : roofZ]} rotation={[0, 0, -side * pitch]} material={roofEdgeMaterial(ext.roofCovering)} castShadow>
+                  <boxGeometry args={[roofSlope, 0.1, 0.06]} />
+                </mesh>
+              )))}
+            </>
+          ) : (
+            <>
+              <mesh position={[cx, roofLowY - ROOF_T / 2 - 0.04, roofZ - 0.02]} material={roofEdgeMaterial(ext.roofCovering)} castShadow>
+                <boxGeometry args={[roofWidth + 0.02, 0.12, 0.05]} />
+              </mesh>
+              {[u0 - 0.09, u1 + 0.09].map((x, i) => (
+                <mesh key={`fascia-${i}`} position={[x, roofMidY - ROOF_T / 2 - 0.03, roofZ / 2]} rotation={[pitch, 0, 0]} material={roofEdgeMaterial(ext.roofCovering)} castShadow>
+                  <boxGeometry args={[0.04, 0.1, roofSlope]} />
+                </mesh>
+              ))}
+            </>
+          )}
+            </>
+          )}
         </>
       )}
 

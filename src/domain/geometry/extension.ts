@@ -9,6 +9,8 @@ export interface ExtensionQuantities {
   postCount: number
 }
 
+export const EXTENSION_ROOF_OVERHANG_M = 0.14
+
 /** Plan polygon (top-left origin, metres) of the deck footprint. */
 export function extensionPlanPoints(cfg: CabinConfiguration, ext: ExtensionConfig): [number, number][] {
   const pts: [number, number][] = []
@@ -46,7 +48,16 @@ export function extensionPlanBounds(cfg: CabinConfiguration, ext: ExtensionConfi
 
 export function extensionQuantities(_cfg: CabinConfiguration, ext: ExtensionConfig): ExtensionQuantities {
   const deckAreaM2 = ext.widthM * ext.depthM
-  const roofAreaM2 = ext.covered ? ext.widthM * ext.depthM / Math.cos((ext.roofPitchDeg * Math.PI) / 180) : 0
-  const railingLengthM = ext.railing.enabled ? ext.widthM + 2 * ext.depthM : 0
+  const pitch = (ext.roofPitchDeg * Math.PI) / 180
+  const roofWidthM = ext.widthM + 0.2
+  const roofDepthM = ext.depthM + EXTENSION_ROOF_OVERHANG_M
+  const roofAreaM2 = !ext.covered ? 0 : ext.roofStyle === 'flat'
+    ? roofWidthM * roofDepthM
+    : ext.roofStyle === 'gable'
+      ? 2 * Math.hypot(roofWidthM / 2, Math.tan(pitch) * roofWidthM / 2) * roofDepthM
+      : roofWidthM * roofDepthM / Math.cos(pitch)
+  const railingLengthM = ext.railing.enabled
+    ? Math.max(0, ext.widthM - 0.12 - Math.min(Math.max(0, ext.railing.entryGapM), Math.max(0, ext.widthM - 0.32))) + 2 * (ext.depthM - 0.06)
+    : 0
   return { deckAreaM2, roofAreaM2, railingLengthM, postCount: ext.postCount }
 }

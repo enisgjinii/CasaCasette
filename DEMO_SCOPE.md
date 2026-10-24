@@ -10,6 +10,7 @@
 | 2D plan editor | SVG plan with floor boards, walls, opening symbols (door swing, windows, garage door), editable dimensions, edge-drag resize, drag/drop placement, pan/zoom/pinch |
 | 3D viewer | Orbit/zoom limits, iso/front/rear/left/right views with eased transitions, CAD dimension lines (cm, ridge, rafters, pitch), PNG export, selection of walls and openings, procedural wood/roof textures, shadows, WebGL fallback |
 | 3D models | 65 selectable doors/windows/kiosk hatches from the supplied OBJ/MTL library (searchable, 10 families), texture-name normalisation, procedural fallbacks, shutter flaps; see `docs/MODEL_AUDIT.md` |
+| Exterior extensions | Terrace, veranda, covered porch or deck on any wall; flat, lean-to and gable roof geometry; entry gap aligned against doors; extension roof, deck, railing and post demo quantities/rates; low headroom flagged for technical review |
 | Editing | Undo/redo with slider-burst coalescing, keyboard shortcuts (Del removes the selected opening), IT/EN language switch |
 | Pricing | Quantities from geometry, demo rates, per-category markups (on cost or margin on price), VAT, integer-cent arithmetic, line items, internal view with costs and margin |
 | Admin (demo) | Every rate, markup, method and VAT editable, validated, saved locally, synced across tabs, reset to demo rates |

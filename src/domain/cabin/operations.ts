@@ -236,9 +236,17 @@ export const EXTENSION_HEADROOM_M = 2.05
  * Pitch of a lean-to roof that stays attached to the cabin wall (0–15°) while keeping usable
  * headroom at the outer edge. Connected roofs follow this; independent roofs use their own pitch.
  */
-export function connectedExtensionPitch(cfg: CabinConfiguration, depthM: number): number {
-  const maxRise = Math.max(0, cfg.dimensions.wallHeightM - EXTENSION_HEADROOM_M)
-  const byHeadroom = (Math.atan2(maxRise, Math.max(0.5, depthM)) * 180) / Math.PI
+export function connectedExtensionPitch(
+  cfg: CabinConfiguration,
+  depthM: number,
+  deckElevationM = 0,
+  deckThicknessM = 0.05,
+  roofStyle: ExtensionConfig['roofStyle'] = 'lean-to',
+  widthM = 0,
+): number {
+  const maxRise = Math.max(0, cfg.dimensions.wallHeightM - 0.02 - deckElevationM - deckThicknessM - 0.06 - EXTENSION_HEADROOM_M)
+  const run = roofStyle === 'gable' ? widthM / 2 + 0.1 : depthM + 0.14
+  const byHeadroom = (Math.atan2(maxRise, Math.max(0.5, run)) * 180) / Math.PI
   return Math.round(Math.min(15, cfg.roof.pitchDeg, byHeadroom))
 }
 
@@ -253,7 +261,7 @@ export function clampExtension(cfg: CabinConfiguration, ext: ExtensionConfig): E
   const roofIndependent = ext.roofIndependent
   const roofCovering = roofIndependent ? ext.roofCovering : cfg.roof.covering
   const roofPitchDeg = covered
-    ? (roofIndependent ? clamp(ext.roofPitchDeg, lim.roofPitchDeg.min, lim.roofPitchDeg.max) : connectedExtensionPitch(cfg, ext.depthM))
+    ? (roofIndependent ? clamp(ext.roofPitchDeg, lim.roofPitchDeg.min, lim.roofPitchDeg.max) : connectedExtensionPitch(cfg, ext.depthM, ext.deckElevationM, ext.deckThicknessM, ext.roofStyle, ext.widthM))
     : 0
   const roofStyle = covered ? (ext.roofStyle === 'none' ? 'lean-to' : ext.roofStyle) : 'none'
   return {

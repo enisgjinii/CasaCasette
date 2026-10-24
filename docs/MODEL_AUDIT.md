@@ -1,5 +1,9 @@
 # 3D model library audit
 
+## Delivery note — 24 October 2026
+
+This implementation pass did not add or re-publish source model assets. The existing asset inventory and visual caveats below remain applicable; commercial redistribution rights are still unverified and must be cleared before a public commercial launch.
+
 Source: `~/Desktop/CabinPlanner-3D-Models/import-ready` — 69 OBJ + 41 MTL + the per-model texture folders (the original `assets/` folder and the flat `textures/` folder carry the same data). Re-run any time with `npm run models:build [sourceDir]`; it rebuilds `public/models/library/` (models, MTLs and de-duplicated textures) and `src/data/modelLibrary.generated.json`.
 
 ## What was checked

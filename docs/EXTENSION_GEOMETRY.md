@@ -17,7 +17,7 @@ Fields:
 ## Geometry
 
 - Plan: `extensionPlanPoints()` returns the four deck corners in plan coordinates (origin at the cabin's outer top-left corner), derived from `wallToPlan()`.
-- 3D: `ExtensionModel` builds the deck (tucked under the wall), rim joists, ground legs when elevated, posts, rafters, the optional lean-to/flat/gable roof with fascia and edge trim, and a railing with top/bottom rails and balusters. Everything is procedural in the wall's local frame, then transformed with `wallFrame()`.
+- 3D: `ExtensionModel` builds the deck (tucked under the wall), rim joists, ground legs when elevated, posts, rafters, and the optional flat slab, lean-to plane or two-plane gable roof with trim. Everything is procedural in the wall's local frame, then transformed with `wallFrame()`.
 - Quantities: `extensionQuantities()` adds deck area, optional roof area, railing length and post count. These feed separate pricing rules under the `extension` cost category.
 - Camera framing: `Scene` derives `FramingBounds` from `extensionPlanBounds()` and passes it to `CameraRig`, so the 3D view frames the cabin plus extension instead of clipping the deck.
 - Dimension overlay: cabin dimensions are pushed outside the extension footprint, and the roof slope/rafter dimensions are hidden while an extension is attached (the ridge height moves to the side).
@@ -35,9 +35,9 @@ Fields:
 - The cabin footprint remains rectangular; the extension is an attached rectangle, not a general polygon.
 - The 2D plan re-frames itself when the project or the presence of an extension changes, because the extension footprint can be much larger than the cabin.
 - Deck starts at the outer face of the attachment wall (`dOut = 0`).
-- Covered extensions use a lean-to roof by default, with the high edge at the cabin wall and the low edge at the front.
-- A connected roof derives its pitch from headroom: `connectedExtensionPitch()` keeps at least `EXTENSION_HEADROOM_M` (2.05 m) under the outer edge, capped by the cabin pitch and 15°. It is recomputed from the current depth whenever the extension changes, including on project load. Only `roofIndependent` roofs use the 0–35° slider.
+- Covered extensions use a lean-to roof by default, with the high edge at the cabin wall and the low edge at the front. The selected roof style is persisted and reflected in geometry and area quantities.
+- A connected lean-to roof derives pitch from available wall height after deck elevation, deck thickness, roof slab thickness and 0.14 m roof overhang. It is recomputed from current depth on edit or load. Clearance below the 2.05 m demo target produces a technical-review advisory, not a structural guarantee. Flat covers stay level; gable covers use two sloped planes across extension width. Only independent non-flat roofs use the 0–35° slider.
 - Roof covering follows the cabin roof unless `roofIndependent` is true.
-- Railing top rail is split by an optional entry gap on the front edge.
+- Railing top and bottom rails are split by the configured front entry gap. Quantities subtract that gap; a doorway can open onto the extension when its full span clears the gap, otherwise validation reports the railing access conflict.
 - Stairs are not implemented in this version; the schema leaves room for them but no geometry or pricing is produced.
 - Structural compliance is not claimed. Clearance and door-conflict checks are advisory/technical-review style warnings or errors, not certified engineering rules.

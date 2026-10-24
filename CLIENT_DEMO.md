@@ -10,9 +10,9 @@ Run `npm run dev` and open http://localhost:5173. Start from a clean state: in t
 4. **Wall 45 → 58 mm** — *Struttura → Pareti*. Geometry thickens and the price follows.
 5. **Add elements** — in *Elementi → Finestre* drag a window onto the left wall (or click to add). Select it: edit size/position in cm in *Proprietà*; drag it along the wall or onto another wall.
 6. **Validation** — type a position that overlaps the door: both turn red with a precise message; click *Correggi automaticamente*. (Undo with Ctrl+Z.)
-7. **Roof** — *Struttura → Tetto*: *Monofalda*, choose the high side, change pitch or ridge height (they drive each other). Switch to **3D**: dimensions, rafters and pitch are drawn; try the viewpoint pill.
+7. **Roof** — *Struttura → Tetto*: *Monofalda*, choose the high side, change pitch or ridge height (they drive each other). In *Estensione*, compare flat, lean-to and gable covers. Low extension headroom is advisory and requires manufacturer review.
 8. **Quotation** — price card → *Richiedi preventivo*: reference code, quantities, breakdown, disclaimer. In the **⋯** menu enable *Mostra costi e margine* (internal view).
-9. **Admin** — **⋯** menu → *Listino dimostrativo*: change the 45 mm wall rate; the preview total changes instantly; return to the editor and show the same price. Reset rates.
+9. **Admin** — **⋯** menu → *Listino dimostrativo*: change the 45 mm wall rate or one of the deck/roof/railing/post demo rates; the preview total changes instantly. Reset rates.
 10. **Export / language / mobile** — PNG export in 3D, IT/EN switch, then resize to a phone width (the settings panel becomes a bottom sheet).
 
 ## What is safe to promise

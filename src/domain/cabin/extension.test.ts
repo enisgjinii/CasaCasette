@@ -51,6 +51,25 @@ describe('extension', () => {
     }
   })
 
+  it('keeps roofs at a safe zero pitch when the cabin wall is shorter than the headroom target', () => {
+    const cfg = makeConfig({ dimensions: { wallHeightM: 2 }, openings: [] })
+    expect(connectedExtensionPitch(cfg, 2)).toBe(0)
+    const ext = clampExtension(cfg, createDefaultExtension(cfg, 'veranda'))
+    const report = validateConfiguration({ ...cfg, extension: ext })
+    expect(report.valid).toBe(true)
+    expect(report.issues.some((i) => i.code === 'extension-headroom' && i.severity === 'warning')).toBe(true)
+  })
+
+  it('uses distinct roof surface and railing quantities for flat and gable roofs', () => {
+    const cfg = makeConfig({ openings: [] })
+    const base = clampExtension(cfg, createDefaultExtension(cfg, 'veranda'))
+    const flat = calculateQuantities({ ...cfg, extension: { ...base, roofStyle: 'flat', roofPitchDeg: 0 } }).extension!
+    const gable = calculateQuantities({ ...cfg, extension: { ...base, roofStyle: 'gable', roofPitchDeg: 20 } }).extension!
+    expect(flat.roofAreaM2).toBeGreaterThan(0)
+    expect(gable.roofAreaM2).toBeGreaterThan(flat.roofAreaM2)
+    expect(flat.railingLengthM).toBeCloseTo(base.widthM - 0.12 - Math.min(base.railing.entryGapM, base.widthM - 0.32) + 2 * (base.depthM - 0.06))
+  })
+
   it('re-derives the pitch when the extension depth changes, unless the roof is independent', () => {
     const cfg = makeConfig({ openings: [] })
     const ext = clampExtension(cfg, { ...createDefaultExtension(cfg, 'veranda', 'front'), depthM: 2 })
