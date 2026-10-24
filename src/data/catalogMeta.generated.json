@@ -1,0 +1,892 @@
+{
+ "12": {
+  "thumb": "/models/thumbs/12.png",
+  "archived": false,
+  "sourceIdent": "w3",
+  "sourceType": "window",
+  "nominalWidthCm": 100,
+  "nominalHeightCm": 200,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "22": {
+  "thumb": "/models/thumbs/22.png",
+  "archived": false,
+  "sourceIdent": "ow1",
+  "sourceType": "garage_door",
+  "nominalWidthCm": 237,
+  "nominalHeightCm": 209,
+  "glazings": [],
+  "isDouble": false
+ },
+ "23": {
+  "thumb": null,
+  "archived": true,
+  "sourceIdent": "ow2",
+  "sourceType": "garage_door",
+  "nominalWidthCm": null,
+  "nominalHeightCm": null,
+  "glazings": [],
+  "isDouble": false
+ },
+ "24": {
+  "thumb": "/models/thumbs/24.png",
+  "archived": false,
+  "sourceIdent": "tw1",
+  "sourceType": "garage_door",
+  "nominalWidthCm": 237,
+  "nominalHeightCm": 209,
+  "glazings": [],
+  "isDouble": false
+ },
+ "76": {
+  "thumb": "/models/thumbs/76.png",
+  "archived": false,
+  "sourceIdent": "d1_small",
+  "sourceType": "door",
+  "nominalWidthCm": 85,
+  "nominalHeightCm": 185,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "77": {
+  "thumb": "/models/thumbs/77.png",
+  "archived": false,
+  "sourceIdent": "d2_small",
+  "sourceType": "door",
+  "nominalWidthCm": 85,
+  "nominalHeightCm": 185,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "78": {
+  "thumb": "/models/thumbs/78.png",
+  "archived": false,
+  "sourceIdent": "d3_small",
+  "sourceType": "door",
+  "nominalWidthCm": 85,
+  "nominalHeightCm": 185,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "79": {
+  "thumb": "/models/thumbs/79.png",
+  "archived": false,
+  "sourceIdent": "d4_small",
+  "sourceType": "door",
+  "nominalWidthCm": 140,
+  "nominalHeightCm": 185,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "81": {
+  "thumb": "/models/thumbs/81.png",
+  "archived": false,
+  "sourceIdent": "d6_small",
+  "sourceType": "door",
+  "nominalWidthCm": 140,
+  "nominalHeightCm": 185,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "83": {
+  "thumb": "/models/thumbs/83.png",
+  "archived": false,
+  "sourceIdent": "w5_small",
+  "sourceType": "window",
+  "nominalWidthCm": 150,
+  "nominalHeightCm": 185,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "84": {
+  "thumb": "/models/thumbs/84.png",
+  "archived": false,
+  "sourceIdent": "w7_small",
+  "sourceType": "window",
+  "nominalWidthCm": 50,
+  "nominalHeightCm": 185,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "85": {
+  "thumb": "/models/thumbs/85.png",
+  "archived": false,
+  "sourceIdent": "w11_small",
+  "sourceType": "window",
+  "nominalWidthCm": 85,
+  "nominalHeightCm": 185,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "96": {
+  "thumb": null,
+  "archived": false,
+  "sourceIdent": "",
+  "sourceType": "door",
+  "nominalWidthCm": null,
+  "nominalHeightCm": null,
+  "glazings": [],
+  "isDouble": false
+ },
+ "115": {
+  "thumb": null,
+  "archived": false,
+  "sourceIdent": "ns236.3",
+  "sourceType": "stairs",
+  "nominalWidthCm": 80,
+  "nominalHeightCm": 237,
+  "glazings": [],
+  "isDouble": false
+ },
+ "119": {
+  "thumb": null,
+  "archived": false,
+  "sourceIdent": "ns263.3",
+  "sourceType": "stairs",
+  "nominalWidthCm": 80,
+  "nominalHeightCm": 264,
+  "glazings": [],
+  "isDouble": false
+ },
+ "120": {
+  "thumb": null,
+  "archived": false,
+  "sourceIdent": "ns290.3",
+  "sourceType": "stairs",
+  "nominalWidthCm": 80,
+  "nominalHeightCm": 291,
+  "glazings": [],
+  "isDouble": false
+ },
+ "121": {
+  "thumb": null,
+  "archived": false,
+  "sourceIdent": "ls236.3",
+  "sourceType": "stairs",
+  "nominalWidthCm": 90,
+  "nominalHeightCm": 238,
+  "glazings": [],
+  "isDouble": false
+ },
+ "122": {
+  "thumb": null,
+  "archived": false,
+  "sourceIdent": "ls263.3",
+  "sourceType": "stairs",
+  "nominalWidthCm": 90,
+  "nominalHeightCm": 264,
+  "glazings": [],
+  "isDouble": false
+ },
+ "134": {
+  "thumb": "/models/thumbs/134.png",
+  "archived": false,
+  "sourceIdent": "d21895FW",
+  "sourceType": "door",
+  "nominalWidthCm": 95,
+  "nominalHeightCm": 218,
+  "glazings": [],
+  "isDouble": false
+ },
+ "135": {
+  "thumb": "/models/thumbs/135.png",
+  "archived": false,
+  "sourceIdent": "w_kshut",
+  "sourceType": "window",
+  "nominalWidthCm": 140,
+  "nominalHeightCm": 102,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "136": {
+  "thumb": "/models/thumbs/136.png",
+  "archived": false,
+  "sourceIdent": "w_k96",
+  "sourceType": "window",
+  "nominalWidthCm": 96,
+  "nominalHeightCm": 102,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "920x700v": {
+  "thumb": null,
+  "archived": true,
+  "sourceIdent": "sw4_eco",
+  "sourceType": "window",
+  "nominalWidthCm": null,
+  "nominalHeightCm": null,
+  "glazings": [],
+  "isDouble": false
+ },
+ "naujas-1": {
+  "thumb": "/models/thumbs/naujas-1.png",
+  "archived": false,
+  "sourceIdent": "w_special_01",
+  "sourceType": "window",
+  "nominalWidthCm": 200,
+  "nominalHeightCm": 92,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "naujas-2": {
+  "thumb": "/models/thumbs/naujas-2.png",
+  "archived": false,
+  "sourceIdent": "w_special_03",
+  "sourceType": "window",
+  "nominalWidthCm": 155,
+  "nominalHeightCm": 143,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "naujas-3": {
+  "thumb": "/models/thumbs/naujas-3.png",
+  "archived": false,
+  "sourceIdent": "w_special_02",
+  "sourceType": "window",
+  "nominalWidthCm": 60,
+  "nominalHeightCm": 92,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "naujas-4": {
+  "thumb": "/models/thumbs/naujas-4.png",
+  "archived": false,
+  "sourceIdent": "w_special_04",
+  "sourceType": "window",
+  "nominalWidthCm": 177,
+  "nominalHeightCm": 177,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "naujas-5-sliding": {
+  "thumb": "/models/thumbs/naujas-5-sliding.png",
+  "archived": false,
+  "sourceIdent": "wSL_003",
+  "sourceType": "window",
+  "nominalWidthCm": 400,
+  "nominalHeightCm": 218,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "sliding-3000": {
+  "thumb": "/models/thumbs/sliding-3000.png",
+  "archived": false,
+  "sourceIdent": "wSL_002",
+  "sourceType": "window",
+  "nominalWidthCm": 300,
+  "nominalHeightCm": 218,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "sliding-door-hq-and-pvc-2180x2000": {
+  "thumb": "/models/thumbs/sliding-door-hq-and-pvc-2180x2000.png",
+  "archived": false,
+  "sourceIdent": "wSL_001",
+  "sourceType": "window",
+  "nominalWidthCm": 200,
+  "nominalHeightCm": 218,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "stairs-flexiblo-2633": {
+  "thumb": null,
+  "archived": false,
+  "sourceIdent": "ns_flexiblo_263.3",
+  "sourceType": "stairs",
+  "nominalWidthCm": 55,
+  "nominalHeightCm": 100,
+  "glazings": [],
+  "isDouble": false
+ },
+ "w2-1300x920": {
+  "thumb": "/models/thumbs/w2-1300x920.png",
+  "archived": false,
+  "sourceIdent": "w2",
+  "sourceType": "window",
+  "nominalWidthCm": 130,
+  "nominalHeightCm": 92,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "alu2200x1000": {
+  "thumb": "/models/thumbs/alu2200x1000.png",
+  "archived": false,
+  "sourceIdent": "w_alu_220_100",
+  "sourceType": "window",
+  "nominalWidthCm": 100,
+  "nominalHeightCm": 220,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "alu2200x2200": {
+  "thumb": "/models/thumbs/alu2200x2200.png",
+  "archived": false,
+  "sourceIdent": "alu_220_220",
+  "sourceType": "window",
+  "nominalWidthCm": 220,
+  "nominalHeightCm": 220,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "alu-2200x3000": {
+  "thumb": "/models/thumbs/alu-2200x3000.png",
+  "archived": false,
+  "sourceIdent": "alu_220_300",
+  "sourceType": "window",
+  "nominalWidthCm": 300,
+  "nominalHeightCm": 220,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "alu-2200x4000": {
+  "thumb": "/models/thumbs/alu-2200x4000.png",
+  "archived": false,
+  "sourceIdent": "alu_220_400",
+  "sourceType": "window",
+  "nominalWidthCm": 400,
+  "nominalHeightCm": 220,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "d1-850x1980-fw": {
+  "thumb": "/models/thumbs/d1-850x1980-fw.png",
+  "archived": false,
+  "sourceIdent": "d1",
+  "sourceType": "door",
+  "nominalWidthCm": 85,
+  "nominalHeightCm": 198,
+  "glazings": [],
+  "isDouble": false
+ },
+ "d10-1040x1980-fw": {
+  "thumb": "/models/thumbs/d10-1040x1980-fw.png",
+  "archived": false,
+  "sourceIdent": "d10",
+  "sourceType": "door",
+  "nominalWidthCm": 104,
+  "nominalHeightCm": 198,
+  "glazings": [],
+  "isDouble": false
+ },
+ "d11-1040x1980-50": {
+  "thumb": "/models/thumbs/d11-1040x1980-50.png",
+  "archived": false,
+  "sourceIdent": "d11",
+  "sourceType": "door",
+  "nominalWidthCm": 104,
+  "nominalHeightCm": 198,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "d12-1040x1980-100": {
+  "thumb": "/models/thumbs/d12-1040x1980-100.png",
+  "archived": false,
+  "sourceIdent": "d12",
+  "sourceType": "door",
+  "nominalWidthCm": 104,
+  "nominalHeightCm": 198,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "d1-218-850x2180-fw": {
+  "thumb": "/models/thumbs/d1-218-850x2180-fw.png",
+  "archived": false,
+  "sourceIdent": "d1_218",
+  "sourceType": "door",
+  "nominalWidthCm": 85,
+  "nominalHeightCm": 218,
+  "glazings": [],
+  "isDouble": false
+ },
+ "d2-850x1980-50": {
+  "thumb": "/models/thumbs/d2-850x1980-50.png",
+  "archived": false,
+  "sourceIdent": "d2",
+  "sourceType": "door",
+  "nominalWidthCm": 85,
+  "nominalHeightCm": 198,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "d2-218-850x2180-50": {
+  "thumb": "/models/thumbs/d2-218-850x2180-50.png",
+  "archived": false,
+  "sourceIdent": "d2_218",
+  "sourceType": "door",
+  "nominalWidthCm": 85,
+  "nominalHeightCm": 218,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "d3-850x1980-100": {
+  "thumb": "/models/thumbs/d3-850x1980-100.png",
+  "archived": false,
+  "sourceIdent": "d3",
+  "sourceType": "door",
+  "nominalWidthCm": 85,
+  "nominalHeightCm": 198,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "d3-218-850x2180-100": {
+  "thumb": "/models/thumbs/d3-218-850x2180-100.png",
+  "archived": false,
+  "sourceIdent": "d3_218",
+  "sourceType": "door",
+  "nominalWidthCm": 85,
+  "nominalHeightCm": 218,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "d4-1600x1980-fw": {
+  "thumb": "/models/thumbs/d4-1600x1980-fw.png",
+  "archived": false,
+  "sourceIdent": "d4",
+  "sourceType": "door",
+  "nominalWidthCm": 160,
+  "nominalHeightCm": 198,
+  "glazings": [],
+  "isDouble": false
+ },
+ "d4-218-1600x2180-fw": {
+  "thumb": "/models/thumbs/d4-218-1600x2180-fw.png",
+  "archived": false,
+  "sourceIdent": "d4_218",
+  "sourceType": "door",
+  "nominalWidthCm": 160,
+  "nominalHeightCm": 218,
+  "glazings": [],
+  "isDouble": false
+ },
+ "d5-1600x1980-50": {
+  "thumb": "/models/thumbs/d5-1600x1980-50.png",
+  "archived": false,
+  "sourceIdent": "d5",
+  "sourceType": "door",
+  "nominalWidthCm": 160,
+  "nominalHeightCm": 198,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "d5-218-1600x2180-50": {
+  "thumb": "/models/thumbs/d5-218-1600x2180-50.png",
+  "archived": false,
+  "sourceIdent": "d5_218",
+  "sourceType": "door",
+  "nominalWidthCm": 160,
+  "nominalHeightCm": 218,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "d6-1600x1980-100": {
+  "thumb": "/models/thumbs/d6-1600x1980-100.png",
+  "archived": false,
+  "sourceIdent": "d6",
+  "sourceType": "door",
+  "nominalWidthCm": 160,
+  "nominalHeightCm": 198,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "d6-218-1600x2180-100": {
+  "thumb": "/models/thumbs/d6-218-1600x2180-100.png",
+  "archived": false,
+  "sourceIdent": "d6_218",
+  "sourceType": "door",
+  "nominalWidthCm": 160,
+  "nominalHeightCm": 218,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "d7-3000x1980-50": {
+  "thumb": "/models/thumbs/d7-3000x1980-50.png",
+  "archived": false,
+  "sourceIdent": "d7",
+  "sourceType": "door",
+  "nominalWidthCm": 300,
+  "nominalHeightCm": 198,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "d7-218-3000x2180-50": {
+  "thumb": "/models/thumbs/d7-218-3000x2180-50.png",
+  "archived": false,
+  "sourceIdent": "d7_218",
+  "sourceType": "door",
+  "nominalWidthCm": 300,
+  "nominalHeightCm": 218,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "d8-3000x1980-100": {
+  "thumb": "/models/thumbs/d8-3000x1980-100.png",
+  "archived": false,
+  "sourceIdent": "d8",
+  "sourceType": "door",
+  "nominalWidthCm": 300,
+  "nominalHeightCm": 198,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "d8-218-3000x2180-100": {
+  "thumb": "/models/thumbs/d8-218-3000x2180-100.png",
+  "archived": false,
+  "sourceIdent": "d8_218",
+  "sourceType": "door",
+  "nominalWidthCm": 300,
+  "nominalHeightCm": 218,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "d9-850x1700": {
+  "thumb": "/models/thumbs/d9-850x1700.png",
+  "archived": false,
+  "sourceIdent": "d9",
+  "sourceType": "door",
+  "nominalWidthCm": 85,
+  "nominalHeightCm": 172,
+  "glazings": [],
+  "isDouble": false
+ },
+ "door-1850x1400-100": {
+  "thumb": "/models/thumbs/door-1850x1400-100.png",
+  "archived": false,
+  "sourceIdent": "sw1_small",
+  "sourceType": "door",
+  "nominalWidthCm": 240,
+  "nominalHeightCm": 185,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "door-1870x1400-50": {
+  "thumb": "/models/thumbs/door-1870x1400-50.png",
+  "archived": false,
+  "sourceIdent": "d5_small",
+  "sourceType": "door",
+  "nominalWidthCm": 140,
+  "nominalHeightCm": 185,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "w1-700x920": {
+  "thumb": "/models/thumbs/w1-700x920.png",
+  "archived": false,
+  "sourceIdent": "w1",
+  "sourceType": "window",
+  "nominalWidthCm": 70,
+  "nominalHeightCm": 92,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "w10-1800x920": {
+  "thumb": "/models/thumbs/w10-1800x920.png",
+  "archived": false,
+  "sourceIdent": "w10",
+  "sourceType": "window",
+  "nominalWidthCm": 180,
+  "nominalHeightCm": 92,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "w11-850x1980": {
+  "thumb": "/models/thumbs/w11-850x1980.png",
+  "archived": false,
+  "sourceIdent": "w11",
+  "sourceType": "window",
+  "nominalWidthCm": 85,
+  "nominalHeightCm": 198,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "w12-1700x1980": {
+  "thumb": "/models/thumbs/w12-1700x1980.png",
+  "archived": false,
+  "sourceIdent": "w12",
+  "sourceType": "window",
+  "nominalWidthCm": 170,
+  "nominalHeightCm": 198,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "w13-1550x1980": {
+  "thumb": "/models/thumbs/w13-1550x1980.png",
+  "archived": false,
+  "sourceIdent": "w13",
+  "sourceType": "window",
+  "nominalWidthCm": 155,
+  "nominalHeightCm": 198,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "w4-1400x1430": {
+  "thumb": "/models/thumbs/w4-1400x1430.png",
+  "archived": false,
+  "sourceIdent": "w4",
+  "sourceType": "window",
+  "nominalWidthCm": 140,
+  "nominalHeightCm": 143,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": true
+ },
+ "w5-1500x1980": {
+  "thumb": null,
+  "archived": true,
+  "sourceIdent": "w5",
+  "sourceType": "window",
+  "nominalWidthCm": null,
+  "nominalHeightCm": null,
+  "glazings": [],
+  "isDouble": false
+ },
+ "w6-1500x390": {
+  "thumb": "/models/thumbs/w6-1500x390.png",
+  "archived": false,
+  "sourceIdent": "w6",
+  "sourceType": "window",
+  "nominalWidthCm": 150,
+  "nominalHeightCm": 39,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "w6a-700x390": {
+  "thumb": "/models/thumbs/w6a-700x390.png",
+  "archived": false,
+  "sourceIdent": "w6a",
+  "sourceType": "window",
+  "nominalWidthCm": 70,
+  "nominalHeightCm": 39,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "w7-500x1980": {
+  "thumb": "/models/thumbs/w7-500x1980.png",
+  "archived": false,
+  "sourceIdent": "w7",
+  "sourceType": "window",
+  "nominalWidthCm": 50,
+  "nominalHeightCm": 198,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "w8-500x520": {
+  "thumb": "/models/thumbs/w8-500x520.png",
+  "archived": false,
+  "sourceIdent": "w8",
+  "sourceType": "window",
+  "nominalWidthCm": 50,
+  "nominalHeightCm": 52,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ },
+ "w9-700x1430": {
+  "thumb": "/models/thumbs/w9-700x1430.png",
+  "archived": false,
+  "sourceIdent": "w9",
+  "sourceType": "window",
+  "nominalWidthCm": 70,
+  "nominalHeightCm": 143,
+  "glazings": [
+   "double_glass",
+   "safety_glass",
+   "single_glass"
+  ],
+  "isDouble": false
+ }
+}

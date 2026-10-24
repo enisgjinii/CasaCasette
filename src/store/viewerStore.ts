@@ -1,0 +1,69 @@
+import { create } from 'zustand'
+
+/** `plan` = 2D floor plan editor, `3d` = orbit view of the model. */
+export type ViewMode = 'plan' | '3d'
+export type ViewPreset = 'iso' | 'front' | 'back' | 'left' | 'right'
+export type InspectorTab = 'structure' | 'elements' | 'finishes'
+export type ZoomKind = 'in' | 'out' | 'fit'
+
+export interface PlanViewport {
+  /** Pixels per centimetre. */
+  s: number
+  /** Screen offset (px) of the plan origin (outer top-left corner of the cabin). */
+  x: number
+  y: number
+}
+
+interface ViewerState {
+  mode: ViewMode
+  view: ViewPreset
+  /** Incremented on every view change so re-selecting a preset re-frames the camera. */
+  viewNonce: number
+  showDimensions: boolean
+  showRoof: boolean
+  showGrid: boolean
+  /** Internal (demo) view showing costs and commercial margin. */
+  showCosts: boolean
+  inspectorOpen: boolean
+  priceOpen: boolean
+  tab: InspectorTab
+  zoom: { kind: ZoomKind; nonce: number }
+  planViewport: PlanViewport | null
+  catalogOpen: boolean
+  toast: string | null
+  setCatalogOpen(open: boolean): void
+  setToast(message: string | null): void
+  setMode(mode: ViewMode): void
+  setView(view: ViewPreset): void
+  toggle(key: 'showDimensions' | 'showRoof' | 'showGrid' | 'inspectorOpen' | 'priceOpen'): void
+  setShowCosts(show: boolean): void
+  setTab(tab: InspectorTab): void
+  requestZoom(kind: ZoomKind): void
+  setPlanViewport(v: PlanViewport | null): void
+}
+
+export const useViewerStore = create<ViewerState>((set) => ({
+  mode: 'plan',
+  view: 'iso',
+  viewNonce: 0,
+  showDimensions: true,
+  showRoof: true,
+  showGrid: true,
+  showCosts: false,
+  inspectorOpen: true,
+  priceOpen: false,
+  tab: 'structure',
+  zoom: { kind: 'fit', nonce: 0 },
+  planViewport: null,
+  catalogOpen: false,
+  toast: null,
+  setCatalogOpen: (catalogOpen) => set({ catalogOpen }),
+  setToast: (toast) => set({ toast }),
+  setMode: (mode) => set({ mode }),
+  setView: (view) => set((s) => ({ mode: '3d', view, viewNonce: s.viewNonce + 1 })),
+  toggle: (key) => set((s) => ({ [key]: !s[key] })),
+  setShowCosts: (showCosts) => set({ showCosts }),
+  setTab: (tab) => set({ tab }),
+  requestZoom: (kind) => set((s) => ({ zoom: { kind, nonce: s.zoom.nonce + 1 } })),
+  setPlanViewport: (planViewport) => set({ planViewport }),
+}))

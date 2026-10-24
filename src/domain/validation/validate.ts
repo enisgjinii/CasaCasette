@@ -1,0 +1,134 @@
+import { DIMENSION_LIMITS, OPENING_LIMITS, OPENING_RULES, ROOF_LIMITS, TECHNICAL_REVIEW_THRESHOLDS } from '@/data/limits'
+import type { CabinConfiguration, Opening, WallId } from '@/domain/cabin/types'
+import { WALL_IDS } from '@/domain/cabin/types'
+import { minTopOver, wallLength, wallTopProfile } from '@/domain/geometry/walls'
+
+export type IssueSeverity = 'error' | 'warning'
+
+export type IssueCode =
+  | 'dimension-range'
+  | 'pitch-range'
+  | 'overhang-range'
+  | 'technical-review'
+  | 'opening-size'
+  | 'opening-out-of-bounds'
+  | 'opening-corner-margin'
+  | 'opening-overlap'
+  | 'opening-too-tall'
+  | 'opening-sill'
+  | 'too-many-openings'
+
+export interface Issue {
+  code: IssueCode
+  severity: IssueSeverity
+  /** Values for message interpolation. */
+  params?: Record<string, string | number>
+  openingId?: string
+}
+
+export interface ValidationReport {
+  valid: boolean
+  issues: Issue[]
+  /** Issues grouped by opening id (only openings with problems appear). */
+  openingIssues: Record<string, Issue[]>
+}
+
+const EPS = 1e-6
+const inRange = (v: number, min: number, max: number) => Number.isFinite(v) && v >= min - EPS && v <= max + EPS
+
+/** Largest header-safe top of an opening on a wall: the minimum wall height across its width. */
+export function maxOpeningTop(cfg: CabinConfiguration, o: Opening): number {
+  const profile = wallTopProfile(cfg, o.wall, false)
+  return minTopOver(profile, o.offsetM, o.offsetM + o.widthM) - OPENING_RULES.headerMarginM
+}
+
+export function validateOpening(cfg: CabinConfiguration, o: Opening): Issue[] {
+  const issues: Issue[] = []
+  const lim = OPENING_LIMITS[o.kind]
+  const L = wallLength(cfg, o.wall)
+  const add = (code: IssueCode, params?: Issue['params']) =>
+    issues.push({ code, severity: 'error', params, openingId: o.id })
+
+  if (!inRange(o.widthM, lim.widthM.min, lim.widthM.max) || !inRange(o.heightM, lim.heightM.min, lim.heightM.max)) {
+    add('opening-size', { minW: lim.widthM.min, maxW: lim.widthM.max, minH: lim.heightM.min, maxH: lim.heightM.max })
+  }
+  if (o.kind === 'door' && o.sillHeightM !== 0) add('opening-sill')
+  if (o.kind === 'window' && !inRange(o.sillHeightM, lim.sillHeightM.min, lim.sillHeightM.max)) {
+    add('opening-sill', { min: lim.sillHeightM.min, max: lim.sillHeightM.max })
+  }
+
+  const start = o.offsetM
+  const end = o.offsetM + o.widthM
+  if (!Number.isFinite(start) || start < -EPS || end > L + EPS) {
+    add('opening-out-of-bounds', { wallLength: L })
+  } else if (start < OPENING_RULES.cornerMarginM - EPS || end > L - OPENING_RULES.cornerMarginM + EPS) {
+    add('opening-corner-margin', { margin: OPENING_RULES.cornerMarginM })
+  }
+
+  const bottom = o.kind === 'door' ? 0 : o.sillHeightM
+  const top = maxOpeningTop(cfg, o)
+  if (bottom + o.heightM > top + EPS) add('opening-too-tall', { maxTop: Math.max(0, top) })
+
+  for (const other of cfg.openings) {
+    if (other.id === o.id || other.wall !== o.wall) continue
+    const gap = OPENING_RULES.minGapM
+    if (start < other.offsetM + other.widthM + gap - EPS && other.offsetM < end + gap - EPS) {
+      add('opening-overlap', { gap })
+      break
+    }
+  }
+  return issues
+}
+
+/** Advisory shown for large cabins with thin walls. Never claims structural safety. */
+export function technicalReviewNeeded(cfg: CabinConfiguration): boolean {
+  const th = TECHNICAL_REVIEW_THRESHOLDS[cfg.wallThicknessMm]
+  const { widthM, depthM } = cfg.dimensions
+  return Math.max(widthM, depthM) > th.maxSideM || widthM * depthM > th.maxAreaM2
+}
+
+export function validateConfiguration(cfg: CabinConfiguration): ValidationReport {
+  const issues: Issue[] = []
+  const d = cfg.dimensions
+  const dl = DIMENSION_LIMITS
+  for (const [field, v, lim] of [
+    ['widthM', d.widthM, dl.widthM],
+    ['depthM', d.depthM, dl.depthM],
+    ['wallHeightM', d.wallHeightM, dl.wallHeightM],
+  ] as const) {
+    if (!inRange(v, lim.min, lim.max)) {
+      issues.push({ code: 'dimension-range', severity: 'error', params: { field, min: lim.min, max: lim.max } })
+    }
+  }
+  if (!inRange(cfg.roof.pitchDeg, ROOF_LIMITS.pitchDeg.min, ROOF_LIMITS.pitchDeg.max)) {
+    issues.push({ code: 'pitch-range', severity: 'error', params: { min: ROOF_LIMITS.pitchDeg.min, max: ROOF_LIMITS.pitchDeg.max } })
+  }
+  if (!inRange(cfg.roof.overhangM, ROOF_LIMITS.overhangM.min, ROOF_LIMITS.overhangM.max)) {
+    issues.push({ code: 'overhang-range', severity: 'error', params: { min: ROOF_LIMITS.overhangM.min, max: ROOF_LIMITS.overhangM.max } })
+  }
+  if (cfg.openings.length > OPENING_RULES.maxOpenings) {
+    issues.push({ code: 'too-many-openings', severity: 'error', params: { max: OPENING_RULES.maxOpenings } })
+  }
+  if (technicalReviewNeeded(cfg)) issues.push({ code: 'technical-review', severity: 'warning' })
+
+  const openingIssues: Record<string, Issue[]> = {}
+  for (const o of cfg.openings) {
+    const list = validateOpening(cfg, o)
+    if (list.length) {
+      openingIssues[o.id] = list
+      issues.push(...list)
+    }
+  }
+  return { valid: !issues.some((i) => i.severity === 'error'), issues, openingIssues }
+}
+
+export const invalidOpeningCount = (report: ValidationReport): number => Object.keys(report.openingIssues).length
+
+/** Walls that currently carry at least one invalid opening. */
+export function wallsWithIssues(cfg: CabinConfiguration, report: ValidationReport): Set<WallId> {
+  const set = new Set<WallId>()
+  for (const w of WALL_IDS) {
+    if (cfg.openings.some((o) => o.wall === w && report.openingIssues[o.id])) set.add(w)
+  }
+  return set
+}

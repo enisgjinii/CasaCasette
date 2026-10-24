@@ -1,0 +1,79 @@
+import { AlertTriangle } from 'lucide-react'
+import { SliderRow } from '@/components/ui/SliderRow'
+import { Segmented } from '@/components/ui/Segmented'
+import { DIMENSION_LIMITS, MAX_NAME_LENGTH, ROOF_LIMITS } from '@/data/limits'
+import { ridgeRange } from '@/domain/cabin/operations'
+import { CORNER_JOINTS, ROOF_COVERINGS, WALL_IDS, WALL_THICKNESSES_MM } from '@/domain/cabin/types'
+import { technicalReviewNeeded } from '@/domain/validation/validate'
+import { useEstimate } from '@/hooks/useEstimate'
+import { t } from '@/lib/i18n'
+import { useProjectStore } from '@/store/projectStore'
+import { ChoiceList, Group, Row } from './inspectorParts'
+
+const COVERING_SWATCH = { timber: '#e0b27c', 'shingles-red': '#8a3b2c', 'shingles-green': '#3e5b45', 'steel-moro': '#5a4435' } as const
+const cm = (m: number) => Math.round(m * 100)
+
+export function StructureTab() {
+  const { config, quantities } = useEstimate()
+  const { setName, setDimension, setWallThickness, setCornerJoint, setRoof, setRidgeHeight } = useProjectStore()
+  const d = config.dimensions
+  const roof = config.roof
+  const ridge = ridgeRange(config)
+  const L = DIMENSION_LIMITS
+
+  return (
+    <>
+      <Group title={t('group.project')}>
+        <Row>
+          <label className="flex items-center justify-between gap-3 text-sm">
+            <span>{t('row.name')}</span>
+            <input
+              value={config.name}
+              maxLength={MAX_NAME_LENGTH}
+              onChange={(e) => setName(e.target.value)}
+              className="h-9 w-[190px] min-w-0 rounded-[10px] bg-field px-3 text-right text-sm font-bold outline-none focus:bg-white focus:ring-2 focus:ring-primary"
+            />
+          </label>
+        </Row>
+      </Group>
+
+      <Group title={t('group.dimensions')}>
+        <SliderRow label={t('dim.width')} unit="cm" min={cm(L.widthM.min)} max={cm(L.widthM.max)} step={5} value={cm(d.widthM)} onChange={(v) => setDimension('widthM', v / 100)} />
+        <SliderRow label={t('dim.depth')} unit="cm" min={cm(L.depthM.min)} max={cm(L.depthM.max)} step={5} value={cm(d.depthM)} onChange={(v) => setDimension('depthM', v / 100)} />
+        <SliderRow label={t('dim.height')} unit="cm" min={cm(L.wallHeightM.min)} max={cm(L.wallHeightM.max)} step={5} value={cm(d.wallHeightM)} onChange={(v) => setDimension('wallHeightM', v / 100)} />
+      </Group>
+
+      <Group title={t('group.walls')}>
+        <Row>
+          <Segmented label={t('tb.thickness')} hideLabel value={config.wallThicknessMm} onChange={setWallThickness} options={WALL_THICKNESSES_MM.map((mm) => ({ value: mm, label: `${mm} mm` }))} />
+        </Row>
+        <Row>
+          <Segmented label={t('corner.title')} value={config.cornerJoint} onChange={setCornerJoint} options={CORNER_JOINTS.map((j) => ({ value: j, label: t(`corner.${j}`) }))} size="sm" />
+        </Row>
+        {technicalReviewNeeded(config) && (
+          <Row>
+            <p role="status" className="flex gap-2 rounded-[10px] bg-warn-soft px-3 py-2 text-xs leading-relaxed text-warn ring-1 ring-warn/30">
+              <AlertTriangle size={14} className="mt-[1px] shrink-0" aria-hidden />
+              <span><strong>{t('wall.review')}</strong> {t('wall.reviewHint')}</span>
+            </p>
+          </Row>
+        )}
+      </Group>
+
+      <Group title={t('group.roof')}>
+        <Row>
+          <Segmented label={t('roof.type')} hideLabel value={roof.type} onChange={(type) => setRoof({ type })} options={[{ value: 'gable', label: t('roof.gable') }, { value: 'mono', label: t('roof.mono') }]} />
+        </Row>
+        {roof.type === 'mono' && (
+          <Row>
+            <Segmented label={t('roof.highSide')} value={roof.highSide} onChange={(highSide) => setRoof({ highSide })} options={WALL_IDS.map((w) => ({ value: w, label: t(`wallName.${w}`) }))} size="sm" />
+          </Row>
+        )}
+        <SliderRow label={t('row.pitch')} unit="°" min={ROOF_LIMITS.pitchDeg.min} max={ROOF_LIMITS.pitchDeg.max} step={1} value={roof.pitchDeg} onChange={(v) => setRoof({ pitchDeg: v })} />
+        <SliderRow label={t('row.ridge')} unit="cm" min={Math.ceil(ridge.min * 100)} max={Math.floor(ridge.max * 100)} step={5} value={cm(quantities.totalHeightM)} onChange={(v) => setRidgeHeight(v / 100)} />
+        <SliderRow label={t('row.overhang')} unit="cm" min={cm(ROOF_LIMITS.overhangM.min)} max={cm(ROOF_LIMITS.overhangM.max)} step={5} value={cm(roof.overhangM)} onChange={(v) => setRoof({ overhangM: v / 100 })} />
+        <ChoiceList label={t('roof.covering')} value={roof.covering} onChange={(covering) => setRoof({ covering })} options={ROOF_COVERINGS.map((c) => ({ value: c, label: t(`roof.${c}`), swatch: COVERING_SWATCH[c] }))} />
+      </Group>
+    </>
+  )
+}

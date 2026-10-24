@@ -1,0 +1,1121 @@
+[
+  {
+    "source_obj": "115.obj",
+    "local_obj": "/models/library/115.obj",
+    "local_mtl": "/models/library/115.mtl",
+    "references": 1,
+    "types": [
+      "stairs"
+    ],
+    "variants": [],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "119.obj",
+    "local_obj": "/models/library/119.obj",
+    "local_mtl": "/models/library/119.mtl",
+    "references": 1,
+    "types": [
+      "stairs"
+    ],
+    "variants": [],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "12.obj",
+    "local_obj": "/models/library/12.obj",
+    "local_mtl": "/models/library/12.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "120.obj",
+    "local_obj": "/models/library/120.obj",
+    "local_mtl": "/models/library/120.mtl",
+    "references": 1,
+    "types": [
+      "stairs"
+    ],
+    "variants": [],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "121.obj",
+    "local_obj": "/models/library/121.obj",
+    "local_mtl": "/models/library/121.mtl",
+    "references": 1,
+    "types": [
+      "stairs"
+    ],
+    "variants": [],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "122.obj",
+    "local_obj": "/models/library/122.obj",
+    "local_mtl": "/models/library/122.mtl",
+    "references": 1,
+    "types": [
+      "stairs"
+    ],
+    "variants": [],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "134.obj",
+    "local_obj": "/models/library/134.obj",
+    "local_mtl": "/models/library/134.mtl",
+    "references": 5,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "135.obj",
+    "local_obj": "/models/library/135.obj",
+    "local_mtl": "/models/library/135.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "136.obj",
+    "local_obj": "/models/library/136.obj",
+    "local_mtl": "/models/library/136.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "22.obj",
+    "local_obj": "/models/library/22.obj",
+    "local_mtl": "/models/library/22.mtl",
+    "references": 1,
+    "types": [
+      "garage_door"
+    ],
+    "variants": [],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "23.obj",
+    "local_obj": "/models/library/23.obj",
+    "local_mtl": "/models/library/23.mtl",
+    "references": 1,
+    "types": [
+      "garage_door"
+    ],
+    "variants": [],
+    "deleted_entries": 1
+  },
+  {
+    "source_obj": "24.obj",
+    "local_obj": "/models/library/24.obj",
+    "local_mtl": "/models/library/24.mtl",
+    "references": 1,
+    "types": [
+      "garage_door"
+    ],
+    "variants": [],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "76.obj",
+    "local_obj": "/models/library/76.obj",
+    "local_mtl": "/models/library/76.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "77.obj",
+    "local_obj": "/models/library/77.obj",
+    "local_mtl": "/models/library/77.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "78.obj",
+    "local_obj": "/models/library/78.obj",
+    "local_mtl": "/models/library/78.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "79.obj",
+    "local_obj": "/models/library/79.obj",
+    "local_mtl": "/models/library/79.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "81.obj",
+    "local_obj": "/models/library/81.obj",
+    "local_mtl": "/models/library/81.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "83.obj",
+    "local_obj": "/models/library/83.obj",
+    "local_mtl": "/models/library/83.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "84.obj",
+    "local_obj": "/models/library/84.obj",
+    "local_mtl": "/models/library/84.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "85.obj",
+    "local_obj": "/models/library/85.obj",
+    "local_mtl": "/models/library/85.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "920x700v.obj",
+    "local_obj": "/models/library/920x700v.obj",
+    "local_mtl": "/models/library/920x700v.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 11
+  },
+  {
+    "source_obj": "96.obj",
+    "local_obj": "/models/library/96.obj",
+    "local_mtl": "/models/library/96.mtl",
+    "references": 6,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "Naujas - 1.obj",
+    "local_obj": "/models/library/naujas-1.obj",
+    "local_mtl": "/models/library/naujas-1.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "Naujas - 2.obj",
+    "local_obj": "/models/library/naujas-2.obj",
+    "local_mtl": "/models/library/naujas-2.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "Naujas - 3.obj",
+    "local_obj": "/models/library/naujas-3.obj",
+    "local_mtl": "/models/library/naujas-3.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "Naujas - 4.obj",
+    "local_obj": "/models/library/naujas-4.obj",
+    "local_mtl": "/models/library/naujas-4.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "Naujas - 5 sliding.obj",
+    "local_obj": "/models/library/naujas-5-sliding.obj",
+    "local_mtl": "/models/library/naujas-5-sliding.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "Sliding 3000.obj",
+    "local_obj": "/models/library/sliding-3000.obj",
+    "local_mtl": "/models/library/sliding-3000.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "Sliding door HQ and PVC 2180x2000.obj",
+    "local_obj": "/models/library/sliding-door-hq-and-pvc-2180x2000.obj",
+    "local_mtl": "/models/library/sliding-door-hq-and-pvc-2180x2000.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "Stairs_Flexiblo_2633.obj",
+    "local_obj": "/models/library/stairs-flexiblo-2633.obj",
+    "local_mtl": "/models/library/stairs-flexiblo-2633.mtl",
+    "references": 1,
+    "types": [
+      "stairs"
+    ],
+    "variants": [],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "W2 1300x920.obj",
+    "local_obj": "/models/library/w2-1300x920.obj",
+    "local_mtl": "/models/library/w2-1300x920.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "alu2200x1000.obj",
+    "local_obj": "/models/library/alu2200x1000.obj",
+    "local_mtl": "/models/library/alu2200x1000.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "alu2200x2200.obj",
+    "local_obj": "/models/library/alu2200x2200.obj",
+    "local_mtl": "/models/library/alu2200x2200.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "alu_2200x3000.obj",
+    "local_obj": "/models/library/alu-2200x3000.obj",
+    "local_mtl": "/models/library/alu-2200x3000.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "alu_2200x4000.obj",
+    "local_obj": "/models/library/alu-2200x4000.obj",
+    "local_mtl": "/models/library/alu-2200x4000.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d1 850x1980 FW.obj",
+    "local_obj": "/models/library/d1-850x1980-fw.obj",
+    "local_mtl": "/models/library/d1-850x1980-fw.mtl",
+    "references": 5,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d10 1040x1980 FW.obj",
+    "local_obj": "/models/library/d10-1040x1980-fw.obj",
+    "local_mtl": "/models/library/d10-1040x1980-fw.mtl",
+    "references": 5,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d11 1040x1980 50_.obj",
+    "local_obj": "/models/library/d11-1040x1980-50.obj",
+    "local_mtl": "/models/library/d11-1040x1980-50.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d12 1040x1980 100_.obj",
+    "local_obj": "/models/library/d12-1040x1980-100.obj",
+    "local_mtl": "/models/library/d12-1040x1980-100.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d1_218 850x2180 FW.obj",
+    "local_obj": "/models/library/d1-218-850x2180-fw.obj",
+    "local_mtl": "/models/library/d1-218-850x2180-fw.mtl",
+    "references": 5,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d2 850x1980 50_.obj",
+    "local_obj": "/models/library/d2-850x1980-50.obj",
+    "local_mtl": "/models/library/d2-850x1980-50.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d2_218 850x2180 50_.obj",
+    "local_obj": "/models/library/d2-218-850x2180-50.obj",
+    "local_mtl": "/models/library/d2-218-850x2180-50.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d3 850x1980 100_.obj",
+    "local_obj": "/models/library/d3-850x1980-100.obj",
+    "local_mtl": "/models/library/d3-850x1980-100.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d3_218 850x2180 100_.obj",
+    "local_obj": "/models/library/d3-218-850x2180-100.obj",
+    "local_mtl": "/models/library/d3-218-850x2180-100.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d4 1600x1980 FW.obj",
+    "local_obj": "/models/library/d4-1600x1980-fw.obj",
+    "local_mtl": "/models/library/d4-1600x1980-fw.mtl",
+    "references": 5,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d4_218 1600x2180 FW.obj",
+    "local_obj": "/models/library/d4-218-1600x2180-fw.obj",
+    "local_mtl": "/models/library/d4-218-1600x2180-fw.mtl",
+    "references": 5,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d5 1600x1980 50_.obj",
+    "local_obj": "/models/library/d5-1600x1980-50.obj",
+    "local_mtl": "/models/library/d5-1600x1980-50.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d5_218 1600x2180 50_.obj",
+    "local_obj": "/models/library/d5-218-1600x2180-50.obj",
+    "local_mtl": "/models/library/d5-218-1600x2180-50.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d6 1600x1980 100_.obj",
+    "local_obj": "/models/library/d6-1600x1980-100.obj",
+    "local_mtl": "/models/library/d6-1600x1980-100.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d6_218 1600x2180 100_.obj",
+    "local_obj": "/models/library/d6-218-1600x2180-100.obj",
+    "local_mtl": "/models/library/d6-218-1600x2180-100.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d7 3000x1980 50_.obj",
+    "local_obj": "/models/library/d7-3000x1980-50.obj",
+    "local_mtl": "/models/library/d7-3000x1980-50.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d7_218 3000x2180 50_.obj",
+    "local_obj": "/models/library/d7-218-3000x2180-50.obj",
+    "local_mtl": "/models/library/d7-218-3000x2180-50.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d8 3000x1980 100_.obj",
+    "local_obj": "/models/library/d8-3000x1980-100.obj",
+    "local_mtl": "/models/library/d8-3000x1980-100.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d8_218 3000x2180 100_.obj",
+    "local_obj": "/models/library/d8-218-3000x2180-100.obj",
+    "local_mtl": "/models/library/d8-218-3000x2180-100.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "d9 850x1700.obj",
+    "local_obj": "/models/library/d9-850x1700.obj",
+    "local_mtl": "/models/library/d9-850x1700.mtl",
+    "references": 5,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "door 1850x1400 100.obj",
+    "local_obj": "/models/library/door-1850x1400-100.obj",
+    "local_mtl": "/models/library/door-1850x1400-100.mtl",
+    "references": 22,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 11
+  },
+  {
+    "source_obj": "door 1870x1400 50%.obj",
+    "local_obj": "/models/library/door-1870x1400-50.obj",
+    "local_mtl": "/models/library/door-1870x1400-50.mtl",
+    "references": 11,
+    "types": [
+      "door"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "w1 700x920.obj",
+    "local_obj": "/models/library/w1-700x920.obj",
+    "local_mtl": "/models/library/w1-700x920.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "w10 1800x920.obj",
+    "local_obj": "/models/library/w10-1800x920.obj",
+    "local_mtl": "/models/library/w10-1800x920.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "w11 850x1980.obj",
+    "local_obj": "/models/library/w11-850x1980.obj",
+    "local_mtl": "/models/library/w11-850x1980.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "w12 1700x1980.obj",
+    "local_obj": "/models/library/w12-1700x1980.obj",
+    "local_mtl": "/models/library/w12-1700x1980.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "w13 1550x1980.obj",
+    "local_obj": "/models/library/w13-1550x1980.obj",
+    "local_mtl": "/models/library/w13-1550x1980.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "w4 1400x1430.obj",
+    "local_obj": "/models/library/w4-1400x1430.obj",
+    "local_mtl": "/models/library/w4-1400x1430.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "w5 1500x1980.obj",
+    "local_obj": "/models/library/w5-1500x1980.obj",
+    "local_mtl": "/models/library/w5-1500x1980.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 11
+  },
+  {
+    "source_obj": "w6 1500x390.obj",
+    "local_obj": "/models/library/w6-1500x390.obj",
+    "local_mtl": "/models/library/w6-1500x390.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "w6a 700x390.obj",
+    "local_obj": "/models/library/w6a-700x390.obj",
+    "local_mtl": "/models/library/w6a-700x390.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "w7 500x1980.obj",
+    "local_obj": "/models/library/w7-500x1980.obj",
+    "local_mtl": "/models/library/w7-500x1980.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "w8 500x520.obj",
+    "local_obj": "/models/library/w8-500x520.obj",
+    "local_mtl": "/models/library/w8-500x520.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  },
+  {
+    "source_obj": "w9 700x1430.obj",
+    "local_obj": "/models/library/w9-700x1430.obj",
+    "local_mtl": "/models/library/w9-700x1430.mtl",
+    "references": 11,
+    "types": [
+      "window"
+    ],
+    "variants": [
+      "28mmPremium",
+      "HQ-Living",
+      "PVC-Living",
+      "Premium",
+      "PremiumPlus"
+    ],
+    "deleted_entries": 0
+  }
+]

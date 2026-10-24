@@ -1,0 +1,1138 @@
+[
+  {
+    "id": 1,
+    "ident": "d1",
+    "group": "single",
+    "description": "Full wood",
+    "width": 85,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d1%20850x1980%20FW.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 2,
+    "ident": "d2",
+    "group": "single",
+    "description": "Top glass",
+    "width": 85,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d2%20850x1980%2050_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 3,
+    "ident": "d3",
+    "group": "single",
+    "description": "Full glass",
+    "width": 85,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d3%20850x1980%20100_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 4,
+    "ident": "d4",
+    "group": "double",
+    "description": "Full wood",
+    "width": 160,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d4%201600x1980%20FW.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 5,
+    "ident": "d5",
+    "group": "double",
+    "description": "Top glass",
+    "width": 160,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d5%201600x1980%2050_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 6,
+    "ident": "d6",
+    "group": "double",
+    "description": "Full glass",
+    "width": 160,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d6%201600x1980%20100_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 7,
+    "ident": "d7",
+    "group": "quadruple",
+    "description": "Top glass",
+    "width": 300,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d7%203000x1980%2050_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 8,
+    "ident": "d8",
+    "group": "quadruple",
+    "description": "Full glass",
+    "width": 300,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d8%203000x1980%20100_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 9,
+    "ident": "d9",
+    "group": "single",
+    "description": "Full wood",
+    "width": 85,
+    "height": 172,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d9%20850x1700.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 10,
+    "ident": "w1",
+    "group": "single",
+    "description": "",
+    "width": 70,
+    "height": 92,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/w1%20700x920.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/w1%20700x920.obj"
+    },
+    "starting_point_ground": 102,
+    "starting_point_loft": 95
+  },
+  {
+    "id": 11,
+    "ident": "w2",
+    "group": "double",
+    "description": "",
+    "width": 130,
+    "height": 92,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/w4%201300x1430.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/W2%201300x920.obj"
+    },
+    "starting_point_ground": 102,
+    "starting_point_loft": 95
+  },
+  {
+    "id": 12,
+    "ident": "w3",
+    "group": "single",
+    "description": "Big terrace fixed window ",
+    "width": 100,
+    "height": 200,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/12.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/12.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 13,
+    "ident": "w4",
+    "group": "double",
+    "description": "",
+    "width": 140,
+    "height": 143,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/w4%201400x1430.obj"
+    },
+    "starting_point_ground": 55,
+    "starting_point_loft": 44
+  },
+  {
+    "id": 14,
+    "ident": "w5",
+    "group": "double",
+    "description": "Double opening window (turn only)",
+    "width": 150,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/w5%201500x1980.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/w5%201500x1980.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 15,
+    "ident": "w6",
+    "group": "single",
+    "description": "",
+    "width": 150,
+    "height": 39,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/w6%201500x390.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/w6%201500x390.obj"
+    },
+    "starting_point_ground": 162,
+    "starting_point_loft": 162
+  },
+  {
+    "id": 16,
+    "ident": "w6a",
+    "group": "single",
+    "description": "",
+    "width": 70,
+    "height": 39,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/w6a%20700x390.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/w6a%20700x390.obj"
+    },
+    "starting_point_ground": 162,
+    "starting_point_loft": 162
+  },
+  {
+    "id": 17,
+    "ident": "w7",
+    "group": "single",
+    "description": "Fixed",
+    "width": 50,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/w7%20500x1980.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/w7%20500x1980.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 18,
+    "ident": "w8",
+    "group": "single",
+    "description": "",
+    "width": 50,
+    "height": 52,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/w8%20500x520.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/w8%20500x520.obj"
+    },
+    "starting_point_ground": 148,
+    "starting_point_loft": 148
+  },
+  {
+    "id": 19,
+    "ident": "w9",
+    "group": "single",
+    "description": "",
+    "width": 70,
+    "height": 143,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/w9%20700x1430.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/w9%20700x1430.obj"
+    },
+    "starting_point_ground": 55,
+    "starting_point_loft": 44
+  },
+  {
+    "id": 20,
+    "ident": "w10",
+    "group": "tripple",
+    "description": "",
+    "width": 180,
+    "height": 92,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/w10%201800x920.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/w10%201800x920.obj"
+    },
+    "starting_point_ground": 102,
+    "starting_point_loft": 95
+  },
+  {
+    "id": 21,
+    "ident": "w11",
+    "group": "single",
+    "description": "Single opening window",
+    "width": 85,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/w11%20850x1980.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/w11%20850x1980.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 22,
+    "ident": "ow1",
+    "group": "metal",
+    "description": "Standard up and over garage gate",
+    "width": 237,
+    "height": 209,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/22.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/22.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 23,
+    "ident": "ow2",
+    "group": "metal",
+    "description": "Insulated up and over gate",
+    "width": 237,
+    "height": 209,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/23.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/23.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 24,
+    "ident": "tw1",
+    "group": "wooden",
+    "description": null,
+    "width": 237,
+    "height": 209,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/24.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/24.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 76,
+    "ident": "d1_small",
+    "group": "single",
+    "description": "full wood",
+    "width": 85,
+    "height": 185,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/76.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/76.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 77,
+    "ident": "d2_small",
+    "group": "single",
+    "description": "50% glass",
+    "width": 85,
+    "height": 185,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/77.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/77.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 78,
+    "ident": "d3_small",
+    "group": "single",
+    "description": "100% glass",
+    "width": 85,
+    "height": 185,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/78.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/78.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 79,
+    "ident": "d4_small",
+    "group": "double",
+    "description": "full wood",
+    "width": 140,
+    "height": 185,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/79.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/79.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 80,
+    "ident": "d5_small",
+    "group": "double",
+    "description": "50% glass",
+    "width": 140,
+    "height": 185,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/door%201870x1400%2050%25.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/door%201870x1400%2050%25.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 81,
+    "ident": "d6_small",
+    "group": "double",
+    "description": "100% glass",
+    "width": 140,
+    "height": 185,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/81.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/81.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 82,
+    "ident": "w3_small",
+    "group": "single",
+    "description": "",
+    "width": 100,
+    "height": 185,
+    "mtl_3d": {
+      "url": null
+    },
+    "obj_3d": {
+      "url": null
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 83,
+    "ident": "w5_small",
+    "group": "double",
+    "description": "Big terrace window",
+    "width": 150,
+    "height": 185,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/83.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/83.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 84,
+    "ident": "w7_small",
+    "group": "single",
+    "description": "Fixed",
+    "width": 50,
+    "height": 185,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/84.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/84.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 85,
+    "ident": "w11_small",
+    "group": "single",
+    "description": "",
+    "width": 85,
+    "height": 185,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/85.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/85.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 96,
+    "ident": "",
+    "group": "single",
+    "description": "",
+    "width": null,
+    "height": null,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/96.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/96.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 118,
+    "ident": "ns236.3",
+    "group": "straight_stairs",
+    "description": "",
+    "width": 80,
+    "height": 237,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/115.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/115.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 119,
+    "ident": "ns263.3",
+    "group": "straight_stairs",
+    "description": "",
+    "width": 80,
+    "height": 264,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/119.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/119.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 120,
+    "ident": "ns290.3",
+    "group": "straight_stairs",
+    "description": "",
+    "width": 80,
+    "height": 291,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/120.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/120.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 121,
+    "ident": "ls236.3",
+    "group": "L-shaped_stairs",
+    "description": "",
+    "width": 90,
+    "height": 238,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/121.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/121.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 122,
+    "ident": "ls263.3",
+    "group": "L-shaped_stairs",
+    "description": "",
+    "width": 90,
+    "height": 264,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/122.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/122.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 134,
+    "ident": "d21895FW",
+    "group": "single",
+    "description": "",
+    "width": 95,
+    "height": 218,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/134.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/134.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 135,
+    "ident": "w_kshut",
+    "group": "single",
+    "description": "",
+    "width": 140,
+    "height": 102,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/135.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/135.obj"
+    },
+    "starting_point_ground": 95,
+    "starting_point_loft": 95
+  },
+  {
+    "id": 136,
+    "ident": "w_k96",
+    "group": "single",
+    "description": "",
+    "width": 96,
+    "height": 102,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/136.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/136.obj"
+    },
+    "starting_point_ground": 95,
+    "starting_point_loft": 95
+  },
+  {
+    "id": 137,
+    "ident": "sw1_small",
+    "group": "quadruple",
+    "description": "full glass",
+    "width": 240,
+    "height": 185,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/door%201850x1400%20100.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/door%201850x1400%20100.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 138,
+    "ident": "sw4_eco",
+    "group": "single",
+    "description": "",
+    "width": 70,
+    "height": 92,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/920x700v.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/920x700v.obj"
+    },
+    "starting_point_ground": 88,
+    "starting_point_loft": 102
+  },
+  {
+    "id": 142,
+    "ident": "d10",
+    "group": "single",
+    "description": "Full wood, disabled access",
+    "width": 104,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d10%201040x1980%20FW.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 143,
+    "ident": "d11",
+    "group": "single",
+    "description": "50% glass, disabled access",
+    "width": 104,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d11%201040x1980%2050_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 144,
+    "ident": "d12",
+    "group": "single",
+    "description": "100% glass, disabled access",
+    "width": 104,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d12%201040x1980%20100_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 145,
+    "ident": "d7_small",
+    "group": "quadruple",
+    "description": "Full glass",
+    "width": 240,
+    "height": 185,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/door%201850x1400%20100.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/door%201850x1400%20100.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 146,
+    "ident": "d1_218",
+    "group": "single",
+    "description": "Full wood",
+    "width": 85,
+    "height": 218,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d1_218%20850x2180%20FW.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 147,
+    "ident": "d2_218",
+    "group": "single",
+    "description": "50% glass",
+    "width": 85,
+    "height": 218,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d2_218%20850x2180%2050_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 148,
+    "ident": "d3_218",
+    "group": "single",
+    "description": "100% glass",
+    "width": 85,
+    "height": 218,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d3_218%20850x2180%20100_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 149,
+    "ident": "d4_218",
+    "group": "double",
+    "description": "Full wood",
+    "width": 160,
+    "height": 218,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d4_218%201600x2180%20FW.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 150,
+    "ident": "d5_218",
+    "group": "double",
+    "description": "50% glass",
+    "width": 160,
+    "height": 218,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d5_218%201600x2180%2050_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 151,
+    "ident": "d6_218",
+    "group": "double",
+    "description": "100% glass",
+    "width": 160,
+    "height": 218,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d6_218%201600x2180%20100_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 152,
+    "ident": "d7_218",
+    "group": "quadruple",
+    "description": "50% glass",
+    "width": 300,
+    "height": 218,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d7_218%203000x2180%2050_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 153,
+    "ident": "d8_218",
+    "group": "quadruple",
+    "description": "100% glass",
+    "width": 300,
+    "height": 218,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/d8_218%203000x2180%20100_.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 154,
+    "ident": "alu_220_220",
+    "group": "double",
+    "description": "Aliuminium sliding door",
+    "width": 220,
+    "height": 220,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/alu2200x2200.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/alu2200x2200.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 156,
+    "ident": "alu_220_300",
+    "group": "double",
+    "description": "Aliuminium sliding door",
+    "width": 300,
+    "height": 220,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/alu_2200x3000.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/alu_2200x3000.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 157,
+    "ident": "alu_220_400",
+    "group": "quadruple",
+    "description": "Aliuminium sliding door",
+    "width": 400,
+    "height": 220,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/alu_2200x4000.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/alu_2200x4000.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 159,
+    "ident": "w12",
+    "group": "double",
+    "description": "",
+    "width": 170,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/w12%201700x1980.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 160,
+    "ident": "w13",
+    "group": "double",
+    "description": "",
+    "width": 155,
+    "height": 198,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/w13%201550x1980.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 164,
+    "ident": "wSL_001",
+    "group": "double",
+    "description": "Sliding window",
+    "width": 200,
+    "height": 218,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/Sliding%20door%20HQ%20and%20PVC%202180x2000.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/Sliding%20door%20HQ%20and%20PVC%202180x2000.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 166,
+    "ident": "w_alu_220_100",
+    "group": "single",
+    "description": "",
+    "width": 100,
+    "height": 220,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/alu2200x1000.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/alu2200x1000.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 167,
+    "ident": "wSL_002",
+    "group": "double",
+    "description": "Sliding window",
+    "width": 300,
+    "height": 218,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/Sliding%203000.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 168,
+    "ident": "wSL_003",
+    "group": "quadruple",
+    "description": "Sliding window",
+    "width": 400,
+    "height": 218,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/Naujas%20-%205%20sliding.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  },
+  {
+    "id": 169,
+    "ident": "w_special_01",
+    "group": "single",
+    "description": "",
+    "width": 200,
+    "height": 92,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/Naujas%20-%201.obj"
+    },
+    "starting_point_ground": 102,
+    "starting_point_loft": 102
+  },
+  {
+    "id": 170,
+    "ident": "w_special_02",
+    "group": "single",
+    "description": "",
+    "width": 60,
+    "height": 92,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/Naujas%20-%203.obj"
+    },
+    "starting_point_ground": 102,
+    "starting_point_loft": 102
+  },
+  {
+    "id": 171,
+    "ident": "w_special_03",
+    "group": "double",
+    "description": "",
+    "width": 155,
+    "height": 143,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/Naujas%20-%202.obj"
+    },
+    "starting_point_ground": 608,
+    "starting_point_loft": 608
+  },
+  {
+    "id": 172,
+    "ident": "w_special_04",
+    "group": "quadruple",
+    "description": "",
+    "width": 177,
+    "height": 177,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/MTL.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/Naujas%20-%204.obj"
+    },
+    "starting_point_ground": 27,
+    "starting_point_loft": 27
+  },
+  {
+    "id": 173,
+    "ident": "ns_flexiblo_263.3",
+    "group": "straight_stairs",
+    "description": "Stairs Flexiblo",
+    "width": 55,
+    "height": 100,
+    "mtl_3d": {
+      "url": "/shared/3d_objects/Stairs_Flexiblo_2633.mtl"
+    },
+    "obj_3d": {
+      "url": "/shared/3d_objects/Stairs_Flexiblo_2633.obj"
+    },
+    "starting_point_ground": 0,
+    "starting_point_loft": 0
+  }
+]

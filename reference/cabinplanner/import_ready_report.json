@@ -1,0 +1,17 @@
+{
+  "models": 69,
+  "materials": 41,
+  "fully_matched_models": 69,
+  "texture_refs_unresolved": [],
+  "warnings": [
+    {
+      "obj": "85.obj",
+      "problem": "Catalog material incomplete; substituted closest material definitions",
+      "catalog": "85.mtl",
+      "selected": "84.mtl",
+      "covered": 4,
+      "total": 4
+    }
+  ],
+  "note": "Original assets retained in ../assets. Floorboards image sourced from a separate public archive; exact CabinPlanner equivalence is unverified. One model may use a near-match MTL."
+}

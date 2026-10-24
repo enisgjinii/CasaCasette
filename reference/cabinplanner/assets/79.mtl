@@ -1,0 +1,102 @@
+# FILE:door 1870x1400 FW.obj
+newmtl PAINT-02
+Ka 0.467765 0.467765 0.467765
+Kd 0.540235 0.540235 0.540235
+Ks 0.366667 0.366667 0.366667
+illum 2
+Ns 11
+newmtl WOOD
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+illum 2
+Ns 1
+map_Ka durims_horizontal.jpg
+map_Kd durims_horizontal.jpg
+map_Ks durims_horizontal.jpg
+newmtl GDLM3_SHADOW_MATERIAL
+Ka 0.228885 0.228885 0.228885
+Kd 0.228885 0.228885 0.228885
+Ks 0 0 0
+illum 2
+Ns 0
+newmtl BRICK-RUNNING_BOND
+Ka 0.459804 0.236471 0.197059
+Kd 0.42549 0.218824 0.182353
+Ks 0.152 0.152 0.152
+illum 2
+Ns 0
+map_Ka Brick Running alpha.jpg
+map_Kd Brick Running alpha.jpg
+map_Ks Brick Running alpha.jpg
+newmtl GLASS-CLEAR
+Ka 0.752941 0.774902 0.762353
+Kd 0.0941176 0.0968627 0.0952941
+Ks 1 1 1
+illum 2
+d 0.12
+Ns 79.52
+newmtl MTL-BRONZE
+Ka 0.6 0.54 0.127059
+Kd 0.266667 0.24 0.0564706
+Ks 0.579313 0.334617 0.242166
+illum 2
+Ns 18
+newmtl MTL-CHROME
+Ka 0.92493 0.92493 0.92493
+Kd 0.476768 0.476768 0.476768
+Ks 0.96 0.96 0.96
+illum 2
+Ns 79.52
+newmtl MTL-NICKEL
+Ka 0.892969 0.867768 0.840906
+Kd 0.496094 0.482094 0.46717
+Ks 0.51 0.508872 0.491611
+illum 2
+Ns 5.2
+newmtl WD-PINE_VERTICAL
+Ka 0.822902 0.694745 0.458667
+Kd 0.717647 0.605882 0.4
+Ks 0.47 0.47 0.47
+illum 2
+Ns 14
+map_Ka Wood Grain pine alpha.jpg
+map_Kd Wood Grain pine alpha.jpg
+map_Ks Wood Grain pine alpha.jpg
+newmtl PAINT-04
+Ka 0.1454 0.1454 0.1454
+Kd 0.1454 0.1454 0.1454
+Ks 0.0913024 0.0913024 0.0913024
+illum 2
+Ns 4.2
+newmtl WD-PINE_HORIZONTAL
+Ka 0.822902 0.694745 0.458667
+Kd 0.717647 0.605882 0.4
+Ks 0.53 0.53 0.53
+illum 2
+Ns 14
+map_Ka Wood Grain pine alpha.jpg
+map_Kd Wood Grain pine alpha.jpg
+map_Ks Wood Grain pine alpha.jpg
+newmtl WD-WALNUT_VERTICAL
+Ka 0.426667 0.213333 0
+Kd 0.396549 0.198275 0
+Ks 0.05 0.05 0.05
+illum 2
+Ns 7.4
+map_Ka Wood Grain Walnut alpha.jpg
+map_Kd Wood Grain Walnut alpha.jpg
+map_Ks Wood Grain Walnut alpha.jpg
+newmtl GLASS-BLUE
+Ka 0.546667 0.636667 0.73
+Kd 0.353725 0.411961 0.472353
+Ks 1 1 1
+illum 2
+d 0.6
+Ns 30
+newmtl PAINT-16
+Ka 0.765569 0.728471 0.229333
+Kd 0.721059 0.686118 0.216
+Ks 0.0891005 0.0891005 0.09
+illum 2
+Ns 2.2

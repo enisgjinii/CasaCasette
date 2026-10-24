@@ -1,0 +1,1195 @@
+{
+  "source": "https://cabinplanner.eu",
+  "listed_urls": 110,
+  "models_downloaded_or_existing": 69,
+  "materials_downloaded_or_existing": 41,
+  "failures": [],
+  "obj_material_references": {
+    "d1 850x1980 FW.obj": [
+      {
+        "reference": "850x1980 FW.mtl",
+        "exists": false
+      }
+    ],
+    "d2 850x1980 50_.obj": [
+      {
+        "reference": "850x1980 50%.mtl",
+        "exists": false
+      }
+    ],
+    "d3 850x1980 100_.obj": [
+      {
+        "reference": "850x1980 100%.mtl",
+        "exists": false
+      }
+    ],
+    "d4 1600x1980 FW.obj": [
+      {
+        "reference": "1600x1980 FW.mtl",
+        "exists": false
+      }
+    ],
+    "d5 1600x1980 50_.obj": [
+      {
+        "reference": "1600x1980 50%.mtl",
+        "exists": false
+      }
+    ],
+    "d6 1600x1980 100_.obj": [
+      {
+        "reference": "1600x1980 100%.mtl",
+        "exists": false
+      }
+    ],
+    "d7 3000x1980 50_.obj": [
+      {
+        "reference": "3000x1980 50%.mtl",
+        "exists": false
+      }
+    ],
+    "d8 3000x1980 100_.obj": [
+      {
+        "reference": "3000x1980 100%.mtl",
+        "exists": false
+      }
+    ],
+    "d9 850x1700.obj": [
+      {
+        "reference": "850x1700.mtl",
+        "exists": false
+      }
+    ],
+    "w1 700x920.obj": [
+      {
+        "reference": "w1 920x700.mtl",
+        "exists": false
+      }
+    ],
+    "W2 1300x920.obj": [
+      {
+        "reference": "W2 920x1300.mtl",
+        "exists": false
+      }
+    ],
+    "12.obj": [
+      {
+        "reference": "Window 100x200.mtl",
+        "exists": false
+      }
+    ],
+    "w4 1400x1430.obj": [
+      {
+        "reference": "w4 1400x1430.mtl",
+        "exists": false
+      }
+    ],
+    "w5 1500x1980.obj": [
+      {
+        "reference": "w5 1500x1980.mtl",
+        "exists": true
+      }
+    ],
+    "w6 1500x390.obj": [
+      {
+        "reference": "w6 1500x390.mtl",
+        "exists": true
+      }
+    ],
+    "w6a 700x390.obj": [
+      {
+        "reference": "w6a 700x390.mtl",
+        "exists": true
+      }
+    ],
+    "w7 500x1980.obj": [
+      {
+        "reference": "w7 500x1980.mtl",
+        "exists": true
+      }
+    ],
+    "w8 500x520.obj": [
+      {
+        "reference": "w8 500x520.mtl",
+        "exists": true
+      }
+    ],
+    "w9 700x1430.obj": [
+      {
+        "reference": "w9 700x1430.mtl",
+        "exists": true
+      }
+    ],
+    "w10 1800x920.obj": [
+      {
+        "reference": "w10 1800x920.mtl",
+        "exists": true
+      }
+    ],
+    "w11 850x1980.obj": [
+      {
+        "reference": "w11 850x1980.mtl",
+        "exists": true
+      }
+    ],
+    "22.obj": [
+      {
+        "reference": "Standard garage gates.mtl",
+        "exists": false
+      }
+    ],
+    "23.obj": [
+      {
+        "reference": "Garage gates standard 2.mtl",
+        "exists": false
+      }
+    ],
+    "24.obj": [
+      {
+        "reference": "Garage door wooden 238x209.mtl",
+        "exists": false
+      }
+    ],
+    "76.obj": [
+      {
+        "reference": "E:\\Dropbox\\PROJECTS DALVYTRA (1)\\Gamybai\\CABINPLANNER V2.0\\windows and doors\\door 1870x850 FW.mtl",
+        "exists": false
+      }
+    ],
+    "77.obj": [
+      {
+        "reference": "E:\\Dropbox\\PROJECTS DALVYTRA (1)\\Gamybai\\CABINPLANNER V2.0\\windows and doors\\door 1870x850 50%.mtl",
+        "exists": false
+      }
+    ],
+    "78.obj": [
+      {
+        "reference": "E:\\Dropbox\\PROJECTS DALVYTRA (1)\\Gamybai\\CABINPLANNER V2.0\\windows and doors\\door 1870x850 100%.mtl",
+        "exists": false
+      }
+    ],
+    "79.obj": [
+      {
+        "reference": "E:\\Dropbox\\PROJECTS DALVYTRA (1)\\Gamybai\\CABINPLANNER V2.0\\windows and doors\\door 1870x1400 FW.mtl",
+        "exists": false
+      }
+    ],
+    "door 1870x1400 50%.obj": [
+      {
+        "reference": "E:\\Dropbox\\PROJECTS DALVYTRA (1)\\Gamybai\\CABINPLANNER V2.0\\windows and doors\\door 1870x1400 50%.mtl",
+        "exists": false
+      }
+    ],
+    "81.obj": [
+      {
+        "reference": "E:\\Dropbox\\PROJECTS DALVYTRA (1)\\Gamybai\\CABINPLANNER V2.0\\windows and doors\\door 1870x1400 100%.mtl",
+        "exists": false
+      }
+    ],
+    "83.obj": [
+      {
+        "reference": "E:\\Dropbox\\PROJECTS DALVYTRA (1)\\Gamybai\\CABINPLANNER V2.0\\windows and doors\\window 1870x1500.mtl",
+        "exists": false
+      }
+    ],
+    "84.obj": [
+      {
+        "reference": "E:\\Dropbox\\PROJECTS DALVYTRA (1)\\Gamybai\\CABINPLANNER V2.0\\windows and doors\\window 1870x500.mtl",
+        "exists": false
+      }
+    ],
+    "85.obj": [
+      {
+        "reference": "E:\\Dropbox\\PROJECTS DALVYTRA (1)\\Gamybai\\CABINPLANNER V2.0\\windows and doors\\window 1870x850.mtl",
+        "exists": false
+      }
+    ],
+    "96.obj": [
+      {
+        "reference": "k96.mtl",
+        "exists": false
+      }
+    ],
+    "115.obj": [
+      {
+        "reference": "C:\\Users\\Win7\\Desktop\\Laiptai test2.mtl",
+        "exists": false
+      }
+    ],
+    "119.obj": [
+      {
+        "reference": "C:\\Users\\Win7\\Desktop\\Straight stair 2633.mtl",
+        "exists": false
+      }
+    ],
+    "120.obj": [
+      {
+        "reference": "C:\\Users\\Win7\\Desktop\\Straight stair 2903.mtl",
+        "exists": false
+      }
+    ],
+    "121.obj": [
+      {
+        "reference": "C:\\Users\\Win7\\Desktop\\Stair L-shaped 2363.mtl",
+        "exists": false
+      }
+    ],
+    "122.obj": [
+      {
+        "reference": "C:\\Users\\Win7\\Desktop\\Laiptai L-shaped 2633.mtl",
+        "exists": false
+      }
+    ],
+    "134.obj": [
+      {
+        "reference": "test door.mtl",
+        "exists": false
+      }
+    ],
+    "135.obj": [
+      {
+        "reference": "K140.mtl",
+        "exists": false
+      }
+    ],
+    "136.obj": [
+      {
+        "reference": "k96.mtl",
+        "exists": false
+      }
+    ],
+    "door 1850x1400 100.obj": [
+      {
+        "reference": "door 1850x1400 100.mtl",
+        "exists": true
+      }
+    ],
+    "920x700v.obj": [
+      {
+        "reference": "920x700v.mtl",
+        "exists": true
+      }
+    ],
+    "d10 1040x1980 FW.obj": [
+      {
+        "reference": "1040x1980 FW.mtl",
+        "exists": false
+      }
+    ],
+    "d11 1040x1980 50_.obj": [
+      {
+        "reference": "1040x1980 50%.mtl",
+        "exists": false
+      }
+    ],
+    "d12 1040x1980 100_.obj": [
+      {
+        "reference": "1040x1980 100%.mtl",
+        "exists": false
+      }
+    ],
+    "d1_218 850x2180 FW.obj": [
+      {
+        "reference": "850x2180 FW.mtl",
+        "exists": false
+      }
+    ],
+    "d2_218 850x2180 50_.obj": [
+      {
+        "reference": "850x2180 50%.mtl",
+        "exists": false
+      }
+    ],
+    "d3_218 850x2180 100_.obj": [
+      {
+        "reference": "850x2180 100%.mtl",
+        "exists": false
+      }
+    ],
+    "d4_218 1600x2180 FW.obj": [
+      {
+        "reference": "1600x2180 FW.mtl",
+        "exists": false
+      }
+    ],
+    "d5_218 1600x2180 50_.obj": [
+      {
+        "reference": "1600x2180 50%.mtl",
+        "exists": false
+      }
+    ],
+    "d6_218 1600x2180 100_.obj": [
+      {
+        "reference": "1600x2180 100%.mtl",
+        "exists": false
+      }
+    ],
+    "d7_218 3000x2180 50_.obj": [
+      {
+        "reference": "3000x2180 50%.mtl",
+        "exists": false
+      }
+    ],
+    "d8_218 3000x2180 100_.obj": [
+      {
+        "reference": "3000x2180 100%.mtl",
+        "exists": false
+      }
+    ],
+    "alu2200x2200.obj": [
+      {
+        "reference": "alu2200x2200.mtl",
+        "exists": true
+      }
+    ],
+    "alu_2200x3000.obj": [
+      {
+        "reference": "alu_2200x3000.mtl",
+        "exists": true
+      }
+    ],
+    "alu_2200x4000.obj": [
+      {
+        "reference": "alu_2200x4000.mtl",
+        "exists": true
+      }
+    ],
+    "w12 1700x1980.obj": [
+      {
+        "reference": "w 1700x1980.mtl",
+        "exists": false
+      }
+    ],
+    "w13 1550x1980.obj": [
+      {
+        "reference": "window 1980x1550.mtl",
+        "exists": false
+      }
+    ],
+    "Sliding door HQ and PVC 2180x2000.obj": [
+      {
+        "reference": "Sliding door HQ and PVC 2180x2000.mtl",
+        "exists": true
+      }
+    ],
+    "alu2200x1000.obj": [
+      {
+        "reference": "aliuminis 1000x2200.mtl",
+        "exists": false
+      }
+    ],
+    "Sliding 3000.obj": [
+      {
+        "reference": "Sliding 3000.mtl",
+        "exists": false
+      }
+    ],
+    "Naujas - 5 sliding.obj": [
+      {
+        "reference": "Naujas - 5 sliding.mtl",
+        "exists": false
+      }
+    ],
+    "Naujas - 1.obj": [
+      {
+        "reference": "Naujas - 1.mtl",
+        "exists": false
+      }
+    ],
+    "Naujas - 3.obj": [
+      {
+        "reference": "Naujas - 3.mtl",
+        "exists": false
+      }
+    ],
+    "Naujas - 2.obj": [
+      {
+        "reference": "Naujas - 2.mtl",
+        "exists": false
+      }
+    ],
+    "Naujas - 4.obj": [
+      {
+        "reference": "Naujas - 4.mtl",
+        "exists": false
+      }
+    ],
+    "Stairs_Flexiblo_2633.obj": [
+      {
+        "reference": "Stairs_Flexiblo_2633.mtl",
+        "exists": true
+      }
+    ]
+  },
+  "files": [
+    {
+      "url": "/shared/3d_objects/MTL.mtl",
+      "file": "MTL.mtl",
+      "status": "downloaded",
+      "bytes": 5231,
+      "sha256": "7602edb448e26c41308a74dd3efdf7779321902fb0929f7a1dbcec31bd67f4ff"
+    },
+    {
+      "url": "/shared/3d_objects/d1%20850x1980%20FW.obj",
+      "file": "d1 850x1980 FW.obj",
+      "status": "downloaded",
+      "bytes": 327203,
+      "sha256": "60b287846dfc2dccc7d6e7a580ef2822c4c9de863ca3d9010b94a81f3e105125"
+    },
+    {
+      "url": "/shared/3d_objects/d2%20850x1980%2050_.obj",
+      "file": "d2 850x1980 50_.obj",
+      "status": "downloaded",
+      "bytes": 283413,
+      "sha256": "339708275a75b0c8ecc10d52341ffc6ce39155fb11f32bd61d1c856aaa789a36"
+    },
+    {
+      "url": "/shared/3d_objects/d3%20850x1980%20100_.obj",
+      "file": "d3 850x1980 100_.obj",
+      "status": "downloaded",
+      "bytes": 177363,
+      "sha256": "c0854f866cd83d1f934b274625c199f40e8fc2bf410cd713234214c9e20039bf"
+    },
+    {
+      "url": "/shared/3d_objects/d4%201600x1980%20FW.obj",
+      "file": "d4 1600x1980 FW.obj",
+      "status": "downloaded",
+      "bytes": 595795,
+      "sha256": "90df6edbee4b8ab946cc4b3ccde03222291f4100aa04e907dc6aa08e461f446e"
+    },
+    {
+      "url": "/shared/3d_objects/d5%201600x1980%2050_.obj",
+      "file": "d5 1600x1980 50_.obj",
+      "status": "downloaded",
+      "bytes": 491519,
+      "sha256": "04763e330a13537ed3dcf57df807e7ceb3b0f8ffbaf20947f5a8003866355b2b"
+    },
+    {
+      "url": "/shared/3d_objects/d6%201600x1980%20100_.obj",
+      "file": "d6 1600x1980 100_.obj",
+      "status": "downloaded",
+      "bytes": 302746,
+      "sha256": "07af12ef4143e585812e14b345357d53ae6379db388b1b9f3ea5803ca45ee642"
+    },
+    {
+      "url": "/shared/3d_objects/d7%203000x1980%2050_.obj",
+      "file": "d7 3000x1980 50_.obj",
+      "status": "downloaded",
+      "bytes": 673459,
+      "sha256": "4d9930a3945177de1d4737052a9abc512191b38d298f088a101562ef4edfb33f"
+    },
+    {
+      "url": "/shared/3d_objects/d8%203000x1980%20100_.obj",
+      "file": "d8 3000x1980 100_.obj",
+      "status": "downloaded",
+      "bytes": 525386,
+      "sha256": "c76a6211ab117aef5276eca599af22395b35733c967a7b745e0569c6c2aba1b4"
+    },
+    {
+      "url": "/shared/3d_objects/d9%20850x1700.obj",
+      "file": "d9 850x1700.obj",
+      "status": "downloaded",
+      "bytes": 317060,
+      "sha256": "b45dff823c63809dd656f1431cce7de66669ecce5103e9382f4786071edd1aef"
+    },
+    {
+      "url": "/shared/3d_objects/w1%20700x920.mtl",
+      "file": "w1 700x920.mtl",
+      "status": "downloaded",
+      "bytes": 5163,
+      "sha256": "fe06656b2798bf116d4c90159284a6d6daa28e4ecf9eec0f36984882a13fd2b9"
+    },
+    {
+      "url": "/shared/3d_objects/w1%20700x920.obj",
+      "file": "w1 700x920.obj",
+      "status": "downloaded",
+      "bytes": 185206,
+      "sha256": "6e83fbe9e82a7221b04b5cdfd9d244de23e4520107b8fe7e3f3b1cee64639648"
+    },
+    {
+      "url": "/shared/3d_objects/w4%201300x1430.mtl",
+      "file": "w4 1300x1430.mtl",
+      "status": "downloaded",
+      "bytes": 5231,
+      "sha256": "7602edb448e26c41308a74dd3efdf7779321902fb0929f7a1dbcec31bd67f4ff"
+    },
+    {
+      "url": "/shared/3d_objects/W2%201300x920.obj",
+      "file": "W2 1300x920.obj",
+      "status": "downloaded",
+      "bytes": 379713,
+      "sha256": "efbc1cfdc27b1ee5d21c9130fcfec24adfb4856243c2334b7eeb93b3c360a522"
+    },
+    {
+      "url": "/shared/3d_objects/12.mtl",
+      "file": "12.mtl",
+      "status": "downloaded",
+      "bytes": 556,
+      "sha256": "e19d797eb9522eae11aec862f8c6d079d100ee4aa0c8cbc6bd598b58337b6f66"
+    },
+    {
+      "url": "/shared/3d_objects/12.obj",
+      "file": "12.obj",
+      "status": "downloaded",
+      "bytes": 56807,
+      "sha256": "b3951fc0a12876f58e9c3d9cdd13404e84f78dd6118cb813b412114a5c99d1ac"
+    },
+    {
+      "url": "/shared/3d_objects/w4%201400x1430.obj",
+      "file": "w4 1400x1430.obj",
+      "status": "downloaded",
+      "bytes": 381161,
+      "sha256": "f042861faf44fc27788e7d2638087b349aec8dbf094a8a1bb0aa72972a0d8f5f"
+    },
+    {
+      "url": "/shared/3d_objects/w5%201500x1980.mtl",
+      "file": "w5 1500x1980.mtl",
+      "status": "downloaded",
+      "bytes": 5231,
+      "sha256": "51d4cb63376ca16bf33149d96481109ea80b780001b1d13f094d2b0867f0fd08"
+    },
+    {
+      "url": "/shared/3d_objects/w5%201500x1980.obj",
+      "file": "w5 1500x1980.obj",
+      "status": "downloaded",
+      "bytes": 363764,
+      "sha256": "2c6970d069ab1ccb851a3a7cb5fb686b562495eb3cb64994ef7db82dafb60760"
+    },
+    {
+      "url": "/shared/3d_objects/w6%201500x390.mtl",
+      "file": "w6 1500x390.mtl",
+      "status": "downloaded",
+      "bytes": 5197,
+      "sha256": "56f088b1baf6baf243150f2a5c7b38bafcea8d67b18a2d416023cce9e6c2fef1"
+    },
+    {
+      "url": "/shared/3d_objects/w6%201500x390.obj",
+      "file": "w6 1500x390.obj",
+      "status": "downloaded",
+      "bytes": 164780,
+      "sha256": "497d68d31d89415a14710d217e2dbeac152397e22b399bd81fe534570945bc21"
+    },
+    {
+      "url": "/shared/3d_objects/w6a%20700x390.mtl",
+      "file": "w6a 700x390.mtl",
+      "status": "downloaded",
+      "bytes": 5197,
+      "sha256": "594165dcd079bf43ecb4f50f9520eedd3616ba95bf9e1f5e330ec7b918d330c6"
+    },
+    {
+      "url": "/shared/3d_objects/w6a%20700x390.obj",
+      "file": "w6a 700x390.obj",
+      "status": "downloaded",
+      "bytes": 196902,
+      "sha256": "269fceac509e098adc63b426ec0013b7ca950fb382b0f28c6ca965be70dc8cef"
+    },
+    {
+      "url": "/shared/3d_objects/w7%20500x1980.mtl",
+      "file": "w7 500x1980.mtl",
+      "status": "downloaded",
+      "bytes": 5197,
+      "sha256": "5df86f3e29309df3b24c324d4932ee3514b112f1797e12f6086b9bdcbd1dabe7"
+    },
+    {
+      "url": "/shared/3d_objects/w7%20500x1980.obj",
+      "file": "w7 500x1980.obj",
+      "status": "downloaded",
+      "bytes": 128941,
+      "sha256": "9f96a33051fe038ca352049558bd29270bdd80d7c0639f0f2b413283d8862b97"
+    },
+    {
+      "url": "/shared/3d_objects/w8%20500x520.mtl",
+      "file": "w8 500x520.mtl",
+      "status": "downloaded",
+      "bytes": 5163,
+      "sha256": "32661de1fb8dad546b51027928d9f055577ab01125a83d5921ca2d06dd1a7b3d"
+    },
+    {
+      "url": "/shared/3d_objects/w8%20500x520.obj",
+      "file": "w8 500x520.obj",
+      "status": "downloaded",
+      "bytes": 187927,
+      "sha256": "3d82041f0ff813bc80eb036e403676e349e1c01b781828ed07017118c1c6ed1b"
+    },
+    {
+      "url": "/shared/3d_objects/w9%20700x1430.mtl",
+      "file": "w9 700x1430.mtl",
+      "status": "downloaded",
+      "bytes": 5197,
+      "sha256": "742bef4ddfecab04769522856b94e9425f0190dc07f3b97b3fc166d8d031fd16"
+    },
+    {
+      "url": "/shared/3d_objects/w9%20700x1430.obj",
+      "file": "w9 700x1430.obj",
+      "status": "downloaded",
+      "bytes": 190609,
+      "sha256": "324bf5972882ae25508d2d5f47ce3c41a3d096a7e341eaa0f5fb5e9c4d7fe3ae"
+    },
+    {
+      "url": "/shared/3d_objects/w10%201800x920.mtl",
+      "file": "w10 1800x920.mtl",
+      "status": "downloaded",
+      "bytes": 5231,
+      "sha256": "681fae51c0e8b8a66fd6185c15198fb99df9be79bc03b503d17a75f548e62e1f"
+    },
+    {
+      "url": "/shared/3d_objects/w10%201800x920.obj",
+      "file": "w10 1800x920.obj",
+      "status": "downloaded",
+      "bytes": 621734,
+      "sha256": "9540a588214f375cbd247a538dcd9ead6beed973398865b782d660486907ef41"
+    },
+    {
+      "url": "/shared/3d_objects/w11%20850x1980.mtl",
+      "file": "w11 850x1980.mtl",
+      "status": "downloaded",
+      "bytes": 5231,
+      "sha256": "0becbe6d2d38d29e7b996e21b82baeb48721b934df30de07923859465d606b33"
+    },
+    {
+      "url": "/shared/3d_objects/w11%20850x1980.obj",
+      "file": "w11 850x1980.obj",
+      "status": "downloaded",
+      "bytes": 158366,
+      "sha256": "e26ddb654b9227ae9b8a482157aa725bdf725a5f3ea97d321fb430999b1ebba1"
+    },
+    {
+      "url": "/shared/3d_objects/22.mtl",
+      "file": "22.mtl",
+      "status": "downloaded",
+      "bytes": 617,
+      "sha256": "6a9d6cea0fd83768620eac9e948287f0c99b6b180fe49c9982de25b424a86960"
+    },
+    {
+      "url": "/shared/3d_objects/22.obj",
+      "file": "22.obj",
+      "status": "downloaded",
+      "bytes": 11409,
+      "sha256": "79e69700b7fdcab101f00047b307e3854b1b7458810e5cb3bc70ae0338d4ad92"
+    },
+    {
+      "url": "/shared/3d_objects/23.mtl",
+      "file": "23.mtl",
+      "status": "downloaded",
+      "bytes": 617,
+      "sha256": "69d2bc4b08d567ef84b4d1d6535cdfa9497e089fff70ec76c3064d86e6aa1a8b"
+    },
+    {
+      "url": "/shared/3d_objects/23.obj",
+      "file": "23.obj",
+      "status": "downloaded",
+      "bytes": 11411,
+      "sha256": "a5063717b94f42d72bf770c14bf66b3aa9c93076c1bd40fee54dfa3f14cf587f"
+    },
+    {
+      "url": "/shared/3d_objects/24.mtl",
+      "file": "24.mtl",
+      "status": "downloaded",
+      "bytes": 797,
+      "sha256": "6ec28277de032c4df3751e70112f1e1aa77230d3b14cc6f822c21ba7438f3535"
+    },
+    {
+      "url": "/shared/3d_objects/24.obj",
+      "file": "24.obj",
+      "status": "downloaded",
+      "bytes": 64619,
+      "sha256": "c6fed9a0f57f04eb4a0a15f9aa4bb5fa17a7348a8629cd59759cfc5be564130c"
+    },
+    {
+      "url": "/shared/3d_objects/76.mtl",
+      "file": "76.mtl",
+      "status": "downloaded",
+      "bytes": 2128,
+      "sha256": "b3ae28604d168f4138ba42476dbf83abcbb6b780e82e84ca5e589624cd1d963b"
+    },
+    {
+      "url": "/shared/3d_objects/76.obj",
+      "file": "76.obj",
+      "status": "downloaded",
+      "bytes": 204403,
+      "sha256": "3ad501fbc2419d62c2be1379164e68312faa13ec5d2120075c15a0e00e2fd666"
+    },
+    {
+      "url": "/shared/3d_objects/77.mtl",
+      "file": "77.mtl",
+      "status": "downloaded",
+      "bytes": 2129,
+      "sha256": "eb2f467c9305a48c6591a3b1b38c238318fc27a1b3b5c469ffc613923f50e0e2"
+    },
+    {
+      "url": "/shared/3d_objects/77.obj",
+      "file": "77.obj",
+      "status": "downloaded",
+      "bytes": 178589,
+      "sha256": "ebe5d1d6757886af7a167d5b56a194af2b91b3592f6e21a893ea2aac0a040fe3"
+    },
+    {
+      "url": "/shared/3d_objects/78.mtl",
+      "file": "78.mtl",
+      "status": "downloaded",
+      "bytes": 2170,
+      "sha256": "1b5bebeb70430dbb65177fa87a108dc44323bc6f687d963ee339c2260a3e84e0"
+    },
+    {
+      "url": "/shared/3d_objects/78.obj",
+      "file": "78.obj",
+      "status": "downloaded",
+      "bytes": 128416,
+      "sha256": "c8a484d586370c3d76cb6ad1bb6bdee7f172466450cdcec0faa3fee1b260fe81"
+    },
+    {
+      "url": "/shared/3d_objects/79.mtl",
+      "file": "79.mtl",
+      "status": "downloaded",
+      "bytes": 2129,
+      "sha256": "4b7b8e13ab7c20322c65af4aaaa60b1826ce6898b35e697a8181a9f3c704046b"
+    },
+    {
+      "url": "/shared/3d_objects/79.obj",
+      "file": "79.obj",
+      "status": "downloaded",
+      "bytes": 356104,
+      "sha256": "0af3383387920c35cf46340806a5a7b084666bf49fb99f1a35bbf6c819d44180"
+    },
+    {
+      "url": "/shared/3d_objects/door%201870x1400%2050%25.mtl",
+      "file": "door 1870x1400 50%.mtl",
+      "status": "downloaded",
+      "bytes": 2130,
+      "sha256": "c6c5e1401a21e4c60150637c0a33fd783f50d427c1dc12aa1946fe96d6ea8b61"
+    },
+    {
+      "url": "/shared/3d_objects/door%201870x1400%2050%25.obj",
+      "file": "door 1870x1400 50%.obj",
+      "status": "downloaded",
+      "bytes": 306832,
+      "sha256": "fc196d431a27161b6a5307036f5bbaf769d2ec0e9be8af246cbbf2257b4d5fc9"
+    },
+    {
+      "url": "/shared/3d_objects/81.mtl",
+      "file": "81.mtl",
+      "status": "downloaded",
+      "bytes": 2131,
+      "sha256": "3cbd39563c51301e669f5f1d68583794d426b8a9396edc8a5c83cdffeda13223"
+    },
+    {
+      "url": "/shared/3d_objects/81.obj",
+      "file": "81.obj",
+      "status": "downloaded",
+      "bytes": 203138,
+      "sha256": "468af7b826b9de4c0c58a21b377dcba23267b83dda83bac051c4c83f449765d3"
+    },
+    {
+      "url": "/shared/3d_objects/83.mtl",
+      "file": "83.mtl",
+      "status": "downloaded",
+      "bytes": 2003,
+      "sha256": "c7b4c6b40e3e1fa415df2ed999def8425feb6a42508aededfb8a4a535a7bf9ae"
+    },
+    {
+      "url": "/shared/3d_objects/83.obj",
+      "file": "83.obj",
+      "status": "downloaded",
+      "bytes": 324966,
+      "sha256": "00bdac78c8513f136b2788b199094bccc43f7c58ff3b8b83bac7a3459f2ddbe3"
+    },
+    {
+      "url": "/shared/3d_objects/84.mtl",
+      "file": "84.mtl",
+      "status": "downloaded",
+      "bytes": 2002,
+      "sha256": "1486f61ce68e6c86d3dc8f3c0d2f3f6451e7c1c4112dd9bbf826c12b500bdf27"
+    },
+    {
+      "url": "/shared/3d_objects/84.obj",
+      "file": "84.obj",
+      "status": "downloaded",
+      "bytes": 86670,
+      "sha256": "3fee4aad8bf6b45ad1adf566839e62ea7ee9bac696be2f32c60fa6b443a9659c"
+    },
+    {
+      "url": "/shared/3d_objects/85.mtl",
+      "file": "85.mtl",
+      "status": "downloaded",
+      "bytes": 787,
+      "sha256": "66296957e26ea9dbd53c2c526cd855fcdd7bd9471ce7c779acb06aa7c8e23cec"
+    },
+    {
+      "url": "/shared/3d_objects/85.obj",
+      "file": "85.obj",
+      "status": "downloaded",
+      "bytes": 159329,
+      "sha256": "cb0563e4b267cd352c559d51f3b332e960e71e0409d470dc18af93b5efd258ca"
+    },
+    {
+      "url": "/shared/3d_objects/96.mtl",
+      "file": "96.mtl",
+      "status": "downloaded",
+      "bytes": 638,
+      "sha256": "0c38e35d978969d80865e149c2d7e3e805faaec2dc3b6f1811d4af58f5cf5d5a"
+    },
+    {
+      "url": "/shared/3d_objects/96.obj",
+      "file": "96.obj",
+      "status": "downloaded",
+      "bytes": 10288,
+      "sha256": "61c8c0f3d24b045d1f261a5ed0ed1605e7c63c89b8c8ce4b10243062a8e180de"
+    },
+    {
+      "url": "/shared/3d_objects/115.mtl",
+      "file": "115.mtl",
+      "status": "downloaded",
+      "bytes": 781,
+      "sha256": "e6e6dd87134139ea020a95820cced5f615f8fc149752d95ec98344b60a0e3e88"
+    },
+    {
+      "url": "/shared/3d_objects/115.obj",
+      "file": "115.obj",
+      "status": "downloaded",
+      "bytes": 50750,
+      "sha256": "3d10b1118e87d9acebd612750f6d08e477bc2b0c7a72381eb9bdb3c454bd5e6e"
+    },
+    {
+      "url": "/shared/3d_objects/119.mtl",
+      "file": "119.mtl",
+      "status": "downloaded",
+      "bytes": 787,
+      "sha256": "d3ac1094b968dfc50d8f3064272a8e334428e2c0b99fefa17f0d5612aad78bd7"
+    },
+    {
+      "url": "/shared/3d_objects/119.obj",
+      "file": "119.obj",
+      "status": "downloaded",
+      "bytes": 67752,
+      "sha256": "806df09b79ff4c41acd002683750e31519f9a7a6432837cfe48f1d5c00a124a8"
+    },
+    {
+      "url": "/shared/3d_objects/120.mtl",
+      "file": "120.mtl",
+      "status": "downloaded",
+      "bytes": 787,
+      "sha256": "b78439f917a9aef74a5d6cd91bef2b8c3cd808da74dd28a530e825caaa3d8525"
+    },
+    {
+      "url": "/shared/3d_objects/120.obj",
+      "file": "120.obj",
+      "status": "downloaded",
+      "bytes": 72628,
+      "sha256": "eff47da3ee756f00f78b006d4a04361574e550d14caf6c83e5d9226b256e76f1"
+    },
+    {
+      "url": "/shared/3d_objects/121.mtl",
+      "file": "121.mtl",
+      "status": "downloaded",
+      "bytes": 787,
+      "sha256": "e0cb3ca7c1ba209d73ed80fdc24696849f5566d93fa4a0463e00c72f73f17877"
+    },
+    {
+      "url": "/shared/3d_objects/121.obj",
+      "file": "121.obj",
+      "status": "downloaded",
+      "bytes": 102601,
+      "sha256": "319dabbf0e0fb82e3f54023bcb9a6e39103e2f700ca7bbcd5e337ee7d3d3dd6f"
+    },
+    {
+      "url": "/shared/3d_objects/122.mtl",
+      "file": "122.mtl",
+      "status": "downloaded",
+      "bytes": 789,
+      "sha256": "cee01a3c120392476ce5035723c6e81295df711f38233f05f864fea6708fdca0"
+    },
+    {
+      "url": "/shared/3d_objects/122.obj",
+      "file": "122.obj",
+      "status": "downloaded",
+      "bytes": 107467,
+      "sha256": "93130234b1c6101ffff1076b520d32d7b7b8d811824532d16b1fb076b3d79777"
+    },
+    {
+      "url": "/shared/3d_objects/134.mtl",
+      "file": "134.mtl",
+      "status": "downloaded",
+      "bytes": 1430,
+      "sha256": "704c8a694e83b1e02e5c5771df38ed6af5db6117036d8c4fdcc553bab0deaafe"
+    },
+    {
+      "url": "/shared/3d_objects/134.obj",
+      "file": "134.obj",
+      "status": "downloaded",
+      "bytes": 327853,
+      "sha256": "d1392729d99a61abe0ef37cfa6455be2e343ef0539d26d225ceec1ecdbdaa147"
+    },
+    {
+      "url": "/shared/3d_objects/135.mtl",
+      "file": "135.mtl",
+      "status": "downloaded",
+      "bytes": 638,
+      "sha256": "0c38e35d978969d80865e149c2d7e3e805faaec2dc3b6f1811d4af58f5cf5d5a"
+    },
+    {
+      "url": "/shared/3d_objects/135.obj",
+      "file": "135.obj",
+      "status": "downloaded",
+      "bytes": 9920,
+      "sha256": "6c87d4add3e788bfb48da184d56f19ea634fe0d3b9e118399f1f05b96c1c2f52"
+    },
+    {
+      "url": "/shared/3d_objects/136.mtl",
+      "file": "136.mtl",
+      "status": "downloaded",
+      "bytes": 642,
+      "sha256": "108744e93374ec4f8e6ab41a4c5e402f45da53438127b6a891f9d7e65648b51e"
+    },
+    {
+      "url": "/shared/3d_objects/136.obj",
+      "file": "136.obj",
+      "status": "downloaded",
+      "bytes": 10288,
+      "sha256": "61c8c0f3d24b045d1f261a5ed0ed1605e7c63c89b8c8ce4b10243062a8e180de"
+    },
+    {
+      "url": "/shared/3d_objects/door%201850x1400%20100.mtl",
+      "file": "door 1850x1400 100.mtl",
+      "status": "downloaded",
+      "bytes": 4016,
+      "sha256": "1a7b437faf1270144b92feb992440258758e5537fddc43bd74d4780b6b5c8998"
+    },
+    {
+      "url": "/shared/3d_objects/door%201850x1400%20100.obj",
+      "file": "door 1850x1400 100.obj",
+      "status": "downloaded",
+      "bytes": 708836,
+      "sha256": "f4c9850c54460bd0410a2f50c861e7ff2bd90c91cb8de180d06e4ccdf5a2ef03"
+    },
+    {
+      "url": "/shared/3d_objects/920x700v.mtl",
+      "file": "920x700v.mtl",
+      "status": "downloaded",
+      "bytes": 3780,
+      "sha256": "083d691fb0bfba006884919e175c83cc245eb0d8788c88e0f22c74f0dec91b8b"
+    },
+    {
+      "url": "/shared/3d_objects/920x700v.obj",
+      "file": "920x700v.obj",
+      "status": "downloaded",
+      "bytes": 170139,
+      "sha256": "b512f153dacfa19f2f166f31e003d2905a54da74cd2df81483d598bd04441fa9"
+    },
+    {
+      "url": "/shared/3d_objects/d10%201040x1980%20FW.obj",
+      "file": "d10 1040x1980 FW.obj",
+      "status": "downloaded",
+      "bytes": 371610,
+      "sha256": "d6ead3e544e40921a8a9f3d6862b93adce613a1e3a7d0379e8fbf0d42ad092c0"
+    },
+    {
+      "url": "/shared/3d_objects/d11%201040x1980%2050_.obj",
+      "file": "d11 1040x1980 50_.obj",
+      "status": "downloaded",
+      "bytes": 295330,
+      "sha256": "2c5c72af5f3eccf14b7538766a7252acd61e814de717cbb0e48b251d2e16963c"
+    },
+    {
+      "url": "/shared/3d_objects/d12%201040x1980%20100_.obj",
+      "file": "d12 1040x1980 100_.obj",
+      "status": "downloaded",
+      "bytes": 190054,
+      "sha256": "8b4bb572c830fa9fa333c6a99f5dbc808cabd95904b14bbe2a88115bbf2ab1f5"
+    },
+    {
+      "url": "/shared/3d_objects/d1_218%20850x2180%20FW.obj",
+      "file": "d1_218 850x2180 FW.obj",
+      "status": "downloaded",
+      "bytes": 320294,
+      "sha256": "3edd7c39198d24bc90a85d4bbcad4d62a6b5a9c0834d747e274ab5f12effb641"
+    },
+    {
+      "url": "/shared/3d_objects/d2_218%20850x2180%2050_.obj",
+      "file": "d2_218 850x2180 50_.obj",
+      "status": "downloaded",
+      "bytes": 274641,
+      "sha256": "5e40696db7ae8900f9eb4dcb46835624831d9bc6110605ebf64d91276fc7d8a2"
+    },
+    {
+      "url": "/shared/3d_objects/d3_218%20850x2180%20100_.obj",
+      "file": "d3_218 850x2180 100_.obj",
+      "status": "downloaded",
+      "bytes": 176883,
+      "sha256": "cdfb201ca585a71b5371529bca1cab8feb23bd3a86144cd2495c8fd557d9a867"
+    },
+    {
+      "url": "/shared/3d_objects/d4_218%201600x2180%20FW.obj",
+      "file": "d4_218 1600x2180 FW.obj",
+      "status": "downloaded",
+      "bytes": 595642,
+      "sha256": "433d3d18f61691eab7bd07a682db8ed7435694d066e077e9506109431cda0684"
+    },
+    {
+      "url": "/shared/3d_objects/d5_218%201600x2180%2050_.obj",
+      "file": "d5_218 1600x2180 50_.obj",
+      "status": "downloaded",
+      "bytes": 491664,
+      "sha256": "f045f8cce464d834ed9a49296a68fe4297085fa723365f5544d904bfc22dc870"
+    },
+    {
+      "url": "/shared/3d_objects/d6_218%201600x2180%20100_.obj",
+      "file": "d6_218 1600x2180 100_.obj",
+      "status": "downloaded",
+      "bytes": 298936,
+      "sha256": "6cae006320fffa1d7d0e9c0731878a56dba2298ab91e911ae5f3160c63db03a2"
+    },
+    {
+      "url": "/shared/3d_objects/d7_218%203000x2180%2050_.obj",
+      "file": "d7_218 3000x2180 50_.obj",
+      "status": "downloaded",
+      "bytes": 664721,
+      "sha256": "2b966d8e18ae2fb43f4858dfc7934dcc9dcd6c58b8c830f09f2b11dd1152aa80"
+    },
+    {
+      "url": "/shared/3d_objects/d8_218%203000x2180%20100_.obj",
+      "file": "d8_218 3000x2180 100_.obj",
+      "status": "downloaded",
+      "bytes": 496768,
+      "sha256": "e2e5c3f734f011c5fae877904db2a9778bdf297ff46f23a115485280bc574dd8"
+    },
+    {
+      "url": "/shared/3d_objects/alu2200x2200.mtl",
+      "file": "alu2200x2200.mtl",
+      "status": "downloaded",
+      "bytes": 4746,
+      "sha256": "ddf702a7450c1461cc0bfddf596e29d4473075892051ce72c606c2d74484eb0f"
+    },
+    {
+      "url": "/shared/3d_objects/alu2200x2200.obj",
+      "file": "alu2200x2200.obj",
+      "status": "downloaded",
+      "bytes": 715421,
+      "sha256": "09a4cc15e9a60480c53f68455aadf4205dc69092d2df83e5eac6d62dd409e06b"
+    },
+    {
+      "url": "/shared/3d_objects/alu_2200x3000.mtl",
+      "file": "alu_2200x3000.mtl",
+      "status": "downloaded",
+      "bytes": 4774,
+      "sha256": "f8b34c0efc046819806582f09ffca7ff9db05d1cfb2861043d917752922483a5"
+    },
+    {
+      "url": "/shared/3d_objects/alu_2200x3000.obj",
+      "file": "alu_2200x3000.obj",
+      "status": "downloaded",
+      "bytes": 801984,
+      "sha256": "a402e6290ba22e4221f900f16bdb3c85416fcf988284055f9dadf828e649fefd"
+    },
+    {
+      "url": "/shared/3d_objects/alu_2200x4000.mtl",
+      "file": "alu_2200x4000.mtl",
+      "status": "downloaded",
+      "bytes": 4774,
+      "sha256": "86a461059cb211335b5eff32e2af4e0ab933495f1eb44637f1265e28e252bc37"
+    },
+    {
+      "url": "/shared/3d_objects/alu_2200x4000.obj",
+      "file": "alu_2200x4000.obj",
+      "status": "downloaded",
+      "bytes": 1124144,
+      "sha256": "ecc37629ceb350077b931eca6b8012865dbee70bde456ced93c5d8279f2abc4c"
+    },
+    {
+      "url": "/shared/3d_objects/w12%201700x1980.obj",
+      "file": "w12 1700x1980.obj",
+      "status": "downloaded",
+      "bytes": 314688,
+      "sha256": "38234fea84bc84541cb152145b375986f1b7f0d7648dae6a371f052be3159b62"
+    },
+    {
+      "url": "/shared/3d_objects/w13%201550x1980.obj",
+      "file": "w13 1550x1980.obj",
+      "status": "downloaded",
+      "bytes": 269110,
+      "sha256": "84f32e514a19f83e2ecbac62a93373cc575062d4920b03595b7e41ecbcb387a5"
+    },
+    {
+      "url": "/shared/3d_objects/Sliding%20door%20HQ%20and%20PVC%202180x2000.mtl",
+      "file": "Sliding door HQ and PVC 2180x2000.mtl",
+      "status": "downloaded",
+      "bytes": 5331,
+      "sha256": "c29ed28c9860d57cfb4554aa57daaa21898535ea7d737823d5c4babbfd31ca4f"
+    },
+    {
+      "url": "/shared/3d_objects/Sliding%20door%20HQ%20and%20PVC%202180x2000.obj",
+      "file": "Sliding door HQ and PVC 2180x2000.obj",
+      "status": "downloaded",
+      "bytes": 274741,
+      "sha256": "c1942d88594b51be853777233301ddfd73e483142c4ed723bad5b26516894f3e"
+    },
+    {
+      "url": "/shared/3d_objects/alu2200x1000.mtl",
+      "file": "alu2200x1000.mtl",
+      "status": "downloaded",
+      "bytes": 4844,
+      "sha256": "74d63de1d0f4c7a82ec2fad4c402df3a117febcc1233bb801736bbf6925bd016"
+    },
+    {
+      "url": "/shared/3d_objects/alu2200x1000.obj",
+      "file": "alu2200x1000.obj",
+      "status": "downloaded",
+      "bytes": 502337,
+      "sha256": "1b16aa2d3488b5c25ab102303bf3bc6ec371dcf28f1e99dbd078a5d5a560e84e"
+    },
+    {
+      "url": "/shared/3d_objects/Sliding%203000.obj",
+      "file": "Sliding 3000.obj",
+      "status": "downloaded",
+      "bytes": 275864,
+      "sha256": "5f77c76d33242bdbfbe41ab5ea10ad431cc5b9a04fa02315d33920d18b5b40e6"
+    },
+    {
+      "url": "/shared/3d_objects/Naujas%20-%205%20sliding.obj",
+      "file": "Naujas - 5 sliding.obj",
+      "status": "downloaded",
+      "bytes": 496815,
+      "sha256": "fc693da1d4385fa4555799aaed92522c89360c81ab9b426d9bd9782c9d7f684e"
+    },
+    {
+      "url": "/shared/3d_objects/Naujas%20-%201.obj",
+      "file": "Naujas - 1.obj",
+      "status": "downloaded",
+      "bytes": 116434,
+      "sha256": "abb06821304385497ae7a4d191dfe980ef46e118003c5059c6616da9cccedda6"
+    },
+    {
+      "url": "/shared/3d_objects/Naujas%20-%203.obj",
+      "file": "Naujas - 3.obj",
+      "status": "downloaded",
+      "bytes": 179345,
+      "sha256": "9a39446c1ba8d42b4f2995d040c4d90fdc7e79bc6978b4f594288652d160fc0d"
+    },
+    {
+      "url": "/shared/3d_objects/Naujas%20-%202.obj",
+      "file": "Naujas - 2.obj",
+      "status": "downloaded",
+      "bytes": 294095,
+      "sha256": "a8833dbe554ad231fe3d6dc7746ce823329bc06dd0c8eba4e8b1a8bfe5013ddc"
+    },
+    {
+      "url": "/shared/3d_objects/Naujas%20-%204.obj",
+      "file": "Naujas - 4.obj",
+      "status": "downloaded",
+      "bytes": 463431,
+      "sha256": "dff70f18da0fa9e093934e638609af56b81835845dcd86766455fbeb9482bd43"
+    },
+    {
+      "url": "/shared/3d_objects/Stairs_Flexiblo_2633.mtl",
+      "file": "Stairs_Flexiblo_2633.mtl",
+      "status": "downloaded",
+      "bytes": 347,
+      "sha256": "2f420d47eb67e99e40c18822b83df621338febbbacf44261b9d7decec545fc23"
+    },
+    {
+      "url": "/shared/3d_objects/Stairs_Flexiblo_2633.obj",
+      "file": "Stairs_Flexiblo_2633.obj",
+      "status": "downloaded",
+      "bytes": 37083,
+      "sha256": "3f9bec9ed8bb125037ec1596ec40f89e6c2f7fb52218ac022e50142b8d4d9ce5"
+    }
+  ]
+}

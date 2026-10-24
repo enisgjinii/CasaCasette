@@ -1,0 +1,125 @@
+{
+  "unique_required": 16,
+  "available": [
+    "Bark (vertical).jpg",
+    "Brick Running alpha.jpg",
+    "Fence Chainlink alpha.jpg",
+    "Filingo texture.jpg",
+    "Floorboards - 03 -opt.jpg",
+    "Leather02_LHL.jpg",
+    "Wicker_LHL.jpg",
+    "Wood - Pine Grained Horizontal -opt.jpg",
+    "Wood Grain Walnut alpha.jpg",
+    "Wood Grain pine alpha.jpg",
+    "boards.jpg",
+    "durims.jpg",
+    "durims_horizontal.jpg",
+    "metalgate1.jpg",
+    "metalgate2.jpg",
+    "vientisa mediena.jpg"
+  ],
+  "origins": {
+    "Leather02_LHL.jpg": "cabinplanner.eu",
+    "Wood - Pine Grained Horizontal -opt.jpg": "cabinplanner.eu",
+    "Fence Chainlink alpha.jpg": "cabinplanner.eu",
+    "Bark (vertical).jpg": "cabinplanner.eu",
+    "boards.jpg": "cabinplanner.eu",
+    "Brick Running alpha.jpg": "cabinplanner.eu",
+    "Floorboards - 03 -opt.jpg": "https://fra1.digitaloceanspaces.com/tedas/procurements/284099/documents/Floorboards%20-%2003%20-opt.jpg",
+    "Wood Grain pine alpha.jpg": "cabinplanner.eu",
+    "metalgate1.jpg": "cabinplanner.eu",
+    "metalgate2.jpg": "cabinplanner.eu",
+    "Wicker_LHL.jpg": "cabinplanner.eu",
+    "Filingo texture.jpg": "cabinplanner.eu",
+    "vientisa mediena.jpg": "cabinplanner.eu",
+    "durims_horizontal.jpg": "cabinplanner.eu",
+    "Wood Grain Walnut alpha.jpg": "cabinplanner.eu",
+    "durims.jpg": "cabinplanner.eu"
+  },
+  "material_texture_references": 136,
+  "references_resolved": 136,
+  "repaired_paths": [
+    {
+      "path": "Wood Grain Walnut alpha.jpg",
+      "source": "textures/Wood Grain Walnut alpha.jpg",
+      "materials": [
+        "76.mtl",
+        "77.mtl",
+        "78.mtl",
+        "79.mtl",
+        "81.mtl",
+        "83.mtl",
+        "84.mtl",
+        "door 1870x1400 50%.mtl"
+      ],
+      "type": "recovered_same_filename_from_another_directory"
+    },
+    {
+      "path": "aliuminis 1000x2200_Textures/Bark (vertical).jpg",
+      "source": "textures/Bark (vertical).jpg",
+      "materials": [
+        "alu2200x1000.mtl"
+      ],
+      "type": "recovered_same_filename_from_another_directory"
+    },
+    {
+      "path": "aliuminis 1000x2200_Textures/Brick Running alpha.jpg",
+      "source": "textures/Brick Running alpha.jpg",
+      "materials": [
+        "alu2200x1000.mtl"
+      ],
+      "type": "recovered_same_filename_from_another_directory"
+    },
+    {
+      "path": "aliuminis 1000x2200_Textures/Filingo texture.jpg",
+      "source": "textures/Filingo texture.jpg",
+      "materials": [
+        "alu2200x1000.mtl"
+      ],
+      "type": "recovered_same_filename_from_another_directory"
+    },
+    {
+      "path": "aliuminis 1000x2200_Textures/Wicker_LHL.jpg",
+      "source": "textures/Wicker_LHL.jpg",
+      "materials": [
+        "alu2200x1000.mtl"
+      ],
+      "type": "recovered_same_filename_from_another_directory"
+    },
+    {
+      "path": "aliuminis 1000x2200_Textures/Wood Grain Walnut alpha.jpg",
+      "source": "textures/Wood Grain Walnut alpha.jpg",
+      "materials": [
+        "alu2200x1000.mtl"
+      ],
+      "type": "recovered_same_filename_from_another_directory"
+    },
+    {
+      "path": "aliuminis 1000x2200_Textures/durims_horizontal.jpg",
+      "source": "textures/durims_horizontal.jpg",
+      "materials": [
+        "alu2200x1000.mtl"
+      ],
+      "type": "recovered_same_filename_from_another_directory"
+    },
+    {
+      "path": "test door_Textures/Floorboards - 03 -opt.jpg",
+      "source": "textures/Floorboards - 03 -opt.jpg",
+      "materials": [
+        "134.mtl"
+      ],
+      "type": "recovered_same_filename_from_another_directory"
+    },
+    {
+      "path": "test door_Textures/Wood - Pine Grained Horizontal -opt.jpg",
+      "source": "textures/Wood - Pine Grained Horizontal -opt.jpg",
+      "materials": [
+        "134.mtl"
+      ],
+      "type": "recovered_same_filename_from_another_directory"
+    }
+  ],
+  "unresolved": [],
+  "external_texture_sha256": "525669408b326f711f92fd558efafcc749c2f9027339b587b694228acc8eb47c",
+  "note": "Floorboards image comes from an unrelated publicly downloadable architectural asset archive; same filename, not confirmed identical to missing CabinPlanner image. Other path repairs use same-named recovered texture images."
+}

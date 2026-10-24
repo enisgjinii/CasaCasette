@@ -1,0 +1,211 @@
+# FILE:alu2200x2200.obj
+newmtl GDLM1_SHADOW_MATERIAL
+Ka 0.228885 0.228885 0.228885
+Kd 0.228885 0.228885 0.228885
+Ks 0 0 0
+illum 2
+Ns 0
+newmtl Glass-Blue
+Ka 0.546667 0.636667 0.73
+Kd 0.353725 0.411961 0.472353
+Ks 1 1 1
+illum 2
+d 0.6
+Ns 30
+newmtl Paint-14
+Ka 0.671137 0.66102 0.549725
+Kd 0.632118 0.622588 0.517765
+Ks 0.0891005 0.0891005 0.09
+illum 2
+Ns 2.2
+newmtl GDLM4_Opaque
+Ka 0 0 0
+Kd 0 0 0
+Ks 0 0 0
+illum 2
+Ns 0
+newmtl Wd-Pine_Horizontal
+Ka 0.5 0.5 0.5
+Kd 1 1 1
+Ks 0.1 0.1 0.1
+illum 2
+Ns 11
+map_Ka alu2200x2200_Textures\durims_horizontal.jpg
+map_Kd alu2200x2200_Textures\durims_horizontal.jpg
+map_Ks alu2200x2200_Textures\durims_horizontal.jpg
+newmtl Wd-Pine_Vertical
+Ka 0.5 0.5 0.5
+Kd 1 1 1
+Ks 0.1 0.1 0.1
+illum 2
+Ns 11
+map_Ka alu2200x2200_Textures\durims_horizontal.jpg
+map_Kd alu2200x2200_Textures\durims_horizontal.jpg
+map_Ks alu2200x2200_Textures\durims_horizontal.jpg
+newmtl Mtl-Nickel
+Ka 0.892969 0.867768 0.840906
+Kd 0.496094 0.482094 0.46717
+Ks 0.51 0.508872 0.491611
+illum 2
+Ns 5.2
+newmtl wood
+Ka 0.5 0.5 0.5
+Kd 1 1 1
+Ks 0.1 0.1 0.1
+illum 2
+Ns 11
+map_Ka alu2200x2200_Textures\durims_horizontal.jpg
+map_Kd alu2200x2200_Textures\durims_horizontal.jpg
+map_Ks alu2200x2200_Textures\durims_horizontal.jpg
+newmtl Paint-03
+Ka 0.253373 0.253373 0.253373
+Kd 0.292627 0.292627 0.292627
+Ks 0.25098 0.25098 0.25098
+illum 2
+Ns 11
+newmtl Glass-Clear
+Ka 0.696471 0.743529 0.715294
+Kd 0.0870588 0.0929412 0.0894118
+Ks 1 1 1
+illum 2
+d 0.12
+Ns 79.52
+newmtl Wd-Pine_lenteles_filingui
+Ka 0.5 0.5 0.5
+Kd 1 1 1
+Ks 0.1 0.1 0.1
+illum 2
+Ns 11
+map_Ka alu2200x2200_Textures\Filingo texture.jpg
+map_Kd alu2200x2200_Textures\Filingo texture.jpg
+map_Ks alu2200x2200_Textures\Filingo texture.jpg
+newmtl Paint-16
+Ka 0.765569 0.728471 0.229333
+Kd 0.721059 0.686118 0.216
+Ks 0.0891005 0.0891005 0.09
+illum 2
+Ns 2.2
+newmtl Mtl-Bronze
+Ka 0.6 0.54 0.127059
+Kd 0.266667 0.24 0.0564706
+Ks 0.579313 0.334617 0.242166
+illum 2
+Ns 18
+newmtl Paint-05
+Ka 0 0 0
+Kd 0 0 0
+Ks 0.0891005 0.0891005 0.09
+illum 2
+Ns 2.2
+newmtl Mtl-Chrome
+Ka 0.92493 0.92493 0.92493
+Kd 0.476768 0.476768 0.476768
+Ks 0.96 0.96 0.96
+illum 2
+Ns 79.52
+newmtl Paint-04
+Ka 0.1454 0.1454 0.1454
+Kd 0.1454 0.1454 0.1454
+Ks 0.0913024 0.0913024 0.0913024
+illum 2
+Ns 4.2
+newmtl Mtl-Gold
+Ka 0.786078 0.573725 0.0111765
+Kd 0.413725 0.301961 0.00588235
+Ks 0.878906 0.700842 0.245905
+illum 2
+Ns 16
+newmtl Wd-Pine_Vertical_filingui
+Ka 0.5 0.5 0.5
+Kd 1 1 1
+Ks 0.1 0.1 0.1
+illum 2
+Ns 11
+map_Ka alu2200x2200_Textures\durims_horizontal.jpg
+map_Kd alu2200x2200_Textures\durims_horizontal.jpg
+map_Ks alu2200x2200_Textures\durims_horizontal.jpg
+newmtl Mtl-Stainless_Steel
+Ka 0.798197 0.790123 0.806257
+Kd 0.285671 0.282781 0.288555
+Ks 0.921878 0.921878 0.921878
+illum 2
+Ns 18
+newmtl Wd-Walnut_Vertical
+Ka 0.426667 0.213333 0
+Kd 0.396549 0.198275 0
+Ks 0.05 0.05 0.05
+illum 2
+Ns 7.4
+map_Ka alu2200x2200_Textures\Wood Grain Walnut alpha.jpg
+map_Kd alu2200x2200_Textures\Wood Grain Walnut alpha.jpg
+map_Ks alu2200x2200_Textures\Wood Grain Walnut alpha.jpg
+newmtl LHL_Wicker
+Ka 0.392157 0.207059 0.12549
+Kd 0.362745 0.191529 0.116078
+Ks 0.0995071 0.0797009 0.0504494
+illum 2
+Ns 0
+map_Ka alu2200x2200_Textures\Wicker_LHL.jpg
+map_Kd alu2200x2200_Textures\Wicker_LHL.jpg
+map_Ks alu2200x2200_Textures\Wicker_LHL.jpg
+newmtl Brick-Running_Bond
+Ka 0.459804 0.236471 0.197059
+Kd 0.42549 0.218824 0.182353
+Ks 0.152 0.152 0.152
+illum 2
+Ns 0
+map_Ka alu2200x2200_Textures\Brick Running alpha.jpg
+map_Kd alu2200x2200_Textures\Brick Running alpha.jpg
+map_Ks alu2200x2200_Textures\Brick Running alpha.jpg
+newmtl PEN_MATERIAL90
+Ka 0.15259 0.671138 0.671138
+Kd 0.15259 0.671138 0.671138
+Ks 0 0 0
+illum 2
+Ns 0
+newmtl PEN_MATERIAL43
+Ka 0.844892 0.429511 0.15259
+Kd 0.844892 0.429511 0.15259
+Ks 0 0 0
+illum 2
+Ns 0
+newmtl LS-Cortex
+Ka 0.212471 0.153176 0.108706
+Kd 0.286667 0.206667 0.146667
+Ks 0.0643137 0.0513725 0.0466667
+illum 2
+Ns 0
+map_Ka alu2200x2200_Textures\Bark (vertical).jpg
+map_Kd alu2200x2200_Textures\Bark (vertical).jpg
+map_Ks alu2200x2200_Textures\Bark (vertical).jpg
+newmtl Glass-Mirror
+Ka 0.870588 0.917647 0.843137
+Kd 0.748706 0.789176 0.725098
+Ks 1 1 1
+illum 2
+Ns 100
+newmtl Anthracite_7016
+Ka 0.0116078 0.0116078 0.0116078
+Kd 0.148 0.148 0.148
+Ks 0.162745 0.155882 0.15
+illum 2
+Ns 69.28
+newmtl Paint-20
+Ka 0.148392 0.455294 0.168627
+Kd 0.139765 0.428824 0.158824
+Ks 0.0891005 0.0891005 0.09
+illum 2
+Ns 2.2
+newmtl Glass-dark
+Ka 0.143333 0.213333 0.233333
+Kd 0.0927451 0.138039 0.15098
+Ks 1 1 1
+illum 2
+d 0.52
+Ns 30
+newmtl PEN_MATERIAL93
+Ka 0.592401 0.592401 0.291051
+Kd 0.592401 0.592401 0.291051
+Ks 0 0 0
+illum 2
+Ns 0

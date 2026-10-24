@@ -1,0 +1,568 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { DIMENSION_LIMITS } from '@/data/limits'
+import { isKnownVariant, openingLabel, presetOf } from '@/data/openingCatalog'
+import { WALL_IDS, type OpeningVariant, type WallId } from '@/domain/cabin/types'
+import { snapOffset, type Snap } from '@/domain/cabin/operations'
+import { cornerLogEnds, cornerPlanRects, cornerProjectionM } from '@/domain/geometry/corners'
+import { findFreeOffset } from '@/domain/geometry/openings'
+import { nearestWall, planPoint } from '@/domain/geometry/plan'
+import { wallFrame, wallLength } from '@/domain/geometry/walls'
+import { useElementSize } from '@/hooks/useElementSize'
+import { useEstimate } from '@/hooks/useEstimate'
+import { formatNumber, parseDecimal } from '@/lib/format'
+import { t } from '@/lib/i18n'
+import { useProjectStore } from '@/store/projectStore'
+import { useViewerStore, type PlanViewport } from '@/store/viewerStore'
+import { OpeningSymbol } from './planSymbols'
+
+export const VARIANT_DRAG_TYPE = 'application/x-casacasette-variant'
+
+const CM = 100
+const WALL = '#d4d4d1'
+const WALL_EDGE = '#a9a9a5'
+const POST = '#bbbbb7'
+const SELECT = '#6f8700'
+const INVALID = '#fa1776'
+const ROOF = '#2a3bf0'
+const MIN_SCALE = 0.05
+const MAX_SCALE = 6
+
+type Side = 'left' | 'right' | 'top' | 'bottom'
+type Drag =
+  | { type: 'pan'; sx: number; sy: number; vp: PlanViewport; moved: boolean }
+  | { type: 'pinch'; dist: number; vp: PlanViewport }
+  | { type: 'edge'; side: Side; sx: number; sy: number; vp: PlanViewport; w0: number; d0: number }
+  | { type: 'opening'; id: string; grabU: number }
+
+interface Editing {
+  key: 'widthM' | 'depthM'
+  sx: number
+  sy: number
+  value: string
+  error: string | null
+}
+
+type Feedback =
+  | { kind: 'reject'; x: number; y: number }
+  | { kind: 'guide'; wall: WallId; to: Snap['to']; offsetM: number; widthM: number }
+
+const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s))
+
+/** 2D floor-plan editor: resize by dragging the edges or editing the dimensions, drag openings along (and between) walls. */
+export function PlanView() {
+  const { config, quantities, validation } = useEstimate()
+  const selection = useProjectStore((s) => s.selection)
+  const { select, setDimension, moveOpening, addOpeningAt } = useProjectStore()
+  const { planViewport: stored, setPlanViewport, zoom, showGrid, showDimensions } = useViewerStore()
+
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
+  const size = useElementSize(wrapRef)
+  const drag = useRef<Drag | null>(null)
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const [editing, setEditing] = useState<Editing | null>(null)
+  const [feedback, setFeedback] = useState<Feedback | null>(null)
+
+  const W = config.dimensions.widthM * CM
+  const D = config.dimensions.depthM * CM
+  const wallCm = config.wallThicknessMm / 10
+  const vt = Math.max(wallCm, 9) // schematic wall thickness in the plan
+  const o = config.roof.overhangM * CM
+
+  const fit = useCallback((): PlanViewport => {
+    const padX = 190
+    const padY = 150
+    const s = clampScale(Math.min(size.w / (W + 2 * padX), size.h / (D + 2 * padY)))
+    return { s, x: (size.w - W * s) / 2, y: (size.h - D * s) / 2 }
+  }, [size.w, size.h, W, D])
+
+  const vp = stored ?? fit()
+
+  // Fit on first display; react to toolbar zoom commands.
+  useLayoutEffect(() => {
+    if (!stored && size.w > 0 && size.h > 0) setPlanViewport(fit())
+  }, [stored, size.w, size.h, fit, setPlanViewport])
+
+  const lastZoom = useRef(zoom.nonce)
+  useEffect(() => {
+    if (zoom.nonce === lastZoom.current || size.w === 0) return
+    lastZoom.current = zoom.nonce
+    if (zoom.kind === 'fit') return setPlanViewport(fit())
+    scaleAbout(zoom.kind === 'in' ? 1.25 : 0.8, size.w / 2, size.h / 2)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [zoom])
+
+  const current = useRef(vp)
+  current.current = vp
+
+  function scaleAbout(factor: number, cx: number, cy: number) {
+    const v = current.current
+    const s = clampScale(v.s * factor)
+    const k = s / v.s
+    setPlanViewport({ s, x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k })
+  }
+
+  // Wheel / trackpad pinch zoom needs a non-passive listener to prevent page scroll.
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      const rect = el.getBoundingClientRect()
+      scaleAbout(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX - rect.left, e.clientY - rect.top)
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  /** Client coordinates → plan metres (origin at the cabin's top-left corner). */
+  const toPlan = (clientX: number, clientY: number): [number, number] => {
+    const rect = wrapRef.current!.getBoundingClientRect()
+    const v = current.current
+    return [(clientX - rect.left - v.x) / v.s / CM, (clientY - rect.top - v.y) / v.s / CM]
+  }
+
+  const capture = (e: React.PointerEvent) => svgRef.current?.setPointerCapture(e.pointerId)
+
+  const onBackgroundDown = (e: React.PointerEvent) => {
+    capture(e)
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()] as [{ x: number; y: number }, { x: number; y: number }]
+      drag.current = { type: 'pinch', dist: Math.hypot(a.x - b.x, a.y - b.y), vp: current.current }
+    } else {
+      drag.current = { type: 'pan', sx: e.clientX, sy: e.clientY, vp: current.current, moved: false }
+    }
+  }
+
+  const onMove = (e: React.PointerEvent) => {
+    if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const d = drag.current
+    if (!d) return
+    if (d.type === 'pan') {
+      const dx = e.clientX - d.sx
+      const dy = e.clientY - d.sy
+      if (!d.moved && Math.hypot(dx, dy) < 4) return
+      d.moved = true
+      setPlanViewport({ ...d.vp, x: d.vp.x + dx, y: d.vp.y + dy })
+    } else if (d.type === 'pinch' && pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()] as [{ x: number; y: number }, { x: number; y: number }]
+      const dist = Math.hypot(a.x - b.x, a.y - b.y)
+      const rect = wrapRef.current!.getBoundingClientRect()
+      const s = clampScale(d.vp.s * (dist / d.dist))
+      const k = s / d.vp.s
+      const cx = (a.x + b.x) / 2 - rect.left
+      const cy = (a.y + b.y) / 2 - rect.top
+      setPlanViewport({ s, x: cx - (cx - d.vp.x) * k, y: cy - (cy - d.vp.y) * k })
+    } else if (d.type === 'edge') {
+      const dx = (e.clientX - d.sx) / d.vp.s / CM
+      const dy = (e.clientY - d.sy) / d.vp.s / CM
+      if (d.side === 'right' || d.side === 'left') {
+        setDimension('widthM', d.w0 + (d.side === 'right' ? dx : -dx))
+        if (d.side === 'left') {
+          const applied = useProjectStore.getState().config.dimensions.widthM
+          setPlanViewport({ ...d.vp, x: d.vp.x + (d.w0 - applied) * CM * d.vp.s })
+        }
+      } else {
+        setDimension('depthM', d.d0 + (d.side === 'bottom' ? dy : -dy))
+        if (d.side === 'top') {
+          const applied = useProjectStore.getState().config.dimensions.depthM
+          setPlanViewport({ ...d.vp, y: d.vp.y + (d.d0 - applied) * CM * d.vp.s })
+        }
+      }
+    } else if (d.type === 'opening') {
+      const [x, y] = toPlan(e.clientX, e.clientY)
+      const cfg = useProjectStore.getState().config
+      const hit = nearestWall(cfg, x, y)
+      const op = cfg.openings.find((o) => o.id === d.id)
+      if (!op) return
+      const snap = snapOffset(cfg, d.id, hit.wall, hit.u - d.grabU, op.widthM, Math.max(0.03, 8 / current.current.s / CM))
+      if (findFreeOffset(cfg, hit.wall, op.widthM, snap.offsetM, d.id) === null) {
+        // Nothing fits there: leave the opening where it is and explain why.
+        setFeedback({ kind: 'reject', x: e.clientX, y: e.clientY })
+        return
+      }
+      setFeedback({ kind: 'guide', wall: hit.wall, to: snap.to, offsetM: snap.offsetM, widthM: op.widthM })
+      moveOpening(d.id, snap.offsetM, undefined, hit.wall)
+    }
+  }
+
+  const onUp = (e: React.PointerEvent) => {
+    pointers.current.delete(e.pointerId)
+    const d = drag.current
+    if (d?.type === 'pan' && !d.moved) select(null)
+    if (d?.type === 'pinch' && pointers.current.size === 1) {
+      const [p] = [...pointers.current.values()] as [{ x: number; y: number }]
+      drag.current = { type: 'pan', sx: p.x, sy: p.y, vp: current.current, moved: true }
+      return
+    }
+    drag.current = null
+    setFeedback(null)
+  }
+
+  const startEdge = (side: Side) => (e: React.PointerEvent) => {
+    e.stopPropagation()
+    capture(e)
+    drag.current = { type: 'edge', side, sx: e.clientX, sy: e.clientY, vp: current.current, w0: config.dimensions.widthM, d0: config.dimensions.depthM }
+  }
+
+  const startOpeningDrag = (id: string, wall: WallId, offsetM: number) => (e: React.PointerEvent) => {
+    e.stopPropagation()
+    capture(e)
+    select({ kind: 'opening', id })
+    const [x, y] = toPlan(e.clientX, e.clientY)
+    const hit = nearestWall(config, x, y)
+    drag.current = { type: 'opening', id, grabU: hit.wall === wall ? hit.u - offsetM : 0 }
+  }
+
+  const onDrop = (e: React.DragEvent) => {
+    const variant = e.dataTransfer.getData(VARIANT_DRAG_TYPE) as OpeningVariant
+    if (!isKnownVariant(variant)) return
+    e.preventDefault()
+    const [x, y] = toPlan(e.clientX, e.clientY)
+    const hit = nearestWall(config, x, y)
+    addOpeningAt(variant, hit.wall, hit.u - presetOf(variant).widthM / 2)
+  }
+
+  // ---- inline editing of dimension labels -------------------------------------------------
+  const startEdit = (key: Editing['key'], cx: number, cy: number) => {
+    const meters = key === 'widthM' ? config.dimensions.widthM : config.dimensions.depthM
+    setEditing({ key, sx: vp.x + cx * vp.s, sy: vp.y + cy * vp.s, value: String(Math.round(meters * CM)), error: null })
+  }
+  const changeEdit = (value: string) => {
+    if (!editing) return
+    const lim = DIMENSION_LIMITS[editing.key]
+    const n = parseDecimal(value) / CM
+    const bad = Number.isNaN(n) || n < lim.min - 1e-9 || n > lim.max + 1e-9
+    setEditing({
+      ...editing,
+      value,
+      error: bad ? t('dim.range', { min: formatNumber(lim.min * CM, 0), max: formatNumber(lim.max * CM, 0), unit: 'cm' }) : null,
+    })
+    if (!bad) setDimension(editing.key, n)
+  }
+
+  // ---- drawing helpers ----------------------------------------------------------------------
+  const px = (n: number) => n / vp.s
+  const stroke = { vectorEffect: 'non-scaling-stroke' as const }
+  const issues = validation.openingIssues
+  const areaM2 = quantities.floorAreaM2
+  const interiorW = W - 2 * wallCm
+  const interiorD = D - 2 * wallCm
+
+  const dimLabel = (text: string, cx: number, cy: number, opts: { rotate?: boolean; edit?: Editing['key']; color?: string } = {}) => {
+    const fs = px(14)
+    const boxW = px(9 * text.length + 10)
+    const boxH = px(16)
+    return (
+      <g
+        transform={`translate(${cx} ${cy})${opts.rotate ? ' rotate(-90)' : ''}`}
+        style={{ cursor: opts.edit ? 'text' : 'default' }}
+        onPointerDown={opts.edit ? (e) => e.stopPropagation() : undefined}
+        onClick={opts.edit ? () => startEdit(opts.edit!, cx, cy) : undefined}
+      >
+        <title>{opts.edit ? t('plan.editDim') : text}</title>
+        <rect x={-boxW / 2} y={-boxH / 2} width={boxW} height={boxH} fill="#fff" />
+        <text textAnchor="middle" dominantBaseline="central" fontSize={fs} fill={opts.color ?? '#333'} fontWeight={400} style={{ fontVariantNumeric: 'tabular-nums' }}>
+          {text}
+        </text>
+      </g>
+    )
+  }
+
+  const arrowH = (x1: number, x2: number, y: number) => {
+    const a = px(7)
+    const c = '#6b6b6b'
+    return (
+      <g stroke={c} fill="none" {...stroke} strokeWidth={1}>
+        <line x1={x1} x2={x2} y1={y} y2={y} {...stroke} />
+        <polyline points={`${x1 + a},${y - a / 2} ${x1},${y} ${x1 + a},${y + a / 2}`} {...stroke} />
+        <polyline points={`${x2 - a},${y - a / 2} ${x2},${y} ${x2 - a},${y + a / 2}`} {...stroke} />
+      </g>
+    )
+  }
+  const arrowV = (y1: number, y2: number, x: number) => {
+    const a = px(7)
+    return (
+      <g stroke="#6b6b6b" fill="none" strokeWidth={1}>
+        <line x1={x} x2={x} y1={y1} y2={y2} {...stroke} />
+        <polyline points={`${x - a / 2},${y1 + a} ${x},${y1} ${x + a / 2},${y1 + a}`} {...stroke} />
+        <polyline points={`${x - a / 2},${y2 - a} ${x},${y2} ${x + a / 2},${y2 - a}`} {...stroke} />
+      </g>
+    )
+  }
+
+  const g = px(22) // gap from the roof outline to the outer dimension line
+  const handle = px(10)
+
+  const post = vt * 1.7
+  const cornerRects = useMemo(() => cornerPlanRects(cornerLogEnds(config)), [config])
+  const projCm = cornerProjectionM(config) * CM
+  const ext = Math.max(o, projCm) // outermost thing around the walls: roof overhang or projecting log ends
+  const wallRects: Record<WallId, { x: number; y: number; w: number; h: number }> = {
+    back: { x: 0, y: 0, w: W, h: vt },
+    front: { x: 0, y: D - vt, w: W, h: vt },
+    left: { x: 0, y: vt, w: vt, h: D - 2 * vt },
+    right: { x: W - vt, y: vt, w: vt, h: D - 2 * vt },
+  }
+
+  const openings = useMemo(
+    () =>
+      config.openings.map((op) => {
+        const [ox, oy] = planPoint(config, op.wall, 0)
+        const th = wallFrame(op.wall, config.dimensions.widthM, config.dimensions.depthM).rotationY
+        return { op, matrix: `matrix(${Math.cos(th)} ${-Math.sin(th)} ${Math.sin(th)} ${Math.cos(th)} ${ox * CM} ${oy * CM})` }
+      }),
+    [config],
+  )
+
+  const gridStyle: React.CSSProperties =
+    showGrid && vp.s * 10 > 4
+      ? {
+          backgroundImage: 'radial-gradient(circle, #c8c8c8 0.9px, transparent 1.1px)',
+          backgroundSize: `${vp.s * 10}px ${vp.s * 10}px`,
+          backgroundPosition: `${vp.x}px ${vp.y}px`,
+        }
+      : {}
+
+  return (
+    <div
+      ref={wrapRef}
+      className="relative h-full w-full overflow-hidden"
+      style={gridStyle}
+      onDragOver={(e) => e.dataTransfer.types.includes(VARIANT_DRAG_TYPE) && e.preventDefault()}
+      onDrop={onDrop}
+    >
+      <svg
+        ref={svgRef}
+        role="img"
+        aria-label={t('plan.label')}
+        width={size.w}
+        height={size.h}
+        className="block touch-none select-none"
+        style={{ cursor: drag.current?.type === 'pan' ? 'grabbing' : 'default' }}
+        onPointerDown={onBackgroundDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+      >
+        <defs>
+          <pattern id="planks" width="10" height="60" patternUnits="userSpaceOnUse">
+            <rect width="10" height="60" fill="#dcb987" />
+            <line x1="0" x2="0" y1="0" y2="60" stroke="#8c5a2b" strokeWidth="0.9" strokeOpacity="0.75" />
+            <line x1="5" x2="5" y1="0" y2="60" stroke="#b98a52" strokeWidth="0.4" strokeOpacity="0.5" />
+          </pattern>
+        </defs>
+        <g transform={`translate(${vp.x} ${vp.y}) scale(${vp.s})`}>
+          {/* roof outline with overhang */}
+          <rect x={-o} y={-o} width={W + 2 * o} height={D + 2 * o} fill="none" stroke={ROOF} strokeDasharray="7 5" {...stroke} strokeWidth={1.2} />
+          {[
+            { x: -o, y: -o, text: `${formatNumber(o, 0)}▵`, anchor: 'end' as const, dx: -px(3), dy: -px(3) },
+            { x: W + o, y: -o, text: `${formatNumber(o, 0)}▹`, anchor: 'start' as const, dx: px(3), dy: -px(3) },
+            { x: -o, y: D + o, text: `◃${formatNumber(o, 0)}`, anchor: 'end' as const, dx: -px(3), dy: px(11) },
+            { x: W + o, y: D + o, text: `${formatNumber(o, 0)}▿`, anchor: 'start' as const, dx: px(3), dy: px(11) },
+          ].map((c) => (
+            <text key={c.text + c.x} x={c.x + c.dx} y={c.y + c.dy} textAnchor={c.anchor} fontSize={px(9)} fill={ROOF} fontWeight={600}>
+              {c.text}
+            </text>
+          ))}
+
+          {/* floor */}
+          <rect x={vt} y={vt} width={W - 2 * vt} height={D - 2 * vt} fill="url(#planks)" />
+          {[1 / 3, 2 / 3].map((k) => (
+            <line key={k} x1={vt} x2={W - vt} y1={D * k} y2={D * k} stroke="#6b4a24" strokeOpacity={0.55} strokeDasharray="9 7" {...stroke} strokeWidth={0.8} />
+          ))}
+          <line x1={-o} x2={W + o} y1={D / 2} y2={D / 2} stroke={ROOF} strokeDasharray="7 5" strokeOpacity={0.8} {...stroke} strokeWidth={1} pointerEvents="none" />
+          <g textAnchor="middle" pointerEvents="none">
+            <text x={W / 2} y={D / 2 - px(8)} fontSize={px(16)} fontWeight={700} fill="#222">
+              {formatNumber(areaM2)} m²
+            </text>
+            <text x={W / 2} y={D / 2 + px(8)} fontSize={px(10)} fill="#333">
+              {t('plan.floorNote', { mm: config.finishes.floorThicknessMm })}
+            </text>
+          </g>
+
+          {/* walls */}
+          {WALL_IDS.map((wall) => {
+            const r = wallRects[wall]
+            const on = selection?.kind === 'wall' && selection.wall === wall
+            return (
+              <rect
+                key={wall}
+                x={r.x}
+                y={r.y}
+                width={r.w}
+                height={r.h}
+                fill={on ? '#cfe07a' : WALL}
+                stroke={on ? SELECT : WALL_EDGE}
+                {...stroke}
+                strokeWidth={on ? 1.6 : 0.8}
+                style={{ cursor: 'pointer' }}
+                onPointerDown={(e) => {
+                  e.stopPropagation()
+                  select({ kind: 'wall', wall })
+                }}
+              />
+            )
+          })}
+
+          {/* corner joints: log ends from the shared definition used by the 3D scene (or plain posts when flush) */}
+          {cornerRects.length > 0
+            ? cornerRects.map((r) => (
+                <rect
+                  key={`${r.corner}:${r.axis}`}
+                  x={(r.x0 + W / CM / 2) * CM}
+                  y={(r.z0 + D / CM / 2) * CM}
+                  width={(r.x1 - r.x0) * CM}
+                  height={(r.z1 - r.z0) * CM}
+                  fill={r.axis === 'x' ? WALL : '#c6c6c2'}
+                  stroke={WALL_EDGE}
+                  {...stroke}
+                  strokeWidth={0.9}
+                  pointerEvents="none"
+                />
+              ))
+            : [[0, 0], [W - post, 0], [0, D - post], [W - post, D - post]].map(([x, y], i) => (
+                <rect key={i} x={x} y={y} width={post} height={post} fill={POST} stroke={WALL_EDGE} {...stroke} strokeWidth={0.8} pointerEvents="none" />
+              ))}
+
+          {/* openings */}
+          {openings.map(({ op, matrix }) => {
+            const on = selection?.kind === 'opening' && selection.id === op.id
+            const bad = Boolean(issues[op.id])
+            const col = bad ? INVALID : on ? SELECT : '#3a3a38'
+            const u0 = op.offsetM * CM
+            const w = op.widthM * CM
+            return (
+              <g key={op.id} transform={matrix}>
+                <rect x={u0} y={-vt - 0.6} width={w} height={vt + 1.2} fill="#fff" pointerEvents="none" />
+                <OpeningSymbol opening={op} vt={vt} stroke={col} />
+                {(on || bad) && <rect x={u0 - 2} y={-vt - 2} width={w + 4} height={vt + 4} fill={col} fillOpacity={0.12} stroke={col} {...stroke} strokeWidth={1.4} pointerEvents="none" />}
+                <rect
+                  x={u0}
+                  y={-vt - (op.kind === 'door' ? w : 0) - px(9)}
+                  width={w}
+                  height={vt + (op.kind === 'door' ? w : 0) + px(18)}
+                  fill="transparent"
+                  style={{ cursor: 'grab' }}
+                  onPointerDown={startOpeningDrag(op.id, op.wall, op.offsetM)}
+                >
+                  <title>{openingLabel(op.variant)}</title>
+                </rect>
+              </g>
+            )
+          })}
+
+          {/* distances from the selected opening to the wall ends */}
+          {(() => {
+            const op = selection?.kind === 'opening' ? config.openings.find((o) => o.id === selection.id) : undefined
+            if (!op) return null
+            const L = wallLength(config, op.wall)
+            const out = px(16) / CM
+            const spots = [
+              { u: op.offsetM / 2, v: op.offsetM },
+              { u: op.offsetM + op.widthM + (L - op.offsetM - op.widthM) / 2, v: L - op.offsetM - op.widthM },
+            ]
+            return spots.map((s, i) => {
+              const [x, y] = planPoint(config, op.wall, s.u, out)
+              return (
+                <text key={i} x={x * CM} y={y * CM} fontSize={px(10.5)} fill={SELECT} fontWeight={700} textAnchor="middle" dominantBaseline="central" pointerEvents="none" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  {formatNumber(s.v * CM, 0)}
+                </text>
+              )
+            })
+          })()}
+
+          {/* alignment guide while dragging */}
+          {feedback?.kind === 'guide' && feedback.to && feedback.to !== 'grid' && (() => {
+            const xs = feedback.to === 'center' ? [feedback.offsetM + feedback.widthM / 2] : [feedback.offsetM, feedback.offsetM + feedback.widthM]
+            return xs.map((u, i) => {
+              const [x1, y1] = planPoint(config, feedback.wall, u, px(24) / CM)
+              const [x2, y2] = planPoint(config, feedback.wall, u, -(feedback.wall === 'front' || feedback.wall === 'back' ? D : W) / CM)
+              return <line key={i} x1={x1 * CM} y1={y1 * CM} x2={x2 * CM} y2={y2 * CM} stroke={SELECT} strokeDasharray="5 4" {...stroke} strokeWidth={1.2} pointerEvents="none" />
+            })
+          })()}
+
+          {/* dimensions */}
+          {showDimensions && (
+            <g>
+              {arrowH(0, W, -ext - g)}
+              {dimLabel(formatNumber(W, 0), W / 2, -ext - g, { edit: 'widthM' })}
+              {arrowH(0, W, D + ext + g)}
+              {dimLabel(formatNumber(W, 0), W / 2, D + ext + g, { edit: 'widthM' })}
+              {arrowV(0, D, -ext - g)}
+              {dimLabel(formatNumber(D, 0), -ext - g, D / 2, { rotate: true, edit: 'depthM' })}
+              {arrowV(0, D, W + ext + g)}
+              {dimLabel(formatNumber(D, 0), W + ext + g, D / 2, { rotate: true, edit: 'depthM' })}
+              {arrowH(wallCm, W - wallCm, D - vt - px(14))}
+              {dimLabel(formatNumber(interiorW, 0), W / 2, D - vt - px(14))}
+              {arrowV(wallCm, D - wallCm, W - vt - px(14))}
+              {dimLabel(formatNumber(interiorD, 0), W - vt - px(14), D / 2, { rotate: true })}
+            </g>
+          )}
+
+          {/* resize handles */}
+          {(
+            [
+              ['left', -px(17), D / 2, 'ew-resize'],
+              ['right', W + px(17), D / 2, 'ew-resize'],
+              ['top', W / 2, -px(17), 'ns-resize'],
+              ['bottom', W / 2, D + px(17), 'ns-resize'],
+            ] as const
+          ).map(([side, x, y, cursor]) => (
+            <rect
+              key={side}
+              x={x - handle / 2}
+              y={y - handle / 2}
+              width={handle}
+              height={handle}
+              fill="#fff"
+              stroke={SELECT}
+              {...stroke}
+              strokeWidth={1.5}
+              style={{ cursor }}
+              onPointerDown={startEdge(side)}
+            >
+              <title>{t('plan.resize')}</title>
+            </rect>
+          ))}
+        </g>
+      </svg>
+
+      <p className="pointer-events-none absolute bottom-6 right-[76px] text-[11px] text-faint">{t('plan.unit')}</p>
+
+      {feedback?.kind === 'reject' && (
+        <p
+          role="status"
+          className="pointer-events-none fixed z-30 rounded-full bg-danger px-3 py-1 text-xs font-bold text-white shadow-lift"
+          style={{ left: feedback.x + 14, top: feedback.y + 14 }}
+        >
+          {t('plan.noSpace')}
+        </p>
+      )}
+      {editing && (
+        <div className="absolute z-20" style={{ left: editing.sx - 32, top: editing.sy - 14 }}>
+          <input
+            autoFocus
+            aria-label={t('plan.editDim')}
+            aria-invalid={editing.error ? true : undefined}
+            value={editing.value}
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => changeEdit(e.target.value)}
+            onBlur={() => setEditing(null)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === 'Escape') setEditing(null)
+            }}
+            className={`h-7 w-16 rounded-[8px] border-2 bg-white px-1 text-center text-[13px] font-bold outline-none ${editing.error ? 'border-danger' : 'border-primary'}`}
+          />
+          {editing.error && (
+            <p role="alert" className="absolute left-0 top-8 z-30 w-52 rounded-[8px] bg-danger px-2 py-1 text-[11px] leading-snug text-white">
+              {editing.error}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

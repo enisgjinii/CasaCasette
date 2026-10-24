@@ -1,0 +1,162 @@
+@import 'tailwindcss';
+
+@custom-variant short (@media (max-height: 520px) and (orientation: landscape));
+
+@theme {
+  /* Palette and type from casacasette.it (style.min.css): primary #9ebc05, secondary #3c5e00, Montserrat + Lato. */
+  --font-sans: 'Lato', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Montserrat Variable', 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+  --color-primary: #9ebc05;
+  --color-primary-soft: rgb(158 188 5 / 0.16);
+  --color-secondary: #3c5e00;
+  --color-forest: #2f4901;
+  --color-deep: #134001;
+  --color-ink: #090a09;
+  --color-muted: #6b6b6b;
+  --color-faint: #949494;
+  --color-line: #e5e5e5;
+  --color-canvas: #f5f5f5;
+  --color-panel: #ffffff;
+  --color-wash: #f5f5f5;
+  --color-field: #efefef;
+  --color-input: #bcbccd;
+  --color-warn: #fa8817;
+  --color-warn-soft: #fff9f3;
+  --color-danger: #fa1776;
+  --color-danger-soft: #ffeff6;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
+  --shadow-soft: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.06);
+  --shadow-float: 0 0 0 0.5px rgb(0 0 0 / 0.07), 0 10px 40px -8px rgb(0 0 0 / 0.18);
+  --breakpoint-xs: 26rem;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+:where(button, [role='button'], a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.dim-label {
+  display: inline-block;
+  color: #0b0b0b;
+  font: 800 14px/1.1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff;
+}
+
+.viewer-bg {
+  background: radial-gradient(120% 100% at 50% 0%, #ffffff 0%, #f7f7f7 55%, #eeeeee 100%);
+}
+
+/* Frosted surface used by the floating panels (Apple-style vibrancy). */
+.glass {
+  background: rgb(255 255 255 / 0.78);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: var(--shadow-float);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: rgb(255 255 255 / 0.96);
+  }
+}
+
+/* Settings panel: slightly grey frosted surface so white groups stand out. */
+.glass-panel {
+  background: rgb(245 245 245 / 0.84);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  box-shadow: var(--shadow-float);
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+}
+
+.thin-scroll {
+  position: relative; /* contains sr-only (absolute) descendants so they never extend the document */
+  scrollbar-width: thin;
+  scrollbar-color: #d4d2c9 transparent;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.anim-sheet {
+  animation: sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.anim-fade {
+  animation: fade-in 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+}

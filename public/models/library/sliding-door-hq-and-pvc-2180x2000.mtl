@@ -1,0 +1,192 @@
+newmtl GDLM1_SHADOW_MATERIAL
+Ka 0.228885 0.228885 0.228885
+Kd 0.228885 0.228885 0.228885
+Ks 0 0 0
+illum 2
+Ns 0
+newmtl PEN_MATERIAL93
+Ka 0.592401 0.592401 0.291051
+Kd 0.592401 0.592401 0.291051
+Ks 0 0 0
+illum 2
+Ns 0
+newmtl Paint-14
+Ka 0.671137 0.66102 0.549725
+Kd 0.632118 0.622588 0.517765
+Ks 0.0891005 0.0891005 0.09
+illum 2
+Ns 2.2
+newmtl GDLM4_Opaque
+Ka 0 0 0
+Kd 0 0 0
+Ks 0 0 0
+illum 2
+Ns 0
+newmtl Wd-Pine_Vertical
+Ka 0.5 0.5 0.5
+Kd 1 1 1
+Ks 0.1 0.1 0.1
+illum 2
+Ns 11
+map_Kd /models/library/textures/ae4d3c0f-durims_horizontal.jpg
+newmtl Wd-Pine_Horizontal
+Ka 0.5 0.5 0.5
+Kd 1 1 1
+Ks 0.1 0.1 0.1
+illum 2
+Ns 11
+map_Kd /models/library/textures/ae4d3c0f-durims_horizontal.jpg
+newmtl wood
+Ka 0.5 0.5 0.5
+Kd 1 1 1
+Ks 0.1 0.1 0.1
+illum 2
+Ns 11
+map_Kd /models/library/textures/ae4d3c0f-durims_horizontal.jpg
+newmtl Mtl-Nickel
+Ka 0.892969 0.867768 0.840906
+Kd 0.496094 0.482094 0.46717
+Ks 0.51 0.508872 0.491611
+illum 2
+Ns 5.2
+newmtl Anthracite_7016
+Ka 0.0116078 0.0116078 0.0116078
+Kd 0.148 0.148 0.148
+Ks 0.162745 0.155882 0.15
+illum 2
+Ns 69.28
+newmtl Glass-dark
+Ka 0.143333 0.213333 0.233333
+Kd 0.0927451 0.138039 0.15098
+Ks 1 1 1
+illum 2
+d 0.52
+Ns 30
+newmtl Glass-Clear
+Ka 0.696471 0.743529 0.715294
+Kd 0.0870588 0.0929412 0.0894118
+Ks 1 1 1
+illum 2
+d 0.12
+Ns 79.52
+newmtl Wd-Pine_lenteles_filingui
+Ka 0.5 0.5 0.5
+Kd 1 1 1
+Ks 0.1 0.1 0.1
+illum 2
+Ns 11
+map_Kd /models/library/textures/7b3d45f6-Filingo_texture.jpg
+newmtl Glass-Blue
+Ka 0.546667 0.636667 0.73
+Kd 0.353725 0.411961 0.472353
+Ks 1 1 1
+illum 2
+d 0.6
+Ns 30
+newmtl Paint-16
+Ka 0.765569 0.728471 0.229333
+Kd 0.721059 0.686118 0.216
+Ks 0.0891005 0.0891005 0.09
+illum 2
+Ns 2.2
+newmtl Paint-05
+Ka 0 0 0
+Kd 0 0 0
+Ks 0.0891005 0.0891005 0.09
+illum 2
+Ns 2.2
+newmtl Mtl-Chrome
+Ka 0.92493 0.92493 0.92493
+Kd 0.476768 0.476768 0.476768
+Ks 0.96 0.96 0.96
+illum 2
+Ns 79.52
+newmtl Mtl-Bronze
+Ka 0.6 0.54 0.127059
+Kd 0.266667 0.24 0.0564706
+Ks 0.579313 0.334617 0.242166
+illum 2
+Ns 18
+newmtl Paint-04
+Ka 0.1454 0.1454 0.1454
+Kd 0.1454 0.1454 0.1454
+Ks 0.0913024 0.0913024 0.0913024
+illum 2
+Ns 4.2
+newmtl Mtl-Aluminium
+Ka 0.910824 0.876235 0.876235
+Kd 0.687765 0.661647 0.661647
+Ks 0.671843 0.671843 0.671843
+illum 2
+Ns 53.92
+newmtl Mtl-Gold
+Ka 0.786078 0.573725 0.0111765
+Kd 0.413725 0.301961 0.00588235
+Ks 0.878906 0.700842 0.245905
+illum 2
+Ns 16
+newmtl Wd-Walnut_Vertical
+Ka 0.426667 0.213333 0
+Kd 0.396549 0.198275 0
+Ks 0.05 0.05 0.05
+illum 2
+Ns 7.4
+map_Kd /models/library/textures/cd8e5c94-Wood_Grain_Walnut_alpha.jpg
+newmtl Mtl-Stainless_Steel
+Ka 0.798197 0.790123 0.806257
+Kd 0.285671 0.282781 0.288555
+Ks 0.921878 0.921878 0.921878
+illum 2
+Ns 18
+newmtl LHL_Wicker
+Ka 0.392157 0.207059 0.12549
+Kd 0.362745 0.191529 0.116078
+Ks 0.0995071 0.0797009 0.0504494
+illum 2
+Ns 0
+map_Kd /models/library/textures/ec69a530-Wicker_LHL.jpg
+newmtl Wd-Pine_Vertical_filingui
+Ka 0.5 0.5 0.5
+Kd 1 1 1
+Ks 0.1 0.1 0.1
+illum 2
+Ns 11
+map_Kd /models/library/textures/ae4d3c0f-durims_horizontal.jpg
+newmtl Mtl-Zinc
+Ka 0.531283 0.538045 0.543429
+Kd 0.431667 0.437162 0.441536
+Ks 0.464968 0.464968 0.464968
+illum 2
+Ns 11
+newmtl PEN_MATERIAL90
+Ka 0.15259 0.671138 0.671138
+Kd 0.15259 0.671138 0.671138
+Ks 0 0 0
+illum 2
+Ns 0
+newmtl Brick-Running_Bond
+Ka 0.459804 0.236471 0.197059
+Kd 0.42549 0.218824 0.182353
+Ks 0.152 0.152 0.152
+illum 2
+Ns 0
+map_Kd /models/library/textures/3363d67f-Brick_Running_alpha.jpg
+newmtl PEN_MATERIAL43
+Ka 0.844892 0.429511 0.15259
+Kd 0.844892 0.429511 0.15259
+Ks 0 0 0
+illum 2
+Ns 0
+newmtl LS-Cortex
+Ka 0.212471 0.153176 0.108706
+Kd 0.286667 0.206667 0.146667
+Ks 0.0643137 0.0513725 0.0466667
+illum 2
+Ns 0
+map_Kd /models/library/textures/70e413b3-Bark_vertical_.jpg
+newmtl Paint-15
+Ka 0.86 0.86 0
+Kd 0.81 0.81 0
+Ks 0.0891005 0.0891005 0.09
+illum 2
+Ns 2.2

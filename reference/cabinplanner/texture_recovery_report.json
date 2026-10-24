@@ -1,0 +1,1013 @@
+{
+  "required": 16,
+  "available_count": 15,
+  "missing": [
+    "Floorboards - 03 -opt.jpg"
+  ],
+  "referenced_paths": 143,
+  "downloaded": 127,
+  "existing": 0,
+  "unresolved_refs": [
+    {
+      "ref": "Bark (vertical).jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Fence Chainlink alpha.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Filingo texture.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Floorboards - 03 -opt.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Leather02_LHL.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Wicker_LHL.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Wood - Pine Grained Horizontal -opt.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Wood Grain Walnut alpha.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "aliuminis 1000x2200_Textures/Bark (vertical).jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "aliuminis 1000x2200_Textures/Brick Running alpha.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "aliuminis 1000x2200_Textures/Filingo texture.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "aliuminis 1000x2200_Textures/Wicker_LHL.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "aliuminis 1000x2200_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "aliuminis 1000x2200_Textures/durims_horizontal.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "test door_Textures/Floorboards - 03 -opt.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "test door_Textures/Wood - Pine Grained Horizontal -opt.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    }
+  ],
+  "available": {
+    "Bark (vertical).jpg": {
+      "source": "920x700v_Textures/Bark (vertical).jpg",
+      "bytes": 23102,
+      "alternatives": 16
+    },
+    "Brick Running alpha.jpg": {
+      "source": "Brick Running alpha.jpg",
+      "bytes": 1214,
+      "alternatives": 17
+    },
+    "Fence Chainlink alpha.jpg": {
+      "source": "w1 920x700_Textures/Fence Chainlink alpha.jpg",
+      "bytes": 5908,
+      "alternatives": 10
+    },
+    "Filingo texture.jpg": {
+      "source": "920x700v_Textures/Filingo texture.jpg",
+      "bytes": 963909,
+      "alternatives": 16
+    },
+    "Leather02_LHL.jpg": {
+      "source": "w1 920x700_Textures/Leather02_LHL.jpg",
+      "bytes": 125073,
+      "alternatives": 10
+    },
+    "Wicker_LHL.jpg": {
+      "source": "920x700v_Textures/Wicker_LHL.jpg",
+      "bytes": 3858,
+      "alternatives": 16
+    },
+    "Wood - Pine Grained Horizontal -opt.jpg": {
+      "source": "Stairs_Flexiblo_2633_Textures/Wood - Pine Grained Horizontal -opt.jpg",
+      "bytes": 128662,
+      "alternatives": 1
+    },
+    "Wood Grain Walnut alpha.jpg": {
+      "source": "920x700v_Textures/Wood Grain Walnut alpha.jpg",
+      "bytes": 7873,
+      "alternatives": 16
+    },
+    "Wood Grain pine alpha.jpg": {
+      "source": "Wood Grain pine alpha.jpg",
+      "bytes": 1512,
+      "alternatives": 1
+    },
+    "boards.jpg": {
+      "source": "boards.jpg",
+      "bytes": 1496874,
+      "alternatives": 1
+    },
+    "durims.jpg": {
+      "source": "durims.jpg",
+      "bytes": 1227783,
+      "alternatives": 1
+    },
+    "durims_horizontal.jpg": {
+      "source": "durims_horizontal.jpg",
+      "bytes": 332772,
+      "alternatives": 19
+    },
+    "metalgate1.jpg": {
+      "source": "metalgate1.jpg",
+      "bytes": 158426,
+      "alternatives": 1
+    },
+    "metalgate2.jpg": {
+      "source": "metalgate2.jpg",
+      "bytes": 183921,
+      "alternatives": 1
+    },
+    "vientisa mediena.jpg": {
+      "source": "vientisa mediena.jpg",
+      "bytes": 199357,
+      "alternatives": 1
+    }
+  },
+  "requests": [
+    {
+      "ref": "920x700v_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 23102,
+      "sha256": "9f1a806cfc755de0f29ba908988812983b117b87595b5b05c6800c76c15a0fc7"
+    },
+    {
+      "ref": "920x700v_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1595,
+      "sha256": "cf773b8d6c2582a99143a4c2169e2eb2fabb90a496ca5899181ede39e66c64a5"
+    },
+    {
+      "ref": "920x700v_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 963909,
+      "sha256": "f579d01827aef36939fa0b47c59f58fc24b4a438381b836935a3b9e10742eec5"
+    },
+    {
+      "ref": "920x700v_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3858,
+      "sha256": "1018eb58756351876d4f95f0c81d441d53f1bea878ea750d8dc0313182479c80"
+    },
+    {
+      "ref": "920x700v_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7873,
+      "sha256": "40c8ecf03b782887c7f3a1216d352460e0c3efecbe599ec0939edf12ea0c6a85"
+    },
+    {
+      "ref": "920x700v_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 332772,
+      "sha256": "9951323825c0b14bd0bd5224fe84c4924b329eccdda69bd45477efb86de0061c"
+    },
+    {
+      "ref": "Bark (vertical).jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1214,
+      "sha256": "0bf0b787629c348edb959f30e9badd163151e89a6bb7e99273d66810f9fee1eb"
+    },
+    {
+      "ref": "Fence Chainlink alpha.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Filingo texture.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Floorboards - 03 -opt.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "K140_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 1227783,
+      "sha256": "9f1cec740d4c5744923d84260276abec3f5e0de262d7c2ddd144bb1d1547e21d"
+    },
+    {
+      "ref": "Leather02_LHL.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Sliding door HQ and PVC 2180x2000_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "Sliding door HQ and PVC 2180x2000_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "Sliding door HQ and PVC 2180x2000_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "Sliding door HQ and PVC 2180x2000_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "Sliding door HQ and PVC 2180x2000_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "Sliding door HQ and PVC 2180x2000_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    },
+    {
+      "ref": "Stairs_Flexiblo_2633_Textures/Wood - Pine Grained Horizontal -opt.jpg",
+      "status": "downloaded",
+      "bytes": 128662,
+      "sha256": "932208eadc030fdb0e379bd401267ad3ccd44abc472588d7f67f918d10c0a5a2"
+    },
+    {
+      "ref": "Wicker_LHL.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Wood - Pine Grained Horizontal -opt.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Wood Grain Walnut alpha.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "Wood Grain pine alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1512,
+      "sha256": "642f2277dc5de03a97f573afbfb4788f6d23eaae4f5ba27f046252c2d97d7fa9"
+    },
+    {
+      "ref": "aliuminis 1000x2200_Textures/Bark (vertical).jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "aliuminis 1000x2200_Textures/Brick Running alpha.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "aliuminis 1000x2200_Textures/Filingo texture.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "aliuminis 1000x2200_Textures/Wicker_LHL.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "aliuminis 1000x2200_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "aliuminis 1000x2200_Textures/durims_horizontal.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "alu2200x2200_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "alu2200x2200_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "alu2200x2200_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "alu2200x2200_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "alu2200x2200_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "alu2200x2200_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    },
+    {
+      "ref": "alu_2200x3000_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "alu_2200x3000_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "alu_2200x3000_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "alu_2200x3000_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "alu_2200x3000_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "alu_2200x3000_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    },
+    {
+      "ref": "alu_2200x4000_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "alu_2200x4000_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "alu_2200x4000_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "alu_2200x4000_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "alu_2200x4000_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "alu_2200x4000_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    },
+    {
+      "ref": "boards.jpg",
+      "status": "downloaded",
+      "bytes": 1496874,
+      "sha256": "ecd2ac6cf4a2ca0fcd75e77c62d06d70660e3789d152a3badae49e8d07b1530e"
+    },
+    {
+      "ref": "door 1850x1400 100_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 23102,
+      "sha256": "9f1a806cfc755de0f29ba908988812983b117b87595b5b05c6800c76c15a0fc7"
+    },
+    {
+      "ref": "door 1850x1400 100_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1595,
+      "sha256": "cf773b8d6c2582a99143a4c2169e2eb2fabb90a496ca5899181ede39e66c64a5"
+    },
+    {
+      "ref": "door 1850x1400 100_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 963909,
+      "sha256": "f579d01827aef36939fa0b47c59f58fc24b4a438381b836935a3b9e10742eec5"
+    },
+    {
+      "ref": "door 1850x1400 100_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3858,
+      "sha256": "1018eb58756351876d4f95f0c81d441d53f1bea878ea750d8dc0313182479c80"
+    },
+    {
+      "ref": "door 1850x1400 100_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7873,
+      "sha256": "40c8ecf03b782887c7f3a1216d352460e0c3efecbe599ec0939edf12ea0c6a85"
+    },
+    {
+      "ref": "door 1850x1400 100_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 332772,
+      "sha256": "9951323825c0b14bd0bd5224fe84c4924b329eccdda69bd45477efb86de0061c"
+    },
+    {
+      "ref": "durims.jpg",
+      "status": "downloaded",
+      "bytes": 1227783,
+      "sha256": "9f1cec740d4c5744923d84260276abec3f5e0de262d7c2ddd144bb1d1547e21d"
+    },
+    {
+      "ref": "durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 332772,
+      "sha256": "9951323825c0b14bd0bd5224fe84c4924b329eccdda69bd45477efb86de0061c"
+    },
+    {
+      "ref": "k96_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 1227783,
+      "sha256": "9f1cec740d4c5744923d84260276abec3f5e0de262d7c2ddd144bb1d1547e21d"
+    },
+    {
+      "ref": "metalgate1.jpg",
+      "status": "downloaded",
+      "bytes": 158426,
+      "sha256": "af97cd4de5eac333f2e778431fe046bd7c010eb0250a93dab9385b27e6773502"
+    },
+    {
+      "ref": "metalgate2.jpg",
+      "status": "downloaded",
+      "bytes": 183921,
+      "sha256": "02a38946f68a66198fc9cd55368c0181eabb0ca9c938234f513e0a4bdcc6e4cb"
+    },
+    {
+      "ref": "test door_Textures/Floorboards - 03 -opt.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "test door_Textures/Wood - Pine Grained Horizontal -opt.jpg",
+      "status": "failed",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "ref": "vientisa mediena.jpg",
+      "status": "downloaded",
+      "bytes": 199357,
+      "sha256": "1c063a6beb5a0d96a244fc183b615ee791b78e31cd6d2008cee03ccf25119d3a"
+    },
+    {
+      "ref": "w1 920x700_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "w1 920x700_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "w1 920x700_Textures/Fence Chainlink alpha.jpg",
+      "status": "downloaded",
+      "bytes": 5908,
+      "sha256": "0b136be06d2ce2b004e1168a110c140a7d617805f3e184320e6ce2ce991e9854"
+    },
+    {
+      "ref": "w1 920x700_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "w1 920x700_Textures/Leather02_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 125073,
+      "sha256": "ae7e5242d6941d600a5a3af96ee7ce1677cbad3f1ff2a99969f03d9f05863bcb"
+    },
+    {
+      "ref": "w1 920x700_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "w1 920x700_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "w1 920x700_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    },
+    {
+      "ref": "w10 1800x920_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "w10 1800x920_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "w10 1800x920_Textures/Fence Chainlink alpha.jpg",
+      "status": "downloaded",
+      "bytes": 5908,
+      "sha256": "0b136be06d2ce2b004e1168a110c140a7d617805f3e184320e6ce2ce991e9854"
+    },
+    {
+      "ref": "w10 1800x920_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "w10 1800x920_Textures/Leather02_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 125073,
+      "sha256": "ae7e5242d6941d600a5a3af96ee7ce1677cbad3f1ff2a99969f03d9f05863bcb"
+    },
+    {
+      "ref": "w10 1800x920_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "w10 1800x920_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "w10 1800x920_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    },
+    {
+      "ref": "w11 850x1980_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "w11 850x1980_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "w11 850x1980_Textures/Fence Chainlink alpha.jpg",
+      "status": "downloaded",
+      "bytes": 5908,
+      "sha256": "0b136be06d2ce2b004e1168a110c140a7d617805f3e184320e6ce2ce991e9854"
+    },
+    {
+      "ref": "w11 850x1980_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "w11 850x1980_Textures/Leather02_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 125073,
+      "sha256": "ae7e5242d6941d600a5a3af96ee7ce1677cbad3f1ff2a99969f03d9f05863bcb"
+    },
+    {
+      "ref": "w11 850x1980_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "w11 850x1980_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "w11 850x1980_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    },
+    {
+      "ref": "w4 1300x1430_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "w4 1300x1430_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "w4 1300x1430_Textures/Fence Chainlink alpha.jpg",
+      "status": "downloaded",
+      "bytes": 5908,
+      "sha256": "0b136be06d2ce2b004e1168a110c140a7d617805f3e184320e6ce2ce991e9854"
+    },
+    {
+      "ref": "w4 1300x1430_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "w4 1300x1430_Textures/Leather02_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 125073,
+      "sha256": "ae7e5242d6941d600a5a3af96ee7ce1677cbad3f1ff2a99969f03d9f05863bcb"
+    },
+    {
+      "ref": "w4 1300x1430_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "w4 1300x1430_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "w4 1300x1430_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    },
+    {
+      "ref": "w5 1500x1980_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "w5 1500x1980_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "w5 1500x1980_Textures/Fence Chainlink alpha.jpg",
+      "status": "downloaded",
+      "bytes": 5908,
+      "sha256": "0b136be06d2ce2b004e1168a110c140a7d617805f3e184320e6ce2ce991e9854"
+    },
+    {
+      "ref": "w5 1500x1980_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "w5 1500x1980_Textures/Leather02_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 125073,
+      "sha256": "ae7e5242d6941d600a5a3af96ee7ce1677cbad3f1ff2a99969f03d9f05863bcb"
+    },
+    {
+      "ref": "w5 1500x1980_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "w5 1500x1980_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "w5 1500x1980_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    },
+    {
+      "ref": "w6 1500x390_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "w6 1500x390_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "w6 1500x390_Textures/Fence Chainlink alpha.jpg",
+      "status": "downloaded",
+      "bytes": 5908,
+      "sha256": "0b136be06d2ce2b004e1168a110c140a7d617805f3e184320e6ce2ce991e9854"
+    },
+    {
+      "ref": "w6 1500x390_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "w6 1500x390_Textures/Leather02_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 125073,
+      "sha256": "ae7e5242d6941d600a5a3af96ee7ce1677cbad3f1ff2a99969f03d9f05863bcb"
+    },
+    {
+      "ref": "w6 1500x390_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "w6 1500x390_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "w6 1500x390_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    },
+    {
+      "ref": "w6a 700x390_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "w6a 700x390_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "w6a 700x390_Textures/Fence Chainlink alpha.jpg",
+      "status": "downloaded",
+      "bytes": 5908,
+      "sha256": "0b136be06d2ce2b004e1168a110c140a7d617805f3e184320e6ce2ce991e9854"
+    },
+    {
+      "ref": "w6a 700x390_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "w6a 700x390_Textures/Leather02_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 125073,
+      "sha256": "ae7e5242d6941d600a5a3af96ee7ce1677cbad3f1ff2a99969f03d9f05863bcb"
+    },
+    {
+      "ref": "w6a 700x390_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "w6a 700x390_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "w6a 700x390_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    },
+    {
+      "ref": "w7 500x1980_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "w7 500x1980_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "w7 500x1980_Textures/Fence Chainlink alpha.jpg",
+      "status": "downloaded",
+      "bytes": 5908,
+      "sha256": "0b136be06d2ce2b004e1168a110c140a7d617805f3e184320e6ce2ce991e9854"
+    },
+    {
+      "ref": "w7 500x1980_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "w7 500x1980_Textures/Leather02_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 125073,
+      "sha256": "ae7e5242d6941d600a5a3af96ee7ce1677cbad3f1ff2a99969f03d9f05863bcb"
+    },
+    {
+      "ref": "w7 500x1980_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "w7 500x1980_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "w7 500x1980_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    },
+    {
+      "ref": "w8 500x520_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "w8 500x520_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "w8 500x520_Textures/Fence Chainlink alpha.jpg",
+      "status": "downloaded",
+      "bytes": 5908,
+      "sha256": "0b136be06d2ce2b004e1168a110c140a7d617805f3e184320e6ce2ce991e9854"
+    },
+    {
+      "ref": "w8 500x520_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "w8 500x520_Textures/Leather02_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 125073,
+      "sha256": "ae7e5242d6941d600a5a3af96ee7ce1677cbad3f1ff2a99969f03d9f05863bcb"
+    },
+    {
+      "ref": "w8 500x520_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "w8 500x520_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "w8 500x520_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    },
+    {
+      "ref": "w9 700x1430_Textures/Bark (vertical).jpg",
+      "status": "downloaded",
+      "bytes": 22969,
+      "sha256": "06e1429b5e6b5327a8fb168c17a7b9fa1dc0ef8a478e14afbc472c79b1cf17ba"
+    },
+    {
+      "ref": "w9 700x1430_Textures/Brick Running alpha.jpg",
+      "status": "downloaded",
+      "bytes": 1608,
+      "sha256": "e75861aa8dcf3a2c90a7b7b1265a0cee97fcf65d4a1ce8e5a7b3cb3bbede5ee9"
+    },
+    {
+      "ref": "w9 700x1430_Textures/Fence Chainlink alpha.jpg",
+      "status": "downloaded",
+      "bytes": 5908,
+      "sha256": "0b136be06d2ce2b004e1168a110c140a7d617805f3e184320e6ce2ce991e9854"
+    },
+    {
+      "ref": "w9 700x1430_Textures/Filingo texture.jpg",
+      "status": "downloaded",
+      "bytes": 962277,
+      "sha256": "c1abac6f69217ff3623754c6b30ff5e1a5f0c4571323773c8a424a8c98be7e9e"
+    },
+    {
+      "ref": "w9 700x1430_Textures/Leather02_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 125073,
+      "sha256": "ae7e5242d6941d600a5a3af96ee7ce1677cbad3f1ff2a99969f03d9f05863bcb"
+    },
+    {
+      "ref": "w9 700x1430_Textures/Wicker_LHL.jpg",
+      "status": "downloaded",
+      "bytes": 3871,
+      "sha256": "f6764c239db1d1ea142e7ba265ac7ab15efd1ce984a9b6c78b135877597757ae"
+    },
+    {
+      "ref": "w9 700x1430_Textures/Wood Grain Walnut alpha.jpg",
+      "status": "downloaded",
+      "bytes": 7923,
+      "sha256": "ee2b0a0e93c618162294afbd340344f9afe1e00c7cf559a3b289145fe80306ae"
+    },
+    {
+      "ref": "w9 700x1430_Textures/durims_horizontal.jpg",
+      "status": "downloaded",
+      "bytes": 335661,
+      "sha256": "97867427f7b8ff7bc63a2d344690037d5ff7661b0e23f925017d58f3ba310223"
+    }
+  ]
+}

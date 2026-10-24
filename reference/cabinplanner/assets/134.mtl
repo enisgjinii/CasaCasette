@@ -1,0 +1,62 @@
+# FILE:test door.obj
+newmtl Glass_-_Blue
+Ka 0.150118 0.196745 0.283176
+Kd 0.517647 0.678431 0.976471
+Ks 1 1 1
+illum 2
+d 0.78
+Ns 34
+newmtl Wood_-_Pine_Grained_Horizontal
+Ka 0.572784 0.530745 0.454549
+Kd 0.530039 0.491137 0.420627
+Ks 0.152 0.152 0.152
+illum 2
+Ns 0
+map_Ka test door_Textures\Wood - Pine Grained Horizontal -opt.jpg
+map_Kd test door_Textures\Wood - Pine Grained Horizontal -opt.jpg
+map_Ks test door_Textures\Wood - Pine Grained Horizontal -opt.jpg
+newmtl Floorboards_-_Horizontalios
+Ka 0.578039 0.538627 0.483451
+Kd 0.534902 0.498431 0.447373
+Ks 0.152 0.152 0.152
+illum 2
+Ns 0
+map_Ka test door_Textures\Floorboards - 03 -opt.jpg
+map_Kd test door_Textures\Floorboards - 03 -opt.jpg
+map_Ks test door_Textures\Floorboards - 03 -opt.jpg
+newmtl Paint_-_Light_Gray
+Ka 0.612706 0.612706 0.612706
+Kd 0.270118 0.270118 0.270118
+Ks 0.0990005 0.0990005 0.1
+illum 2
+Ns 0.72
+newmtl GDLM5_SHADOW_MATERIAL
+Ka 0.228885 0.228885 0.228885
+Kd 0.228885 0.228885 0.228885
+Ks 0 0 0
+illum 2
+Ns 0
+newmtl GDLM6_Opaque
+Ka 0 0 0
+Kd 0 0 0
+Ks 0 0 0
+illum 2
+Ns 0
+newmtl Mtl-Chrome
+Ka 0.92493 0.92493 0.92493
+Kd 0.476768 0.476768 0.476768
+Ks 0.96 0.96 0.96
+illum 2
+Ns 79.52
+newmtl PEN_MATERIAL90
+Ka 0.15259 0.671138 0.671138
+Kd 0.15259 0.671138 0.671138
+Ks 0 0 0
+illum 2
+Ns 0
+newmtl Mtl-Bronze
+Ka 0.6 0.54 0.127059
+Kd 0.266667 0.24 0.0564706
+Ks 0.579313 0.334617 0.242166
+illum 2
+Ns 18

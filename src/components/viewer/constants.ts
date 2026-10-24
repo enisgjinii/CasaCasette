@@ -1,0 +1,1 @@
+export const FLOOR_DECK_FALLBACK = 0.028

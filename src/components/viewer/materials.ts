@@ -1,0 +1,130 @@
+import * as THREE from 'three'
+import type { FrameFinish, GlassTint, RoofCovering, WoodTone } from '@/domain/cabin/types'
+import { endGrainTexture, floorBoardsTexture, plankTexture, roofTexture, roofTimberTexture, woodTexture } from './textures'
+
+export const ACCENT = '#9EBC05'
+export const INVALID = '#FA1776'
+export const SELECTION = '#9EBC05'
+
+const store = new Map<string, THREE.Material>()
+function get<T extends THREE.Material>(key: string, make: () => T): T {
+  let m = store.get(key) as T | undefined
+  if (!m) store.set(key, (m = make()))
+  return m
+}
+
+export type Highlight = 'none' | 'hover' | 'selected'
+
+const emissive = (m: THREE.MeshStandardMaterial, h: Highlight) => {
+  m.emissive = new THREE.Color(ACCENT)
+  m.emissiveIntensity = h === 'selected' ? 0.55 : h === 'hover' ? 0.22 : 0
+}
+
+export const wallMaterial = (tone: WoodTone, h: Highlight) =>
+  get(`wall:${tone}:${h}`, () => {
+    const m = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0 })
+    const tint = { natural: '#ffffff', honey: '#f0b565', walnut: '#a0724a', grey: '#c4c2bc' }[tone]
+    const fallback = () => {
+      m.map = woodTexture(tone)
+      m.color.set('#ffffff')
+      m.needsUpdate = true
+    }
+    const real = plankTexture(fallback)
+    if (real) {
+      m.map = real
+      m.color.set(tint)
+    } else fallback()
+    emissive(m, h)
+    return m
+  })
+
+export const roofMaterial = (covering: RoofCovering) =>
+  get(`roof:${covering}`, () => {
+    if (covering === 'timber') {
+      const m = new THREE.MeshStandardMaterial({ roughness: 0.8, metalness: 0 })
+      const fallback = () => {
+        m.map = woodTexture('natural')
+        m.needsUpdate = true
+      }
+      m.map = roofTimberTexture(fallback)
+      return m
+    }
+    return new THREE.MeshStandardMaterial({ map: roofTexture(covering), roughness: covering === 'steel-moro' ? 0.5 : 0.9, metalness: covering === 'steel-moro' ? 0.35 : 0 })
+  })
+
+export const roofEdgeMaterial = (covering: RoofCovering) =>
+  get(`roofedge:${covering}`, () => {
+    const color = { timber: '#d9aa72', 'steel-moro': '#4a392d', 'shingles-red': '#6e2f23', 'shingles-green': '#33493a' }[covering]
+    return new THREE.MeshStandardMaterial({ color, roughness: 0.85 })
+  })
+
+/** Rafter / purlin ends under the roof edge. */
+export const beamMaterial = () => get('beam', () => new THREE.MeshStandardMaterial({ color: '#c99358', roughness: 0.85 }))
+
+export const FRAME_COLORS: Record<FrameFinish, string> = {
+  natural: '#8f6b45',
+  honey: '#a9702d',
+  walnut: '#4f3722',
+  white: '#eeece6',
+  anthracite: '#3a3d40',
+}
+
+export const frameMaterial = (finish: FrameFinish, state: 'normal' | 'hover' | 'selected' | 'invalid') =>
+  get(`frame:${finish}:${state}`, () => {
+    const m = new THREE.MeshStandardMaterial({ color: FRAME_COLORS[finish], roughness: 0.6 })
+    if (state === 'invalid') {
+      m.color = new THREE.Color(INVALID)
+      m.emissive = new THREE.Color(INVALID)
+      m.emissiveIntensity = 0.35
+    } else {
+      m.emissive = new THREE.Color(ACCENT)
+      m.emissiveIntensity = state === 'selected' ? 0.5 : state === 'hover' ? 0.22 : 0
+    }
+    return m
+  })
+
+export const glassMaterial = (tint: GlassTint = 'clear') =>
+  get(`glass:${tint}`, () =>
+    tint === 'tinted'
+      ? new THREE.MeshStandardMaterial({ color: '#5b6a70', roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.58, depthWrite: false })
+      : new THREE.MeshStandardMaterial({ color: '#bfd7df', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.38, depthWrite: false }),
+  )
+
+export const doorLeafMaterial = (tone: WoodTone, finish: FrameFinish = 'natural') =>
+  get(`door:${tone}:${finish}`, () =>
+    finish === 'white' || finish === 'anthracite'
+      ? new THREE.MeshStandardMaterial({ color: FRAME_COLORS[finish], roughness: 0.55 })
+      : new THREE.MeshStandardMaterial({ map: woodTexture(tone), color: finish === 'natural' ? '#c9b49a' : FRAME_COLORS[finish], roughness: 0.7 }),
+  )
+
+export const handleMaterial = () => get('handle', () => new THREE.MeshStandardMaterial({ color: '#2b2b2a', roughness: 0.35, metalness: 0.8 }))
+export const floorMaterial = (tone: WoodTone) =>
+  get(`floor:${tone}`, () => {
+    const m = new THREE.MeshStandardMaterial({ color: '#e6d3b6', roughness: 0.7 })
+    m.map = floorBoardsTexture(() => {
+      m.map = woodTexture(tone)
+      m.needsUpdate = true
+    })
+    return m
+  })
+export const platformMaterial = () =>
+  get('platform', () => {
+    const m = new THREE.MeshStandardMaterial({ color: '#e2cfae', roughness: 0.9 })
+    m.map = floorBoardsTexture(() => {
+      m.map = woodTexture('natural')
+      m.needsUpdate = true
+    })
+    return m
+  })
+
+/** Sawn end of a protruding log: end grain with the notch pattern. */
+export const endGrainMaterial = (tone: WoodTone) =>
+  get(`endgrain:${tone}`, () => {
+    const m = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 })
+    m.color.set({ natural: '#ffffff', honey: '#f0b565', walnut: '#a0724a', grey: '#c4c2bc' }[tone])
+    m.map = endGrainTexture(() => {
+      m.map = woodTexture(tone)
+      m.needsUpdate = true
+    })
+    return m
+  })
