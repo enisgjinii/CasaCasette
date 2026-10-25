@@ -1,4 +1,5 @@
 import { floorConfig, floorPlacements, levelsOf } from '@/domain/building/levels'
+import { wallErrors } from '@/domain/building/drawnWalls'
 import { stairGeometry } from '@/domain/building/stairs'
 import { roomArea } from '@/domain/building/rooms'
 import { DIMENSION_LIMITS, EXTENSION_LIMITS, OPENING_LIMITS, OPENING_RULES, ROOF_LIMITS, TECHNICAL_REVIEW_THRESHOLDS } from '@/data/limits'
@@ -13,6 +14,7 @@ export type IssueCode =
   | 'building-connection'
   | 'building-footprint'
   | 'building-partition'
+  | 'building-wall'
   | 'building-room'
   | 'building-engineering'
   | 'dimension-range'
@@ -203,6 +205,7 @@ export function validateConfiguration(cfg: CabinConfiguration): ValidationReport
       const span = p.axis === 'x' ? floor.dimensions.widthM : floor.dimensions.depthM
       if (Math.abs(p.positionM) + p.thicknessM / 2 >= span / 2 - floor.wallThicknessMm / 1000 || floor.partitions?.some((o) => o.id !== p.id && o.axis === p.axis && Math.abs(p.positionM - o.positionM) < (p.thicknessM + o.thicknessM) / 2)) issues.push({ code: 'building-partition', severity: 'error', floorId: floor.id })
     }
+    if (floor.walls?.some((w) => wallErrors(cfg, floor, w).length)) issues.push({ code: 'building-wall', severity: 'error', floorId: floor.id })
     if (floor.rooms?.some((r) => roomArea(r) <= 0 || r.x0 < -floor.dimensions.widthM / 2 || r.x1 > floor.dimensions.widthM / 2 || r.z0 < -floor.dimensions.depthM / 2 || r.z1 > floor.dimensions.depthM / 2)) issues.push({ code: 'building-room', severity: 'error', floorId: floor.id })
     if (index > 0 && floor.extension) issues.push({ code: 'building-engineering', severity: 'warning', floorId: floor.id })
   }

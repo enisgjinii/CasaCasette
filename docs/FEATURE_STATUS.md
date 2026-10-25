@@ -38,4 +38,6 @@ Furniture: 15-item catalog (living, bedroom, kitchen, bathroom) as labelled proc
 
 Camera: interior eye-level preset on the active floor (plus iso/top/front/rear/left/right). First-person walkthrough is **experimental**: WASD/arrows, drag or pointer-lock look, Shift to run, touch pad, collision against exterior walls, interior walls (doorways pass), furniture, stair runs and slab openings, explicit stair transition (E / button) between connected floors, eye height follows the floor elevation. No physics, no stepping onto stair treads, no door swing or glass collision.
 
-Not implemented yet: free wall-drawing tool, L/T/U footprints, day/evening scene modes, multi-page concept PDF export.
+Wall drawing: click-click chained interior walls on the plan (horizontal/vertical only), snapping to corners, wall ends, alignment guides, interior boundary and a 10 cm grid, live length preview, collision/bounds/overlap/stair-opening checks, edit length/thickness/position, drag perpendicular, delete, undo/redo, persistence, 3D, walkthrough collision, priced as partition volume. Limits: no diagonal or curved walls, no wall splitting/merging, no automatic rooms from drawn walls, doors/windows cannot be placed in drawn walls yet.
+
+Not implemented yet: L/T/U footprints, day/evening scene modes, multi-page concept PDF export.

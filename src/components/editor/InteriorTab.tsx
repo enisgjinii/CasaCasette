@@ -4,6 +4,7 @@ import { roomDeckArea, stairGeometry } from '@/domain/building/stairs'
 import type { Staircase } from '@/domain/cabin/types'
 import { FURNITURE_CATALOG, FURNITURE_CATEGORIES } from '@/domain/furniture/catalog'
 import { roomOf } from '@/domain/furniture/furniture'
+import { wallLength } from '@/domain/building/drawnWalls'
 import { NumberField } from '@/components/ui/NumberField'
 import { t } from '@/lib/i18n'
 import { useProjectStore } from '@/store/projectStore'
@@ -39,6 +40,20 @@ export function InteriorTab() {
           {field(t('arch.doorPosition'), wall.door.positionM, -(wall.axis === 'x' ? s.config.dimensions.depthM : s.config.dimensions.widthM) / 2 + 0.8, (wall.axis === 'x' ? s.config.dimensions.depthM : s.config.dimensions.widthM) / 2 - 0.8, (v) => s.updatePartition(wall.id, { door: { ...wall.door!, positionM: v } }))}
           {field(t('arch.doorWidth'), wall.door.widthM, 0.6, 1.2, (v) => s.updatePartition(wall.id, { door: { ...wall.door!, widthM: v } }))}
         </div>}
+      </Row>)}
+    </Group>
+    <Group title={t('arch.drawnWalls')}>
+      <Row><p className="text-xs leading-relaxed text-muted">{t('arch.drawnWallsHelp')}</p></Row>
+      <Row><button className={button} aria-pressed={viewer.planTool === 'wall'} onClick={() => viewer.setPlanTool(viewer.planTool === 'wall' ? 'select' : 'wall')}>{t('arch.drawWall')}</button></Row>
+      {(s.config.walls ?? []).map((wall, i) => <Row key={wall.id}>
+        <div className="mb-2 flex items-center justify-between text-sm"><button aria-pressed={s.selection?.kind === 'drawnWall' && s.selection.id === wall.id} onClick={() => s.select({ kind: 'drawnWall', id: wall.id })}>{t('arch.wall')} {i + 1}</button><button className={button} onClick={() => s.removeWall(wall.id)}>{t('arch.remove')}</button></div>
+        <div className="grid grid-cols-2 gap-2">
+          {field(t('arch.length'), wallLength(wall), 0.4, 15, (v) => s.updateWall(wall.id, { lengthM: v }))}
+          {field(t('arch.thickness'), wall.thicknessM, 0.04, 0.3, (v) => s.updateWall(wall.id, { thicknessM: v }))}
+        </div>
+        <div className="mt-2 flex gap-2" role="group" aria-label={t('arch.moveWall')}>
+          {([['←', -0.1, 0], ['→', 0.1, 0], ['↑', 0, -0.1], ['↓', 0, 0.1]] as const).map(([glyph, dx, dz]) => <button key={glyph} className={button} aria-label={`${t('arch.moveWall')} ${glyph}`} onClick={() => s.updateWall(wall.id, { dx, dz })}>{glyph}</button>)}
+        </div>
       </Row>)}
     </Group>
     <Group title={t('arch.rooms')}>

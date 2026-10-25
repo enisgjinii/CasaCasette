@@ -23,6 +23,7 @@ export function floorPlanSvg(config: CabinConfiguration, floor: BuildingFloor, t
     }
     return result
   }).join('')
+  const drawn = (floor.walls ?? []).map((dw) => line(dw.x0 + w / 2, dw.z0 + d / 2, dw.x1 + w / 2, dw.z1 + d / 2, '#777', dw.thicknessM)).join('')
   const openings = floor.openings.map((o) => {
     const a = planPoint(cfg, o.wall, o.offsetM), b = planPoint(cfg, o.wall, o.offsetM + o.widthM)
     return line(a[0], a[1], b[0], b[1], '#fff', t * 2 + 0.02) + line(a[0], a[1], b[0], b[1], o.kind === 'door' ? '#9b6a37' : '#5d9ab8', 0.025)
@@ -37,7 +38,7 @@ export function floorPlanSvg(config: CabinConfiguration, floor: BuildingFloor, t
     ${rect(0, 0, w, d, '#f6eee1', '#333')}${rooms}
     ${line(t / 2, 0, t / 2, d, '#888', t)}${line(w - t / 2, 0, w - t / 2, d, '#888', t)}
     ${line(0, t / 2, w, t / 2, '#888', t)}${line(0, d - t / 2, w, d - t / 2, '#888', t)}
-    ${walls}${openings}${stairs}
+    ${walls}${drawn}${openings}${stairs}
     ${line(0, -0.3, w, -0.3)}${line(-0.3, 0, -0.3, d)}
     ${text(w / 2, -0.35, `${(w * 100).toFixed(0)} cm`)}${text(-0.5, d / 2, `${(d * 100).toFixed(0)} cm`)}
     ${text(w / 2, d + 0.65, disclaimer, 0.11)}

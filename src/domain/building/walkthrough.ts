@@ -1,5 +1,6 @@
 import type { BuildingFloor, CabinConfiguration } from '@/domain/cabin/types'
 import { footprintHalf } from '@/domain/furniture/furniture'
+import { wallRect } from './drawnWalls'
 import { floorPlacements, levelsOf } from './levels'
 import { stairGeometry, type Rect } from './stairs'
 
@@ -31,6 +32,7 @@ export function obstacles(config: CabinConfiguration, floor: BuildingFloor): Rec
         : { x0: a, x1: b, z0: p.positionM - p.thicknessM / 2, z1: p.positionM + p.thicknessM / 2 })
     }
   }
+  rects.push(...(floor.walls ?? []).map(wallRect))
   for (const f of floor.furniture ?? []) {
     const [hx, hz] = footprintHalf(f)
     rects.push({ x0: f.xM - hx, x1: f.xM + hx, z0: f.zM - hz, z1: f.zM + hz })

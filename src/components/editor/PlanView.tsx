@@ -1,4 +1,5 @@
 import { furnitureDefinition } from '@/domain/furniture/catalog'
+import { asFloor, createWall, snapPoint, wallLength as drawnLength, type Point, type Snap as WallSnap, type WallError } from '@/domain/building/drawnWalls'
 import { levelsOf } from '@/domain/building/levels'
 import { roomDeckArea, roomLabelPoint, stairGeometry } from '@/domain/building/stairs'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -41,6 +42,7 @@ type Drag =
   | { type: 'stair'; id: string; dx: number; dz: number }
   | { type: 'partition'; id: string; axis: 'x' | 'z'; delta: number }
   | { type: 'furniture'; id: string; dx: number; dz: number }
+  | { type: 'drawnWall'; id: string; gx: number; gz: number; ax: number; az: number }
   | { type: 'opening'; id: string; grabU: number }
   | { type: 'extension'; mode: ExtensionEditMode; startU: number; startD: number; ext: ExtensionConfig }
 
@@ -56,13 +58,18 @@ type Feedback =
   | { kind: 'reject'; x: number; y: number }
   | { kind: 'guide'; wall: WallId; to: Snap['to']; offsetM: number; widthM: number }
 
+const wallErrorsFor = (cfg: ReturnType<typeof useProjectStore.getState>['config'], from: Point, to: Point): WallError[] => {
+  const r = createWall(asFloor(cfg), cfg, from, to)
+  return 'errors' in r ? r.errors : []
+}
+
 const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s))
 
 /** 2D floor-plan editor: resize by dragging the edges or editing the dimensions, drag openings along (and between) walls. */
 export function PlanView() {
   const { config, validation } = useEstimate()
   const selection = useProjectStore((s) => s.selection)
-  const { select, setDimension, moveOpening, addOpeningAt, updateExtension, addPartition, updateStair, updatePartition, moveFurniture } = useProjectStore()
+  const { addWall, updateWall, select, setDimension, moveOpening, addOpeningAt, updateExtension, addPartition, updateStair, updatePartition, moveFurniture } = useProjectStore()
   const { planViewport: stored, setPlanViewport, zoom, showGrid, showDimensions, planTool } = useViewerStore()
 
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -72,6 +79,10 @@ export function PlanView() {
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const [editing, setEditing] = useState<Editing | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
+  /** Wall-drawing session: the fixed start of the segment being drawn and the live snapped cursor. */
+  const [wallStart, setWallStart] = useState<Point | null>(null)
+  const [wallHover, setWallHover] = useState<(WallSnap & { errors: WallError[] }) | null>(null)
+  useEffect(() => { setWallStart(null); setWallHover(null) }, [planTool, config.building?.activeFloorId])
 
   const W = config.dimensions.widthM * CM
   const D = config.dimensions.depthM * CM
@@ -166,7 +177,28 @@ export function PlanView() {
 
   const capture = (e: React.PointerEvent) => svgRef.current?.setPointerCapture(e.pointerId)
 
+  /** Raw pointer → snapped wall point (metres from the floor centre) plus validity of the segment so far. */
+  const wallPoint = (clientX: number, clientY: number, start: Point | null) => {
+    const [x, z] = toPlan(clientX, clientY)
+    const cfg = useProjectStore.getState().config
+    const floor = asFloor(cfg)
+    const snap = snapPoint(floor, { x: x - cfg.dimensions.widthM / 2, z: z - cfg.dimensions.depthM / 2 }, { from: start ?? undefined, tolerance: Math.max(0.12, 10 / current.current.s / CM) })
+    return snap
+  }
+
   const onBackgroundDown = (e: React.PointerEvent) => {
+    if (planTool === 'wall') {
+      if (e.button !== 0) return
+      const snap = wallPoint(e.clientX, e.clientY, wallStart)
+      if (!wallStart) { setWallStart({ x: snap.x, z: snap.z }); return }
+      if (snap.x === wallStart.x && snap.z === wallStart.z) return
+      const errors = addWall(wallStart, { x: snap.x, z: snap.z })
+      if (errors.length) { setWallHover({ ...snap, errors }); return }
+      // Continue the chain from the end of the wall just created.
+      setWallStart({ x: snap.x, z: snap.z })
+      setWallHover(null)
+      return
+    }
     if (planTool !== 'select') {
       const [x, z] = toPlan(e.clientX, e.clientY)
       addPartition(planTool === 'partition-x' ? 'x' : 'z', planTool === 'partition-x' ? x - config.dimensions.widthM / 2 : z - config.dimensions.depthM / 2)
@@ -183,6 +215,14 @@ export function PlanView() {
   }
 
   const onMove = (e: React.PointerEvent) => {
+    if (planTool === 'wall') {
+      const snap = wallPoint(e.clientX, e.clientY, wallStart)
+      const cfg = useProjectStore.getState().config
+      const errors = wallStart && (snap.x !== wallStart.x || snap.z !== wallStart.z)
+        ? wallErrorsFor(cfg, wallStart, snap) : []
+      setWallHover({ ...snap, errors })
+      return
+    }
     if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     const d = drag.current
     if (!d) return
@@ -217,6 +257,20 @@ export function PlanView() {
           setPlanViewport({ ...d.vp, y: d.vp.y + (d.d0 - applied) * CM * d.vp.s })
         }
       }
+    } else if (d.type === 'drawnWall') {
+      const [px, pz] = toPlan(e.clientX, e.clientY)
+      const cfg = useProjectStore.getState().config
+      const wall = cfg.walls?.find((w) => w.id === d.id)
+      if (!wall) return
+      const horizontal = Math.abs(wall.z1 - wall.z0) < 1e-6
+      // Walls slide perpendicular to themselves.
+      const ox = horizontal ? 0 : px - cfg.dimensions.widthM / 2 - d.gx
+      const oz = horizontal ? pz - cfg.dimensions.depthM / 2 - d.gz : 0
+      const sx = Math.round(ox * 10) / 10, sz = Math.round(oz * 10) / 10
+      if (sx === d.ax && sz === d.az) return
+      updateWall(d.id, { dx: sx - d.ax, dz: sz - d.az })
+      const after = useProjectStore.getState().config.walls?.find((w) => w.id === d.id)
+      if (after && (after.x0 !== wall.x0 || after.z0 !== wall.z0)) { d.ax = sx; d.az = sz }
     } else if (d.type === 'furniture') {
       const [px, pz] = toPlan(e.clientX, e.clientY)
       moveFurniture(d.id, px - config.dimensions.widthM / 2 - d.dx, pz - config.dimensions.depthM / 2 - d.dz)
@@ -416,6 +470,8 @@ export function PlanView() {
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
+        onContextMenu={(e) => { if (planTool === 'wall') { e.preventDefault(); setWallStart(null); setWallHover(null) } }}
+        onDoubleClick={() => { if (planTool === 'wall') { setWallStart(null); setWallHover(null) } }}
       >
         <defs>
           <pattern id="planks" width="10" height="60" patternUnits="userSpaceOnUse">
@@ -480,6 +536,23 @@ export function PlanView() {
                 <text y={0.04} fontSize={0.12} textAnchor="middle" fill="#222" pointerEvents="none" transform={`rotate(${-item.rotation})`}>{t(`furniture.${item.kind}` as never)}</text>
               </g>
             })}
+            {(config.walls ?? []).map((w) => {
+              const on = selection?.kind === 'drawnWall' && selection.id === w.id
+              const len = drawnLength(w)
+              return <g key={w.id}>
+                <line x1={w.x0} y1={w.z0} x2={w.x1} y2={w.z1} stroke={on ? SELECT : '#777'} strokeWidth={w.thicknessM} strokeLinecap="square"
+                  onPointerDown={(e) => { if (planTool !== 'select') return; e.stopPropagation(); capture(e); select({ kind: 'drawnWall', id: w.id }); const [x, z] = toPlan(e.clientX, e.clientY); drag.current = { type: 'drawnWall', id: w.id, gx: x - W / 200, gz: z - D / 200, ax: 0, az: 0 } }} />
+                {showDimensions && <text x={(w.x0 + w.x1) / 2} y={(w.z0 + w.z1) / 2 - w.thicknessM - 0.04} fontSize={0.11} textAnchor="middle" fill="#333" pointerEvents="none">{formatNumber(len * 100, 0)}</text>}
+              </g>
+            })}
+            {planTool === 'wall' && wallHover && <g pointerEvents="none">
+              {wallHover.guideX !== undefined && <line x1={wallHover.guideX} x2={wallHover.guideX} y1={-D / 200} y2={D / 200} stroke={ROOF} strokeDasharray="0.1 0.06" strokeWidth={0.012} />}
+              {wallHover.guideZ !== undefined && <line y1={wallHover.guideZ} y2={wallHover.guideZ} x1={-W / 200} x2={W / 200} stroke={ROOF} strokeDasharray="0.1 0.06" strokeWidth={0.012} />}
+              {wallStart && <line x1={wallStart.x} y1={wallStart.z} x2={wallHover.x} y2={wallHover.z} stroke={wallHover.errors.length ? INVALID : SELECT} strokeWidth={0.1} strokeOpacity={0.55} strokeLinecap="square" />}
+              {wallStart && <circle cx={wallStart.x} cy={wallStart.z} r={0.07} fill={SELECT} />}
+              <circle cx={wallHover.x} cy={wallHover.z} r={wallHover.kind === 'endpoint' ? 0.11 : 0.06} fill={wallHover.errors.length ? INVALID : wallHover.kind === 'endpoint' ? SELECT : 'white'} stroke={wallHover.errors.length ? INVALID : SELECT} strokeWidth={0.02} />
+              {wallStart && <text x={(wallStart.x + wallHover.x) / 2} y={(wallStart.z + wallHover.z) / 2 - 0.12} fontSize={0.13} fontWeight={700} textAnchor="middle" fill={wallHover.errors.length ? INVALID : '#222'}>{formatNumber(Math.hypot(wallHover.x - wallStart.x, wallHover.z - wallStart.z) * 100, 0)} cm</text>}
+            </g>}
             {(levelsOf(config).stairs ?? []).filter((s) => s.fromFloorId === levelsOf(config).activeFloorId || s.toFloorId === levelsOf(config).activeFloorId).map((stair) => {
               const geometry = stairGeometry(config, stair)
               return <g key={stair.id} onPointerDown={(e) => { e.stopPropagation(); capture(e); select({ kind: 'stair', id: stair.id }); const [x, z] = toPlan(e.clientX, e.clientY); drag.current = { type: 'stair', id: stair.id, dx: x - W / 200 - stair.xM, dz: z - D / 200 - stair.zM } }}>
@@ -728,7 +801,8 @@ export function PlanView() {
         </g>
       </svg>
 
-      {planTool !== 'select' && <p role="status" className="glass pointer-events-none absolute left-3 top-3 rounded-xl px-3 py-2 text-xs">{t('arch.planTool')}</p>}
+      {planTool !== 'select' && <p role="status" className="glass pointer-events-none absolute left-3 top-3 rounded-xl px-3 py-2 text-xs">{planTool === 'wall' ? t(wallStart ? 'arch.wallNext' : 'arch.wallFirst') : t('arch.planTool')}
+        {planTool === 'wall' && wallHover?.errors.map((code) => <span key={code} className="ml-2 font-semibold text-danger">{t(`arch.wallError.${code}` as never)}</span>)}</p>}
       <p className="pointer-events-none absolute bottom-6 right-[76px] text-[11px] text-faint">{t('plan.unit')}</p>
 
       {feedback?.kind === 'reject' && (

@@ -68,6 +68,34 @@ describe('floor-aware editor history and persistence', () => {
     expect(state().config.furniture!.find((f) => f.id === id)!.rotation).toBe(90)
   })
 
+  it('draws, edits, undoes, redoes and persists walls, refusing invalid geometry', () => {
+    expect(state().addWall({ x: -1, z: 0 }, { x: 1, z: 0 })).toEqual([])
+    expect(state().addWall({ x: -1, z: 0 }, { x: 1, z: 1 })).toContain('diagonal')
+    expect(state().addWall({ x: -0.5, z: 0 }, { x: 0.5, z: 0 })).toContain('overlap')
+    expect(state().config.walls).toHaveLength(1)
+    const id = state().config.walls![0]!.id
+    act(() => state().updateWall(id, { lengthM: 3 }))
+    expect(state().config.walls![0]!.x1).toBeCloseTo(2)
+    act(() => state().updateWall(id, { lengthM: 80 }))
+    expect(state().config.walls![0]!.x1).toBeCloseTo(2)
+    expect(state().save()).toBe(true)
+    expect(loadPersistedProject()).toEqual(state().config)
+    const groundId = levelsOf(state().config).activeFloorId
+    act(() => state().addFloor())
+    expect(state().config.walls).toEqual([])
+    act(() => state().switchFloor(groundId))
+    act(() => state().undo())
+    act(() => state().undo())
+    act(() => state().undo())
+    expect(state().config.walls ?? []).toEqual([])
+    act(() => state().redo())
+    expect(state().config.walls).toHaveLength(1)
+    act(() => state().removeWall(id))
+    expect(state().config.walls).toEqual([])
+    act(() => state().undo())
+    expect(state().config.walls).toHaveLength(1)
+  })
+
   it('removing a floor removes its stair connections and undo restores them', () => {
     const groundId = levelsOf(state().config).activeFloorId
     act(() => state().addFloor())

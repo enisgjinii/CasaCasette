@@ -1,16 +1,17 @@
 import type { BuildingFloor, BuildingLevels, CabinConfiguration } from '@/domain/cabin/types'
 import { detectRooms } from './rooms'
+import { cloneWalls } from './drawnWalls'
 import { cloneFurniture, reseatFurniture } from '@/domain/furniture/furniture'
 import { newId } from '@/lib/id'
 
 export const MAX_FLOORS = 3
 
 /** Extract only floor-owned data. No nested cabins, duplicate roofs or project identities. */
-export function floorData(config: Pick<CabinConfiguration, 'dimensions' | 'wallThicknessMm' | 'cornerJoint' | 'openings' | 'finishes' | 'extension' | 'partitions' | 'rooms' | 'furniture'>): Omit<BuildingFloor, 'id' | 'name' | 'visible' | 'slabThicknessM'> {
+export function floorData(config: Pick<CabinConfiguration, 'dimensions' | 'wallThicknessMm' | 'cornerJoint' | 'openings' | 'finishes' | 'extension' | 'partitions' | 'rooms' | 'furniture' | 'walls'>): Omit<BuildingFloor, 'id' | 'name' | 'visible' | 'slabThicknessM'> {
   return {
     dimensions: config.dimensions, wallThicknessMm: config.wallThicknessMm,
     cornerJoint: config.cornerJoint, openings: config.openings,
-    finishes: config.finishes, extension: config.extension, partitions: config.partitions, rooms: config.rooms, furniture: config.furniture,
+    finishes: config.finishes, extension: config.extension, partitions: config.partitions, rooms: config.rooms, furniture: config.furniture, walls: config.walls,
   }
 }
 
@@ -57,6 +58,7 @@ export function addFloor(config: CabinConfiguration, duplicate = false): CabinCo
     partitions: duplicate ? source.partitions?.map((p) => ({ ...p, id: newId('partition'), door: p.door ? { ...p.door, id: newId('door') } : undefined })) : [],
     rooms: [],
     furniture: duplicate ? cloneFurniture(source.furniture) : [],
+    walls: duplicate ? cloneWalls(source.walls) : [],
   }
   floor.rooms = floor.partitions?.length ? detectRooms(floor) : []
   return projectFloor(config, { ...building, activeFloorId: floor.id, floors: [...building.floors, floor] })

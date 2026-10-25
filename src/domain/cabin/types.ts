@@ -141,6 +141,16 @@ export interface Room {
   z1: number
 }
 
+/** A freely drawn, axis-aligned interior wall. Coordinates are metres from the floor centre. */
+export interface DrawnWall {
+  id: string
+  x0: number
+  z0: number
+  x1: number
+  z1: number
+  thicknessM: number
+}
+
 export interface FurnitureItem {
   id: string
   /** Key of the furniture catalog (domain/furniture/catalog.ts). */
@@ -169,6 +179,7 @@ export interface Staircase {
 
 /** A level owns architectural data; the roof and project identity belong to the building. */
 export interface BuildingFloor {
+  walls?: DrawnWall[]
   furniture?: FurnitureItem[]
   partitions?: InteriorWall[]
   rooms?: Room[]
@@ -195,6 +206,7 @@ export const CABIN_SCHEMA_VERSION = 3
 export interface CabinConfiguration {
   /** Optional only for in-memory legacy constructors. Parsed/saved designs are normalized. */
   building?: BuildingLevels
+  walls?: DrawnWall[]
   furniture?: FurnitureItem[]
   partitions?: InteriorWall[]
   rooms?: Room[]

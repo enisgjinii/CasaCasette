@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { wallErrors } from '@/domain/building/drawnWalls'
 import { FURNITURE_KINDS } from '@/domain/furniture/catalog'
 import { projectFloor } from '@/domain/building/levels'
 import { MAX_NAME_LENGTH, OPENING_RULES } from '@/data/limits'
@@ -71,6 +72,9 @@ const roomSchema = z.object({
   id: z.string().min(1).max(300), name: z.string().max(80), material: z.enum(['wood', 'tile', 'concrete']),
   x0: finite(-15, 15), x1: finite(-15, 15), z0: finite(-15, 15), z1: finite(-15, 15),
 }).refine((r) => r.x1 > r.x0 && r.z1 > r.z0, 'Confini stanza non validi')
+const drawnWallSchema = z.object({
+  id: z.string().min(1).max(64), x0: finite(-15, 15), z0: finite(-15, 15), x1: finite(-15, 15), z1: finite(-15, 15), thicknessM: finite(0.04, 0.3),
+})
 const furnitureSchema = z.object({
   id: z.string().min(1).max(64), kind: z.enum(FURNITURE_KINDS),
   xM: finite(-15, 15), zM: finite(-15, 15),
@@ -117,13 +121,14 @@ const cabinConfigBaseSchema = z.object({
   partitions: z.array(partitionSchema).max(12).optional(),
   rooms: z.array(roomSchema).max(169).optional(),
   furniture: z.array(furnitureSchema).max(60).optional(),
+  walls: z.array(drawnWallSchema).max(40).optional(),
   extension: extensionSchema.optional(),
 })
 
 
 const floorSchema = cabinConfigBaseSchema.pick({
   dimensions: true, wallThicknessMm: true, cornerJoint: true,
-  openings: true, finishes: true, extension: true, partitions: true, rooms: true, furniture: true,
+  openings: true, finishes: true, extension: true, partitions: true, rooms: true, furniture: true, walls: true,
 }).extend({
   id: z.string().min(1).max(80),
   name: z.string().max(80),
@@ -156,6 +161,7 @@ const buildingSchema = z.object({
       ...(floor.partitions ?? []).flatMap((p) => [p.id, ...(p.door ? [p.door.id] : [])]),
       ...(floor.rooms ?? []).map((r) => r.id),
       ...(floor.furniture ?? []).map((f) => f.id),
+      ...(floor.walls ?? []).map((w) => w.id),
     ]),
   ]
   if (new Set(entityIds).size !== entityIds.length) ctx.addIssue({ code: 'custom', message: 'Identificatori architettonici duplicati' })
@@ -164,6 +170,9 @@ const buildingSchema = z.object({
       if (!p.door) continue
       const span = p.axis === 'x' ? floor.dimensions.depthM : floor.dimensions.widthM
       if (Math.abs(p.door.positionM) + p.door.widthM / 2 > span / 2 - floor.wallThicknessMm / 1000) ctx.addIssue({ code: 'custom', message: 'Varco interno fuori dai confini' })
+    }
+    for (const w of floor.walls ?? []) {
+      if (wallErrors(undefined, floor, w).length) ctx.addIssue({ code: 'custom', message: 'Parete disegnata non valida' })
     }
     for (const f of floor.furniture ?? []) {
       if (Math.abs(f.xM) > floor.dimensions.widthM / 2 || Math.abs(f.zM) > floor.dimensions.depthM / 2) ctx.addIssue({ code: 'custom', message: 'Arredo fuori dai confini' })

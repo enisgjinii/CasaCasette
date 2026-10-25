@@ -15,7 +15,7 @@ export interface PlanViewport {
 }
 
 interface ViewerState {
-  planTool: 'select' | 'partition-x' | 'partition-z'
+  planTool: 'select' | 'partition-x' | 'partition-z' | 'wall'
   cutaway: boolean
   setCutaway(value: boolean): void
   isolateFloor: boolean

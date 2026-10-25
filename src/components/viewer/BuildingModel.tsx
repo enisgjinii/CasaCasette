@@ -5,6 +5,7 @@ import type { Group } from 'three'
 import { MeshStandardMaterial } from 'three'
 import { floorConfig, floorPlacements, levelsOf } from '@/domain/building/levels'
 import { validateConfiguration } from '@/domain/validation/validate'
+import { wallRect } from '@/domain/building/drawnWalls'
 import { furnitureDefinition } from '@/domain/furniture/catalog'
 import { floorMaterial } from './materials'
 import { CabinModel } from './CabinModel'
@@ -74,6 +75,13 @@ export function BuildingModel({ exploded = false, isolatedFloorId, cutaway, conf
             <boxGeometry args={[alongZ ? p.thicknessM : section.b - section.a, section.top - section.bottom, alongZ ? section.b - section.a : p.thicknessM]} />
           </mesh>)}
         </group>
+      })}
+      {(floor.walls ?? []).map((w) => {
+        const r = wallRect(w)
+        return <mesh key={w.id} position={[(r.x0 + r.x1) / 2, floor.dimensions.wallHeightM / 2, (r.z0 + r.z1) / 2]} material={floorMaterial(floor.finishes.woodTone)} castShadow receiveShadow
+          onClick={active && interactive ? (e) => { e.stopPropagation(); onSelect({ kind: 'drawnWall', id: w.id }) } : undefined}>
+          <boxGeometry args={[r.x1 - r.x0, floor.dimensions.wallHeightM, r.z1 - r.z0]} />
+        </mesh>
       })}
       {(floor.furniture ?? []).map((item) => {
         const def = furnitureDefinition(item.kind)

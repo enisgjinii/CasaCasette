@@ -1,6 +1,6 @@
 import { stairGeometry } from '@/domain/building/stairs'
 import { levelsOf } from '@/domain/building/levels'
-import type { InteriorWall, Room, Staircase } from '@/domain/cabin/types'
+import type { DrawnWall, InteriorWall, Room, Staircase } from '@/domain/cabin/types'
 import { addFloor, removeFloor, switchFloor, syncActiveFloor, updateFloor, projectFloor } from '@/domain/building/levels'
 import type { BuildingFloor } from '@/domain/cabin/types'
 import { create } from 'zustand'
@@ -39,13 +39,14 @@ import type {
 import type { ExtensionConfig } from '@/domain/cabin/types'
 import { findFreeOffset, offsetRange } from '@/domain/geometry/openings'
 import { validateOpening } from '@/domain/validation/validate'
+import { asFloor, createWall, resizeWall, translateWall, wallErrors, type Point, type WallError } from '@/domain/building/drawnWalls'
 import { clampToFloor, createFurniture, duplicateFurniture, MAX_FURNITURE_PER_FLOOR, rotateFurniture } from '@/domain/furniture/furniture'
 import { readJson, writeJson } from '@/lib/storage'
 import type { TranslationKey } from '@/lib/i18n'
 
 export const PROJECT_STORAGE_KEY = 'casacasette:project:v1'
 
-export type Selection = { kind: 'opening'; id: string } | { kind: 'wall'; wall: WallId } | { kind: 'extension' } | { kind: 'partition' | 'room' | 'stair' | 'furniture'; id: string } | null
+export type Selection = { kind: 'opening'; id: string } | { kind: 'wall'; wall: WallId } | { kind: 'extension' } | { kind: 'partition' | 'room' | 'stair' | 'furniture' | 'drawnWall'; id: string } | null
 
 export interface Notice {
   id: number
@@ -70,6 +71,10 @@ interface ProjectState {
   updatePartition(id: string, patch: Partial<Pick<InteriorWall, 'positionM' | 'thicknessM' | 'door'>>): void
   removePartition(id: string): void
   updateRoom(id: string, patch: Partial<Pick<Room, 'name' | 'material'>>): void
+  /** Adds a drawn wall; returns the error codes (and adds nothing) when the geometry is invalid. */
+  addWall(from: Point, to: Point): WallError[]
+  updateWall(id: string, patch: { lengthM?: number; thicknessM?: number; dx?: number; dz?: number }): void
+  removeWall(id: string): void
   addFurniture(kind: string): void
   moveFurniture(id: string, xM: number, zM: number): void
   rotateFurniture(id: string): void
@@ -157,6 +162,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     sel?.kind === 'opening' && !config.openings.some((o) => o.id === sel.id) ? null :
     sel?.kind === 'extension' && !config.extension ? null :
     sel?.kind === 'partition' && !config.partitions?.some((p) => p.id === sel.id) ? null :
+    sel?.kind === 'drawnWall' && !config.walls?.some((w) => w.id === sel.id) ? null :
     sel?.kind === 'furniture' && !config.furniture?.some((f) => f.id === sel.id) ? null :
     sel?.kind === 'room' && !config.rooms?.some((r) => r.id === sel.id) ? null :
     sel?.kind === 'stair' && !config.building?.stairs?.some((s) => s.id === sel.id) ? null : sel
@@ -187,6 +193,24 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     }),
     removePartition: (id) => patch('', (c) => ({ ...c, partitions: c.partitions?.filter((p) => p.id !== id), rooms: (c.partitions?.length ?? 0) === 1 ? [] : c.rooms })),
     updateRoom: (id, p) => patch(`room:${id}`, (c) => ({ ...c, rooms: c.rooms?.map((r) => r.id === id ? { ...r, ...p, name: (p.name ?? r.name).slice(0, 80) } : r) })),
+    addWall: (from, to) => {
+      const c = get().config
+      const result = createWall(asFloor(c), c, from, to)
+      if ('errors' in result) return result.errors
+      commit({ ...c, walls: [...(c.walls ?? []), result.wall] }, '', { selection: { kind: 'drawnWall', id: result.wall.id } })
+      return []
+    },
+    updateWall: (id, p) => patch(`wall:${id}:${Object.keys(p).join(',')}`, (c) => {
+      const wall = c.walls?.find((w) => w.id === id)
+      if (!wall) return c
+      let next: DrawnWall | null = wall
+      if (p.thicknessM !== undefined) next = { ...next, thicknessM: p.thicknessM }
+      if (next && p.lengthM !== undefined) next = resizeWall(asFloor(c), c, next, p.lengthM)
+      if (next && (p.dx || p.dz)) next = translateWall(asFloor(c), c, next, p.dx ?? 0, p.dz ?? 0)
+      if (!next || (p.thicknessM !== undefined && wallErrors(c, asFloor(c), next).length)) return c
+      return { ...c, walls: c.walls!.map((w) => w.id === id ? next! : w) }
+    }),
+    removeWall: (id) => { const c = get().config; commit({ ...c, walls: c.walls?.filter((w) => w.id !== id) }, '', { selection: null }) },
     addFurniture: (kind) => {
       const c = get().config
       const item = createFurniture(c, kind)
@@ -294,9 +318,18 @@ export const useProjectStore = create<ProjectState>((set, get) => {
             return c
           }
         }
-        return { ...c, dimensions: { ...c.dimensions, [field]: next } }
+        const resized = { ...c, dimensions: { ...c.dimensions, [field]: next } }
+        if (c.walls?.some((w) => wallErrors(resized, asFloor(resized), w).some((e) => e === 'bounds'))) {
+          set({ notice: notice('arch.resizeBlocked') })
+          return c
+        }
+        return resized
       }),
-    setWallThickness: (mm) => patch('thickness', (c) => ({ ...c, wallThicknessMm: mm })),
+    setWallThickness: (mm) => patch('thickness', (c) => {
+      const next = { ...c, wallThicknessMm: mm }
+      if (c.walls?.some((w) => wallErrors(next, asFloor(next), w).includes('bounds'))) { set({ notice: notice('arch.resizeBlocked') }); return c }
+      return next
+    }),
     setCornerJoint: (cornerJoint) => patch('cornerJoint', (c) => ({ ...c, cornerJoint })),
     setRoof: (p) =>
       patch(`roof:${Object.keys(p).join(',')}`, (c) => {
