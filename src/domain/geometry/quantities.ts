@@ -89,7 +89,7 @@ export function calculateQuantities(cfg: CabinConfiguration): CabinQuantities {
   const extension = cfg.extension ? extensionQuantities(cfg, cfg.extension) : undefined
 
   return {
-    partitionVolumeM3: (cfg.walls ?? []).reduce((sum, w) => sum + Math.hypot(w.x1 - w.x0, w.z1 - w.z0) * w.thicknessM * cfg.dimensions.wallHeightM, 0) + (cfg.partitions ?? []).reduce((sum, p) => {
+    partitionVolumeM3: (cfg.walls ?? []).reduce((sum, w) => sum + (Math.hypot(w.x1 - w.x0, w.z1 - w.z0) * cfg.dimensions.wallHeightM - (w.openings ?? []).reduce((a, o) => a + o.widthM * o.heightM, 0)) * w.thicknessM, 0) + (cfg.partitions ?? []).reduce((sum, p) => {
       const span = (p.axis === 'x' ? D : W) - 2 * cfg.wallThicknessMm / 1000
       const crosses = (cfg.partitions ?? []).filter((o) => o.axis !== p.axis).reduce((s, o) => s + o.thicknessM, 0)
       return sum + Math.max(0, (span - crosses / 2) * p.thicknessM * cfg.dimensions.wallHeightM - (p.door ? p.door.widthM * p.door.heightM * p.thicknessM : 0))

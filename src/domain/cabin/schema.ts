@@ -72,7 +72,12 @@ const roomSchema = z.object({
   id: z.string().min(1).max(300), name: z.string().max(80), material: z.enum(['wood', 'tile', 'concrete']),
   x0: finite(-15, 15), x1: finite(-15, 15), z0: finite(-15, 15), z1: finite(-15, 15),
 }).refine((r) => r.x1 > r.x0 && r.z1 > r.z0, 'Confini stanza non validi')
+const wallOpeningSchema = z.object({
+  id: z.string().min(1).max(64), kind: z.enum(['door', 'window']),
+  offsetM: finite(0, 30), widthM: finite(0.5, 2.4), heightM: finite(0.4, 3), sillM: finite(0, 3),
+})
 const drawnWallSchema = z.object({
+  openings: z.array(wallOpeningSchema).max(6).optional(),
   id: z.string().min(1).max(64), x0: finite(-15, 15), z0: finite(-15, 15), x1: finite(-15, 15), z1: finite(-15, 15), thicknessM: finite(0.04, 0.3),
 })
 const furnitureSchema = z.object({
@@ -161,7 +166,7 @@ const buildingSchema = z.object({
       ...(floor.partitions ?? []).flatMap((p) => [p.id, ...(p.door ? [p.door.id] : [])]),
       ...(floor.rooms ?? []).map((r) => r.id),
       ...(floor.furniture ?? []).map((f) => f.id),
-      ...(floor.walls ?? []).map((w) => w.id),
+      ...(floor.walls ?? []).flatMap((w) => [w.id, ...(w.openings ?? []).map((o) => o.id)]),
     ]),
   ]
   if (new Set(entityIds).size !== entityIds.length) ctx.addIssue({ code: 'custom', message: 'Identificatori architettonici duplicati' })

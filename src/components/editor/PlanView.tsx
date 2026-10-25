@@ -1,5 +1,5 @@
 import { furnitureDefinition } from '@/domain/furniture/catalog'
-import { asFloor, createWall, snapPoint, wallLength as drawnLength, type Point, type Snap as WallSnap, type WallError } from '@/domain/building/drawnWalls'
+import { asFloor, createWall, snapPoint, wallHorizontal, wallOrigin, wallLength as drawnLength, type Point, type Snap as WallSnap, type WallError } from '@/domain/building/drawnWalls'
 import { levelsOf } from '@/domain/building/levels'
 import { roomDeckArea, roomLabelPoint, stairGeometry } from '@/domain/building/stairs'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -42,6 +42,7 @@ type Drag =
   | { type: 'stair'; id: string; dx: number; dz: number }
   | { type: 'partition'; id: string; axis: 'x' | 'z'; delta: number }
   | { type: 'furniture'; id: string; dx: number; dz: number }
+  | { type: 'wallOpening'; id: string; grab: number }
   | { type: 'drawnWall'; id: string; gx: number; gz: number; ax: number; az: number }
   | { type: 'opening'; id: string; grabU: number }
   | { type: 'extension'; mode: ExtensionEditMode; startU: number; startD: number; ext: ExtensionConfig }
@@ -69,7 +70,7 @@ const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s))
 export function PlanView() {
   const { config, validation } = useEstimate()
   const selection = useProjectStore((s) => s.selection)
-  const { addWall, updateWall, select, setDimension, moveOpening, addOpeningAt, updateExtension, addPartition, updateStair, updatePartition, moveFurniture } = useProjectStore()
+  const { addWall, updateWall, addWallOpening, updateWallOpening, select, setDimension, moveOpening, addOpeningAt, updateExtension, addPartition, updateStair, updatePartition, moveFurniture } = useProjectStore()
   const { planViewport: stored, setPlanViewport, zoom, showGrid, showDimensions, planTool } = useViewerStore()
 
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -199,6 +200,7 @@ export function PlanView() {
       setWallHover(null)
       return
     }
+    if (planTool === 'wall-door' || planTool === 'wall-window') return
     if (planTool !== 'select') {
       const [x, z] = toPlan(e.clientX, e.clientY)
       addPartition(planTool === 'partition-x' ? 'x' : 'z', planTool === 'partition-x' ? x - config.dimensions.widthM / 2 : z - config.dimensions.depthM / 2)
@@ -257,6 +259,14 @@ export function PlanView() {
           setPlanViewport({ ...d.vp, y: d.vp.y + (d.d0 - applied) * CM * d.vp.s })
         }
       }
+    } else if (d.type === 'wallOpening') {
+      const [px, pz] = toPlan(e.clientX, e.clientY)
+      const cfg = useProjectStore.getState().config
+      const wall = cfg.walls?.find((w) => w.openings?.some((o) => o.id === d.id))
+      if (!wall) return
+      const origin = wallOrigin(wall)
+      const along = wallHorizontal(wall) ? px - cfg.dimensions.widthM / 2 - origin.x : pz - cfg.dimensions.depthM / 2 - origin.z
+      updateWallOpening(d.id, { offsetM: Math.round((along - d.grab) * 20) / 20 })
     } else if (d.type === 'drawnWall') {
       const [px, pz] = toPlan(e.clientX, e.clientY)
       const cfg = useProjectStore.getState().config
@@ -541,7 +551,34 @@ export function PlanView() {
               const len = drawnLength(w)
               return <g key={w.id}>
                 <line x1={w.x0} y1={w.z0} x2={w.x1} y2={w.z1} stroke={on ? SELECT : '#777'} strokeWidth={w.thicknessM} strokeLinecap="square"
-                  onPointerDown={(e) => { if (planTool !== 'select') return; e.stopPropagation(); capture(e); select({ kind: 'drawnWall', id: w.id }); const [x, z] = toPlan(e.clientX, e.clientY); drag.current = { type: 'drawnWall', id: w.id, gx: x - W / 200, gz: z - D / 200, ax: 0, az: 0 } }} />
+                  onPointerDown={(e) => {
+                    if (planTool === 'wall-door' || planTool === 'wall-window') {
+                      e.stopPropagation()
+                      const [x, z] = toPlan(e.clientX, e.clientY)
+                      const origin = wallOrigin(w)
+                      const along = wallHorizontal(w) ? x - W / 200 - origin.x : z - D / 200 - origin.z
+                      if (!addWallOpening(w.id, planTool === 'wall-door' ? 'door' : 'window', Math.round(along * 20) / 20)) setFeedback({ kind: 'reject', x: e.clientX, y: e.clientY })
+                      return
+                    }
+                    if (planTool !== 'select') return; e.stopPropagation(); capture(e); select({ kind: 'drawnWall', id: w.id }); const [x, z] = toPlan(e.clientX, e.clientY); drag.current = { type: 'drawnWall', id: w.id, gx: x - W / 200, gz: z - D / 200, ax: 0, az: 0 } }} />
+                <g transform={`translate(${wallOrigin(w).x} ${wallOrigin(w).z}) rotate(${wallHorizontal(w) ? 0 : 90})`}>
+                  {(w.openings ?? []).map((o) => {
+                    const sel = selection?.kind === 'wallOpening' && selection.id === o.id
+                    const ink = sel ? SELECT : o.kind === 'door' ? '#555' : '#2b7fa8'
+                    return <g key={o.id} onPointerDown={(e) => {
+                      if (planTool !== 'select') return
+                      e.stopPropagation(); capture(e); select({ kind: 'wallOpening', id: o.id })
+                      const [x, z] = toPlan(e.clientX, e.clientY)
+                      const origin = wallOrigin(w)
+                      drag.current = { type: 'wallOpening', id: o.id, grab: (wallHorizontal(w) ? x - W / 200 - origin.x : z - D / 200 - origin.z) - o.offsetM }
+                    }} style={{ cursor: 'ew-resize' }}>
+                      <rect x={o.offsetM - o.widthM / 2} y={-w.thicknessM / 2 - 0.01} width={o.widthM} height={w.thicknessM + 0.02} fill={o.kind === 'door' ? '#eee6d7' : '#dff0f8'} stroke={sel ? SELECT : 'none'} strokeWidth={0.015} />
+                      {o.kind === 'door'
+                        ? <path d={`M ${o.offsetM - o.widthM / 2} 0 v ${o.widthM} M ${o.offsetM - o.widthM / 2} ${o.widthM} A ${o.widthM} ${o.widthM} 0 0 0 ${o.offsetM + o.widthM / 2} 0`} fill="none" stroke={ink} strokeWidth={0.015} />
+                        : <path d={`M ${o.offsetM - o.widthM / 2} 0 H ${o.offsetM + o.widthM / 2}`} stroke={ink} strokeWidth={0.025} />}
+                    </g>
+                  })}
+                </g>
                 {showDimensions && <text x={(w.x0 + w.x1) / 2} y={(w.z0 + w.z1) / 2 - w.thicknessM - 0.04} fontSize={0.11} textAnchor="middle" fill="#333" pointerEvents="none">{formatNumber(len * 100, 0)}</text>}
               </g>
             })}
@@ -801,7 +838,7 @@ export function PlanView() {
         </g>
       </svg>
 
-      {planTool !== 'select' && <p role="status" className="glass pointer-events-none absolute left-3 top-3 rounded-xl px-3 py-2 text-xs">{planTool === 'wall' ? t(wallStart ? 'arch.wallNext' : 'arch.wallFirst') : t('arch.planTool')}
+      {planTool !== 'select' && <p role="status" className="glass pointer-events-none absolute left-3 top-3 rounded-xl px-3 py-2 text-xs">{planTool === 'wall' ? t(wallStart ? 'arch.wallNext' : 'arch.wallFirst') : planTool === 'wall-door' || planTool === 'wall-window' ? t('arch.wallOpeningTool') : t('arch.planTool')}
         {planTool === 'wall' && wallHover?.errors.map((code) => <span key={code} className="ml-2 font-semibold text-danger">{t(`arch.wallError.${code}` as never)}</span>)}</p>}
       <p className="pointer-events-none absolute bottom-6 right-[76px] text-[11px] text-faint">{t('plan.unit')}</p>
 

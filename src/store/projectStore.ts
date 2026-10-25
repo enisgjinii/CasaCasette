@@ -1,6 +1,6 @@
 import { stairGeometry } from '@/domain/building/stairs'
 import { levelsOf } from '@/domain/building/levels'
-import type { DrawnWall, InteriorWall, Room, Staircase } from '@/domain/cabin/types'
+import type { DrawnWall, InteriorWall, WallOpening, Room, Staircase } from '@/domain/cabin/types'
 import { addFloor, removeFloor, switchFloor, syncActiveFloor, updateFloor, projectFloor } from '@/domain/building/levels'
 import type { BuildingFloor } from '@/domain/cabin/types'
 import { create } from 'zustand'
@@ -39,14 +39,14 @@ import type {
 import type { ExtensionConfig } from '@/domain/cabin/types'
 import { findFreeOffset, offsetRange } from '@/domain/geometry/openings'
 import { validateOpening } from '@/domain/validation/validate'
-import { asFloor, createWall, resizeWall, translateWall, wallErrors, type Point, type WallError } from '@/domain/building/drawnWalls'
+import { asFloor, createWall, findOpeningOffset, WALL_OPENING_DEFAULTS, resizeWall, translateWall, wallErrors, type Point, type WallError } from '@/domain/building/drawnWalls'
 import { clampToFloor, createFurniture, duplicateFurniture, MAX_FURNITURE_PER_FLOOR, rotateFurniture } from '@/domain/furniture/furniture'
 import { readJson, writeJson } from '@/lib/storage'
 import type { TranslationKey } from '@/lib/i18n'
 
 export const PROJECT_STORAGE_KEY = 'casacasette:project:v1'
 
-export type Selection = { kind: 'opening'; id: string } | { kind: 'wall'; wall: WallId } | { kind: 'extension' } | { kind: 'partition' | 'room' | 'stair' | 'furniture' | 'drawnWall'; id: string } | null
+export type Selection = { kind: 'opening'; id: string } | { kind: 'wall'; wall: WallId } | { kind: 'extension' } | { kind: 'partition' | 'room' | 'stair' | 'furniture' | 'drawnWall' | 'wallOpening'; id: string } | null
 
 export interface Notice {
   id: number
@@ -75,6 +75,10 @@ interface ProjectState {
   addWall(from: Point, to: Point): WallError[]
   updateWall(id: string, patch: { lengthM?: number; thicknessM?: number; dx?: number; dz?: number }): void
   removeWall(id: string): void
+  /** Adds a door or window to a drawn wall near `offsetM`; returns false when there is no room for it. */
+  addWallOpening(wallId: string, kind: WallOpening['kind'], offsetM?: number): boolean
+  updateWallOpening(id: string, patch: Partial<Pick<WallOpening, 'offsetM' | 'widthM' | 'heightM' | 'sillM'>>): void
+  removeWallOpening(id: string): void
   addFurniture(kind: string): void
   moveFurniture(id: string, xM: number, zM: number): void
   rotateFurniture(id: string): void
@@ -162,6 +166,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     sel?.kind === 'opening' && !config.openings.some((o) => o.id === sel.id) ? null :
     sel?.kind === 'extension' && !config.extension ? null :
     sel?.kind === 'partition' && !config.partitions?.some((p) => p.id === sel.id) ? null :
+    sel?.kind === 'wallOpening' && !config.walls?.some((w) => w.openings?.some((o) => o.id === sel.id)) ? null :
     sel?.kind === 'drawnWall' && !config.walls?.some((w) => w.id === sel.id) ? null :
     sel?.kind === 'furniture' && !config.furniture?.some((f) => f.id === sel.id) ? null :
     sel?.kind === 'room' && !config.rooms?.some((r) => r.id === sel.id) ? null :
@@ -210,6 +215,27 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       if (!next || (p.thicknessM !== undefined && wallErrors(c, asFloor(c), next).length)) return c
       return { ...c, walls: c.walls!.map((w) => w.id === id ? next! : w) }
     }),
+    addWallOpening: (wallId, kind, offsetM) => {
+      const c = get().config
+      const wall = c.walls?.find((w) => w.id === wallId)
+      if (!wall) return false
+      const offset = findOpeningOffset(wall, kind, c.dimensions.wallHeightM, offsetM)
+      if (offset === null) return false
+      const opening: WallOpening = { id: newId('wall-opening'), kind, offsetM: offset, ...WALL_OPENING_DEFAULTS[kind] }
+      commit({ ...c, walls: c.walls!.map((w) => w.id === wallId ? { ...w, openings: [...(w.openings ?? []), opening] } : w) }, '', { selection: { kind: 'wallOpening', id: opening.id } })
+      return true
+    },
+    updateWallOpening: (id, p) => patch(`wall-opening:${id}:${Object.keys(p).join(',')}`, (c) => {
+      const wall = c.walls?.find((w) => w.openings?.some((o) => o.id === id))
+      if (!wall) return c
+      const next = { ...wall, openings: wall.openings!.map((o) => {
+        if (o.id !== id) return o
+        const merged = { ...o, ...p }
+        return o.kind === 'door' ? { ...merged, sillM: 0 } : merged
+      }) }
+      return wallErrors(c, asFloor(c), next).length ? c : { ...c, walls: c.walls!.map((w) => w.id === wall.id ? next : w) }
+    }),
+    removeWallOpening: (id) => { const c = get().config; commit({ ...c, walls: c.walls?.map((w) => ({ ...w, openings: w.openings?.filter((o) => o.id !== id) })) }, '', { selection: null }) },
     removeWall: (id) => { const c = get().config; commit({ ...c, walls: c.walls?.filter((w) => w.id !== id) }, '', { selection: null }) },
     addFurniture: (kind) => {
       const c = get().config

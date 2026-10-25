@@ -5,11 +5,13 @@ import type { Group } from 'three'
 import { MeshStandardMaterial } from 'three'
 import { floorConfig, floorPlacements, levelsOf } from '@/domain/building/levels'
 import { validateConfiguration } from '@/domain/validation/validate'
-import { wallRect } from '@/domain/building/drawnWalls'
+import { wallHorizontal, wallOrigin, wallSections } from '@/domain/building/drawnWalls'
 import { furnitureDefinition } from '@/domain/furniture/catalog'
 import { floorMaterial } from './materials'
 import { CabinModel } from './CabinModel'
 import type { Props } from './sceneProps'
+
+const glassMaterial = new MeshStandardMaterial({ color: '#bfe3f2', roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.35 })
 
 const furnitureMaterials = new Map<string, MeshStandardMaterial>()
 /** One shared material per colour, reused across items and renders. */
@@ -77,11 +79,19 @@ export function BuildingModel({ exploded = false, isolatedFloorId, cutaway, conf
         </group>
       })}
       {(floor.walls ?? []).map((w) => {
-        const r = wallRect(w)
-        return <mesh key={w.id} position={[(r.x0 + r.x1) / 2, floor.dimensions.wallHeightM / 2, (r.z0 + r.z1) / 2]} material={floorMaterial(floor.finishes.woodTone)} castShadow receiveShadow
-          onClick={active && interactive ? (e) => { e.stopPropagation(); onSelect({ kind: 'drawnWall', id: w.id }) } : undefined}>
-          <boxGeometry args={[r.x1 - r.x0, floor.dimensions.wallHeightM, r.z1 - r.z0]} />
-        </mesh>
+        const horizontal = wallHorizontal(w)
+        const origin = wallOrigin(w)
+        const at = (a: number, b: number) => (a + b) / 2
+        return <group key={w.id}>
+          {wallSections(w, floor.dimensions.wallHeightM).map((s, i) => {
+            const cx = horizontal ? origin.x + at(s.a, s.b) : w.x0
+            const cz = horizontal ? w.z0 : origin.z + at(s.a, s.b)
+            return <mesh key={i} position={[cx, at(s.bottom, s.top), cz]} material={s.glass ? glassMaterial : floorMaterial(floor.finishes.woodTone)} castShadow={!s.glass} receiveShadow={!s.glass}
+              onClick={active && interactive ? (e) => { e.stopPropagation(); onSelect({ kind: 'drawnWall', id: w.id }) } : undefined}>
+              <boxGeometry args={horizontal ? [s.b - s.a, s.top - s.bottom, w.thicknessM] : [w.thicknessM, s.top - s.bottom, s.b - s.a]} />
+            </mesh>
+          })}
+        </group>
       })}
       {(floor.furniture ?? []).map((item) => {
         const def = furnitureDefinition(item.kind)

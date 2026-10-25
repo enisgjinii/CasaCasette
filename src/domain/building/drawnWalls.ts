@@ -1,5 +1,5 @@
 import { newId } from '@/lib/id'
-import type { BuildingFloor, DrawnWall } from '@/domain/cabin/types'
+import type { BuildingFloor, DrawnWall, WallOpening } from '@/domain/cabin/types'
 import { footprintHalf } from '@/domain/furniture/furniture'
 import type { CabinConfiguration } from '@/domain/cabin/types'
 import { levelsOf } from './levels'
@@ -14,7 +14,7 @@ export const DEFAULT_WALL_THICKNESS_M = 0.1
 type FloorShape = Pick<BuildingFloor, 'dimensions' | 'wallThicknessMm' | 'partitions' | 'furniture'> & { walls?: DrawnWall[] }
 
 export interface Point { x: number; z: number }
-export type WallError = 'length' | 'diagonal' | 'bounds' | 'overlap' | 'stair' | 'thickness'
+export type WallError = 'length' | 'diagonal' | 'bounds' | 'overlap' | 'stair' | 'thickness' | 'opening'
 export type SnapKind = 'endpoint' | 'alignment' | 'boundary' | 'grid'
 export interface Snap extends Point {
   kind: SnapKind
@@ -32,12 +32,88 @@ const interiorHalf = (f: FloorShape): [number, number] => {
 export const wallLength = (w: Pick<DrawnWall, 'x0' | 'z0' | 'x1' | 'z1'>) => Math.hypot(w.x1 - w.x0, w.z1 - w.z0)
 
 /** Solid footprint of a wall; ends are extended by half a thickness so joined corners close cleanly. */
-export function wallRect(w: DrawnWall): Rect {
+export function wallRect(w: Pick<DrawnWall, 'x0' | 'z0' | 'x1' | 'z1' | 'thicknessM'>): Rect {
   const h = w.thicknessM / 2
   return {
     x0: Math.min(w.x0, w.x1) - h, x1: Math.max(w.x0, w.x1) + h,
     z0: Math.min(w.z0, w.z1) - h, z1: Math.max(w.z0, w.z1) + h,
   }
+}
+
+export const WALL_OPENING_LIMITS = { minWidthM: 0.5, maxWidthM: 2.4, minHeightM: 0.4, maxMargin: 0.1, maxPerWall: 6 } as const
+export const WALL_OPENING_DEFAULTS = {
+  door: { widthM: 0.85, heightM: 2.05, sillM: 0 },
+  window: { widthM: 1.0, heightM: 1.1, sillM: 0.9 },
+} as const
+
+export const wallHorizontal = (w: Pick<DrawnWall, 'z0' | 'z1'>) => Math.abs(w.z1 - w.z0) < 1e-6
+/** Along-wall origin: the left (horizontal) or top (vertical) end of the centre line. */
+export const wallOrigin = (w: Pick<DrawnWall, 'x0' | 'z0' | 'x1' | 'z1'>): Point => ({ x: Math.min(w.x0, w.x1), z: Math.min(w.z0, w.z1) })
+
+/** Valid openings: inside the wall with a margin, sensible sizes, below the ceiling, not overlapping each other. */
+export function openingsValid(w: DrawnWall, wallHeightM: number): boolean {
+  const list = w.openings ?? []
+  if (list.length > WALL_OPENING_LIMITS.maxPerWall) return false
+  const len = wallLength(w)
+  const sorted = [...list].sort((a, b) => a.offsetM - b.offsetM)
+  return sorted.every((o, i) => {
+    const finite = [o.offsetM, o.widthM, o.heightM, o.sillM].every(Number.isFinite)
+    const a = o.offsetM - o.widthM / 2, b = o.offsetM + o.widthM / 2
+    const next = sorted[i + 1]
+    return finite && o.widthM >= WALL_OPENING_LIMITS.minWidthM && o.widthM <= WALL_OPENING_LIMITS.maxWidthM
+      && o.heightM >= WALL_OPENING_LIMITS.minHeightM && o.sillM >= 0 && (o.kind === 'window' || o.sillM === 0)
+      && o.sillM + o.heightM <= wallHeightM - 0.1 + 1e-6
+      && a >= WALL_OPENING_LIMITS.maxMargin - 1e-6 && b <= len - WALL_OPENING_LIMITS.maxMargin + 1e-6
+      && (!next || next.offsetM - next.widthM / 2 >= b + 0.1 - 1e-6)
+  })
+}
+
+export interface WallSection { a: number; b: number; bottom: number; top: number; glass?: boolean }
+
+/** Solid wall pieces in along-wall coordinates (0 = origin of the centre line); ends extend half a thickness. */
+export function wallSections(w: DrawnWall, wallHeightM: number): WallSection[] {
+  const len = wallLength(w)
+  const h = w.thicknessM / 2
+  const out: WallSection[] = []
+  let cursor = -h
+  for (const o of [...(w.openings ?? [])].sort((p, q) => p.offsetM - q.offsetM)) {
+    const a = o.offsetM - o.widthM / 2, b = o.offsetM + o.widthM / 2
+    if (a > cursor) out.push({ a: cursor, b: a, bottom: 0, top: wallHeightM })
+    if (o.sillM > 0) out.push({ a, b, bottom: 0, top: o.sillM })
+    if (o.sillM + o.heightM < wallHeightM) out.push({ a, b, bottom: o.sillM + o.heightM, top: wallHeightM })
+    if (o.kind === 'window') out.push({ a, b, bottom: o.sillM, top: o.sillM + o.heightM, glass: true })
+    cursor = b
+  }
+  if (len + h > cursor) out.push({ a: cursor, b: len + h, bottom: 0, top: wallHeightM })
+  return out
+}
+
+/** Plan rectangles that block walking: everything except doorways (windows stay solid). */
+export function wallBlockers(w: DrawnWall): Rect[] {
+  const len = wallLength(w)
+  const h = w.thicknessM / 2
+  const gaps = (w.openings ?? []).filter((o) => o.kind === 'door').map((o) => [o.offsetM - o.widthM / 2, o.offsetM + o.widthM / 2] as const).sort((p, q) => p[0] - q[0])
+  const spans: [number, number][] = []
+  let cursor = -h
+  for (const [a, b] of gaps) { if (a > cursor) spans.push([cursor, a]); cursor = b }
+  if (len + h > cursor) spans.push([cursor, len + h])
+  const o = wallOrigin(w)
+  return spans.map(([a, b]) => wallHorizontal(w)
+    ? { x0: o.x + a, x1: o.x + b, z0: w.z0 - h, z1: w.z0 + h }
+    : { x0: w.x0 - h, x1: w.x0 + h, z0: o.z + a, z1: o.z + b })
+}
+
+/** Nearest free offset for a new opening, scanning outwards from the preferred centre. Null if the wall is full. */
+export function findOpeningOffset(w: DrawnWall, kind: WallOpening['kind'], wallHeightM: number, preferred?: number, widthM: number = WALL_OPENING_DEFAULTS[kind].widthM): number | null {
+  const len = wallLength(w)
+  const start = preferred ?? len / 2
+  const base = { id: 'probe', kind, widthM, heightM: WALL_OPENING_DEFAULTS[kind].heightM, sillM: WALL_OPENING_DEFAULTS[kind].sillM }
+  for (let step = 0; step <= Math.ceil(len / 0.05); step++) for (const sign of step === 0 ? [1] : [1, -1]) {
+    const offset = Math.round((start + sign * step * 0.05) * 100) / 100
+    if (offset < 0 || offset > len) continue
+    if (openingsValid({ ...w, openings: [...(w.openings ?? []), { ...base, offsetM: offset }] }, wallHeightM)) return offset
+  }
+  return null
 }
 
 /** Points worth snapping to: interior corners and every drawn-wall endpoint. */
@@ -118,6 +194,7 @@ export function wallErrors(config: CabinConfiguration | undefined, floor: FloorS
     if (horizontal && p.axis === 'z' && Math.abs(p.positionM - w.z0) < (p.thicknessM + w.thicknessM) / 2) errors.push('overlap')
     if (vertical && p.axis === 'x' && Math.abs(p.positionM - w.x0) < (p.thicknessM + w.thicknessM) / 2) errors.push('overlap')
   }
+  if (!openingsValid(w, floor.dimensions.wallHeightM)) errors.push('opening')
   if (config) {
     for (const stair of levelsOf(config).stairs ?? []) {
       const g = stairGeometry(config, stair)
@@ -164,4 +241,5 @@ export function furnitureBlockedBy(floor: FloorShape, wall: DrawnWall): string[]
   }).map((f) => f.id)
 }
 
-export const cloneWalls = (walls: readonly DrawnWall[] | undefined): DrawnWall[] => (walls ?? []).map((w) => ({ ...w, id: newId('wall') }))
+export const cloneWalls = (walls: readonly DrawnWall[] | undefined): DrawnWall[] =>
+  (walls ?? []).map((w) => ({ ...w, id: newId('wall'), openings: w.openings?.map((o) => ({ ...o, id: newId('wall-opening') })) }))

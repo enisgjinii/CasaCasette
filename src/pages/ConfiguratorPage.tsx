@@ -87,6 +87,8 @@ export default function ConfiguratorPage() {
         removeExtension()
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'partition') {
         e.preventDefault(); removePartition(selection.id); select(null)
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'wallOpening') {
+        e.preventDefault(); useProjectStore.getState().removeWallOpening(selection.id)
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'drawnWall') {
         e.preventDefault(); useProjectStore.getState().removeWall(selection.id)
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'furniture') {

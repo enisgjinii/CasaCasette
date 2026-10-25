@@ -16,7 +16,7 @@ export function Inspector({ onClose, compact }: { onClose?: () => void; compact?
   const selection = useProjectStore((s) => s.selection)
 
   useEffect(() => {
-    if (selection) setTab(['partition', 'room', 'stair', 'furniture', 'drawnWall'].includes(selection.kind) ? 'interior' : 'elements')
+    if (selection) setTab(['partition', 'room', 'stair', 'furniture', 'drawnWall', 'wallOpening'].includes(selection.kind) ? 'interior' : 'elements')
   }, [selection, setTab])
 
   return (

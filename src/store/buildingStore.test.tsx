@@ -96,6 +96,27 @@ describe('floor-aware editor history and persistence', () => {
     expect(state().config.walls).toHaveLength(1)
   })
 
+  it('adds, edits, undoes and persists doors and windows in drawn walls', () => {
+    expect(state().addWall({ x: -2, z: 0 }, { x: 2, z: 0 })).toEqual([])
+    const wallId = state().config.walls![0]!.id
+    expect(state().addWallOpening(wallId, 'door', 1)).toBe(true)
+    expect(state().addWallOpening(wallId, 'window', 3)).toBe(true)
+    const [door, window] = state().config.walls![0]!.openings!
+    expect(door!.sillM).toBe(0)
+    act(() => state().updateWallOpening(window!.id, { widthM: 1.4 }))
+    expect(state().config.walls![0]!.openings![1]!.widthM).toBe(1.4)
+    act(() => state().updateWallOpening(window!.id, { offsetM: 1.1 }))
+    expect(state().config.walls![0]!.openings![1]!.offsetM).toBe(3)
+    act(() => state().updateWall(wallId, { lengthM: 1 }))
+    expect(state().config.walls![0]!.x1).toBeCloseTo(2)
+    expect(state().save()).toBe(true)
+    expect(loadPersistedProject()).toEqual(state().config)
+    act(() => state().removeWallOpening(door!.id))
+    expect(state().config.walls![0]!.openings).toHaveLength(1)
+    act(() => state().undo())
+    expect(state().config.walls![0]!.openings).toHaveLength(2)
+  })
+
   it('removing a floor removes its stair connections and undo restores them', () => {
     const groundId = levelsOf(state().config).activeFloorId
     act(() => state().addFloor())

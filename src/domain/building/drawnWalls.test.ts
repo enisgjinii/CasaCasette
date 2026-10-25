@@ -3,7 +3,7 @@ import { createDefaultConfig } from '@/data/defaults'
 import { parseCabinConfig } from '@/domain/cabin/schema'
 import { calculateQuantities } from '@/domain/geometry/quantities'
 import { addFloor, levelsOf, projectFloor, syncActiveFloor } from './levels'
-import { asFloor, createWall, resizeWall, snapPoint, translateWall, wallErrors, wallLength, WALL_MIN_LENGTH_M } from './drawnWalls'
+import { asFloor, createWall, findOpeningOffset, resizeWall, snapPoint, translateWall, wallErrors, wallLength, wallSections, WALL_MIN_LENGTH_M } from './drawnWalls'
 import { isWalkable } from './walkthrough'
 import type { CabinConfiguration, DrawnWall } from '@/domain/cabin/types'
 
@@ -77,6 +77,58 @@ describe('wall validation and editing', () => {
   it('rejects invalid drawn walls on import', () => {
     const raw = JSON.parse(JSON.stringify(withWalls(base(), [wall('a', 0, -1, 0, 1)])))
     raw.building.floors[0].walls[0].x1 = 0.7
+    expect(parseCabinConfig(raw).ok).toBe(false)
+  })
+})
+
+describe('openings in drawn walls', () => {
+  const wallWith = (openings: DrawnWall['openings']): DrawnWall => ({ ...wall('a', -2, 0, 2, 0), openings })
+  const door = { id: 'd', kind: 'door' as const, offsetM: 1, widthM: 0.85, heightM: 2.05, sillM: 0 }
+  const win = { id: 'w', kind: 'window' as const, offsetM: 3, widthM: 1, heightM: 1.1, sillM: 0.9 }
+
+  it('validates range, ceiling, doors at floor level and spacing', () => {
+    const c = base()
+    const f = asFloor(c)
+    expect(wallErrors(c, f, wallWith([door, win]))).toEqual([])
+    expect(wallErrors(c, f, wallWith([{ ...door, offsetM: 0.2 }]))).toContain('opening')
+    expect(wallErrors(c, f, wallWith([{ ...win, sillM: 2 }]))).toContain('opening')
+    expect(wallErrors(c, f, wallWith([{ ...door, sillM: 0.3 }]))).toContain('opening')
+    expect(wallErrors(c, f, wallWith([door, { ...win, offsetM: 1.5 }]))).toContain('opening')
+  })
+
+  it('cuts sections around openings, with glass for windows and a lintel above doors', () => {
+    const sections = wallSections(wallWith([door, win]), 2.4)
+    expect(sections.some((s) => s.glass)).toBe(true)
+    expect(sections.filter((s) => s.bottom === 0 && s.top === 2.4)).toHaveLength(3)
+    expect(sections.some((s) => s.bottom === 2.05 && s.top === 2.4)).toBe(true)
+    expect(sections.some((s) => s.bottom === 0 && s.top === 0.9)).toBe(true)
+  })
+
+  it('lets the walker through doorways but not windows, and subtracts openings from quantity', () => {
+    const c = withWalls(base(), [{ ...wall('a', 0, -1.8, 0, 1.8), openings: [{ ...door, offsetM: 1.8 }, { ...win, offsetM: 3.2 }] }])
+    const id = levelsOf(c).activeFloorId
+    const origin = -1.8
+    expect(isWalkable(c, id, 0, origin + 1.8)).toBe(true)
+    expect(isWalkable(c, id, 0, origin + 3.2)).toBe(false)
+    expect(isWalkable(c, id, 0, origin + 0.5)).toBe(false)
+    const full = calculateQuantities(withWalls(base(), [wall('a', 0, -1.8, 0, 1.8)])).partitionVolumeM3!
+    expect(calculateQuantities(c).partitionVolumeM3!).toBeCloseTo(full - (0.85 * 2.05 + 1 * 1.1) * 0.1)
+  })
+
+  it('findOpeningOffset avoids existing openings and reports a full wall', () => {
+    const w = wallWith([{ ...door, offsetM: 2 }])
+    const off = findOpeningOffset(w, 'window', 2.4)!
+    expect(wallErrors(base(), asFloor(base()), { ...w, openings: [...w.openings!, { ...win, offsetM: off }] })).toEqual([])
+    const tiny = { ...wall('t', 0, 0, 0.9, 0), openings: [] }
+    expect(findOpeningOffset(tiny, 'door', 2.4)).toBeNull()
+  })
+
+  it('clones opening ids with a duplicated floor and validates on import', () => {
+    const c = withWalls(base(), [wallWith([door])])
+    const copy = addFloor(c, true)
+    expect(copy.walls![0]!.openings![0]!.id).not.toBe('d')
+    const raw = JSON.parse(JSON.stringify(c))
+    raw.building.floors[0].walls[0].openings[0].offsetM = 0.05
     expect(parseCabinConfig(raw).ok).toBe(false)
   })
 })

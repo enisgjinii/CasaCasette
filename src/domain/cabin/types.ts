@@ -142,7 +142,19 @@ export interface Room {
 }
 
 /** A freely drawn, axis-aligned interior wall. Coordinates are metres from the floor centre. */
+/** A door (doorway) or window cut into a drawn wall. Offset is the centre along the wall from its left/top end. */
+export interface WallOpening {
+  id: string
+  kind: 'door' | 'window'
+  offsetM: number
+  widthM: number
+  heightM: number
+  /** Height of the bottom edge above the floor; always 0 for doors. */
+  sillM: number
+}
+
 export interface DrawnWall {
+  openings?: WallOpening[]
   id: string
   x0: number
   z0: number
