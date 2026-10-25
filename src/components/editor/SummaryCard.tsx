@@ -8,7 +8,7 @@ import { invalidOpeningCount, technicalReviewNeeded } from '@/domain/validation/
 import { useEstimate } from '@/hooks/useEstimate'
 import { cn } from '@/lib/cn'
 import { formatEUR, formatM, formatM2 } from '@/lib/format'
-import { t } from '@/lib/i18n'
+import { t, type TranslationKey } from '@/lib/i18n'
 import { useViewerStore } from '@/store/viewerStore'
 
 function Fact({ label, value }: { label: string; value: string }) {
@@ -60,6 +60,8 @@ export function SummaryCard({ compact }: { compact?: boolean }) {
         </div>
       )}
       <div className={cn('px-4 pb-4 pt-1', compact && !priceOpen && 'hidden')}>
+        {validation.issues.filter((i) => (i.code.startsWith('building-') || i.code.startsWith('footprint-'))).map((i, index) => <p key={index} role={i.severity === 'error' ? 'alert' : 'status'} className={`mb-2 text-xs ${i.severity === 'error' ? 'text-danger' : 'text-warn'}`}>{t(`val.${i.code}` as TranslationKey)}</p>)}
+        {config.building && config.building.floors.length > 1 && priceOpen && <p className="mb-2 text-xs text-muted">{t('arch.priceScope')}</p>}
         {bad > 0 && <p role="alert" className="mb-2 text-xs font-bold text-danger">{t('sum.invalid')}</p>}
         {technicalReviewNeeded(config) && <p role="status" className="mb-2 text-xs text-warn">{t('wall.review')}</p>}
         <Button variant="primary" className="w-full" onClick={() => navigate('/preventivo')} icon={<FileCheck2 size={16} aria-hidden />}>

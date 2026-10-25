@@ -1,6 +1,14 @@
 import type { CabinConfiguration, WallId } from '@/domain/cabin/types'
 import { resolveHoles, type ResolvedHole } from './openings'
-import { columnPolygon, wallSpan, wallThicknessM, wallTopProfile, type Polygon } from './walls'
+import { columnPolygon, wallSpan, wallThicknessM, wallTopProfile, type Polygon, type WallFrameInfo } from './walls'
+
+/** A wall run (see footprint/segments.ts): frame, built range, and which bounding-box wall its openings belong to. */
+export interface WallSegment extends WallFrameInfo {
+  wall: WallId | null
+  /** Position of local u = 0 along the bounding-box wall's own u axis. */
+  uOffset: number
+  key: string
+}
 
 export interface WallPiece {
   polygon: Polygon
@@ -24,10 +32,10 @@ const MIN_COLUMN = 1e-4
  * Splits a wall into convex solid pieces around its openings:
  * full-height columns between openings, plus a sill piece below and a header piece above each opening.
  */
-export function buildWallModel(cfg: CabinConfiguration, wall: WallId): WallModel {
-  const profile = wallTopProfile(cfg, wall, true)
-  const span = wallSpan(cfg, wall)
-  const holes = resolveHoles(cfg, wall, profile)
+export function buildWallModel(cfg: CabinConfiguration, wall: WallId, run?: WallSegment): WallModel {
+  const profile = wallTopProfile(cfg, wall, true, run)
+  const span = run?.span ?? wallSpan(cfg, wall)
+  const holes = resolveHoles(cfg, run ? run.wall : wall, profile, run)
 
   type Column = { a: number; b: number; hole?: ResolvedHole }
   const columns: Column[] = []

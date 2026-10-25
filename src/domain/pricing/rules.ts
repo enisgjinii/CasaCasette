@@ -52,6 +52,18 @@ const openingRules: PricingRule[] = RATE_GROUPS.map((group) => ({
 
 export const demoRules: PricingRule[] = [
   {
+    id: 'walls:partitions', category: 'walls',
+    evaluate: ({ config, quantities, pricing }) => quantities.partitionVolumeM3
+      ? { quantity: quantities.partitionVolumeM3 / (config.wallThicknessMm / 1000), unit: 'm²', costCents: rate(pricing.wallRatePerM2[config.wallThicknessMm], quantities.partitionVolumeM3 / (config.wallThicknessMm / 1000)) }
+      : null,
+  },
+  {
+    id: 'floor:stair-timber', category: 'floor',
+    evaluate: ({ config, quantities, pricing }) => quantities.stairTimberAreaM2
+      ? { quantity: quantities.stairTimberAreaM2, unit: 'm²', costCents: rate(pricing.floorRatePerM2[config.finishes.floorThicknessMm], quantities.stairTimberAreaM2) }
+      : null,
+  },
+  {
     id: 'walls:net-area',
     category: 'walls',
     evaluate: ({ config, quantities, pricing }) => ({
@@ -64,9 +76,9 @@ export const demoRules: PricingRule[] = [
     id: 'floor:area',
     category: 'floor',
     evaluate: ({ config, quantities, pricing }) => ({
-      quantity: quantities.floorAreaM2,
+      quantity: quantities.floorDeckAreaM2 ?? quantities.floorAreaM2,
       unit: 'm²',
-      costCents: rate(pricing.floorRatePerM2[config.finishes.floorThicknessMm], quantities.floorAreaM2),
+      costCents: rate(pricing.floorRatePerM2[config.finishes.floorThicknessMm], quantities.floorDeckAreaM2 ?? quantities.floorAreaM2),
     }),
   },
   {

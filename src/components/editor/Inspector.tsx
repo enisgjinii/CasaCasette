@@ -1,3 +1,4 @@
+import { InteriorTab } from './InteriorTab'
 import { PanelRightClose } from 'lucide-react'
 import { useEffect } from 'react'
 import { Segmented } from '@/components/ui/Segmented'
@@ -15,7 +16,7 @@ export function Inspector({ onClose, compact }: { onClose?: () => void; compact?
   const selection = useProjectStore((s) => s.selection)
 
   useEffect(() => {
-    if (selection) setTab('elements')
+    if (selection) setTab(['partition', 'room', 'stair', 'furniture', 'drawnWall', 'wallOpening'].includes(selection.kind) ? 'interior' : 'elements')
   }, [selection, setTab])
 
   return (
@@ -36,6 +37,7 @@ export function Inspector({ onClose, compact }: { onClose?: () => void; compact?
             { value: 'elements', label: t('insp.elements') },
             { value: 'finishes', label: t('insp.finishes') },
             { value: 'extension', label: t('insp.extension') },
+            { value: 'interior', label: t('arch.title') },
           ]}
         />
         {onClose && (
@@ -45,6 +47,7 @@ export function Inspector({ onClose, compact }: { onClose?: () => void; compact?
         )}
       </div>
       <div className="thin-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 pb-4 pt-2">
+        {tab === 'interior' && <InteriorTab />}
         {tab === 'structure' && <StructureTab />}
         {tab === 'elements' && <ElementsTab />}
         {tab === 'finishes' && <FinishesTab />}

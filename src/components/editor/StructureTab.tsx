@@ -1,3 +1,6 @@
+import { footprintOrientations, notchLimits, type FootprintShape } from '@/domain/footprint/footprint'
+import { totalHeight } from '@/domain/geometry/roofs'
+import { FloorProperties } from './FloorManager'
 import { AlertTriangle } from 'lucide-react'
 import { SliderRow } from '@/components/ui/SliderRow'
 import { Segmented } from '@/components/ui/Segmented'
@@ -13,9 +16,45 @@ import { ChoiceList, Group, Row } from './inspectorParts'
 const COVERING_SWATCH = { timber: '#e0b27c', 'shingles-red': '#8a3b2c', 'shingles-green': '#3e5b45', 'steel-moro': '#5a4435' } as const
 const cm = (m: number) => Math.round(m * 100)
 
+type ShapeChoice = 'rect' | FootprintShape
+
+/** Rectangle / L / T / U outline, cut from the width × depth box. */
+function FootprintGroup() {
+  const { config } = useEstimate()
+  const setFootprint = useProjectStore((s) => s.setFootprint)
+  const d = config.dimensions
+  const spec = config.footprint
+  const shape: ShapeChoice = spec?.shape ?? 'rect'
+  const limits = spec ? notchLimits(spec.shape, spec.at, d.widthM, d.depthM) : null
+  const choose = (next: ShapeChoice) => {
+    if (next === 'rect') return setFootprint(null)
+    const at = footprintOrientations(next)[0]!
+    const round5 = (v: number) => Math.round(v * 20) / 20
+    setFootprint({ shape: next, at, notchXM: round5(d.widthM * 0.3), notchZM: round5(d.depthM * 0.35) })
+  }
+  return (
+    <Group title={t('fp.title')}>
+      <Row>
+        <Segmented label={t('fp.title')} hideLabel value={shape} onChange={choose} size="sm" options={(['rect', 'l', 't', 'u'] as const).map((s) => ({ value: s, label: t(`fp.${s}`) }))} />
+      </Row>
+      {spec && limits && (
+        <>
+          <Row>
+            <Segmented label={t('fp.orientation')} value={spec.at} onChange={(at) => setFootprint({ ...spec, at })} size="sm" options={footprintOrientations(spec.shape).map((a) => ({ value: a, label: t(`fp.at.${a}`) }))} />
+          </Row>
+          <SliderRow label={t('fp.notchX')} unit="cm" min={Math.ceil(limits.x[0] * 100)} max={Math.floor(limits.x[1] * 100)} step={5} value={cm(spec.notchXM)} onChange={(v) => setFootprint({ ...spec, notchXM: v / 100 })} />
+          <SliderRow label={t('fp.notchZ')} unit="cm" min={Math.ceil(limits.z[0] * 100)} max={Math.floor(limits.z[1] * 100)} step={5} value={cm(spec.notchZM)} onChange={(v) => setFootprint({ ...spec, notchZM: v / 100 })} />
+          <Row><p className="text-xs leading-relaxed text-muted">{t('fp.help')}</p></Row>
+        </>
+      )}
+    </Group>
+  )
+}
+
 export function StructureTab() {
-  const { config, quantities } = useEstimate()
+  const { config } = useEstimate()
   const { setName, setDimension, setWallThickness, setCornerJoint, setRoof, setRidgeHeight } = useProjectStore()
+  const notice = useProjectStore((s) => s.notice)
   const d = config.dimensions
   const roof = config.roof
   const ridge = ridgeRange(config)
@@ -23,6 +62,7 @@ export function StructureTab() {
 
   return (
     <>
+      {notice && <p role="status" className="mb-3 rounded-xl bg-warn-soft px-3 py-2 text-xs text-warn">{t(notice.key)}</p>}
       <Group title={t('group.project')}>
         <Row>
           <label className="flex items-center justify-between gap-3 text-sm">
@@ -37,11 +77,14 @@ export function StructureTab() {
         </Row>
       </Group>
 
+      <FloorProperties />
       <Group title={t('group.dimensions')}>
         <SliderRow label={t('dim.width')} unit="cm" min={cm(L.widthM.min)} max={cm(L.widthM.max)} step={5} value={cm(d.widthM)} onChange={(v) => setDimension('widthM', v / 100)} />
         <SliderRow label={t('dim.depth')} unit="cm" min={cm(L.depthM.min)} max={cm(L.depthM.max)} step={5} value={cm(d.depthM)} onChange={(v) => setDimension('depthM', v / 100)} />
         <SliderRow label={t('dim.height')} unit="cm" min={cm(L.wallHeightM.min)} max={cm(L.wallHeightM.max)} step={5} value={cm(d.wallHeightM)} onChange={(v) => setDimension('wallHeightM', v / 100)} />
       </Group>
+
+      <FootprintGroup />
 
       <Group title={t('group.walls')}>
         <Row>
@@ -70,7 +113,7 @@ export function StructureTab() {
           </Row>
         )}
         <SliderRow label={t('row.pitch')} unit="°" min={ROOF_LIMITS.pitchDeg.min} max={ROOF_LIMITS.pitchDeg.max} step={1} value={roof.pitchDeg} onChange={(v) => setRoof({ pitchDeg: v })} />
-        <SliderRow label={t('row.ridge')} unit="cm" min={Math.ceil(ridge.min * 100)} max={Math.floor(ridge.max * 100)} step={5} value={cm(quantities.totalHeightM)} onChange={(v) => setRidgeHeight(v / 100)} />
+        <SliderRow label={t('row.ridge')} unit="cm" min={Math.ceil(ridge.min * 100)} max={Math.floor(ridge.max * 100)} step={5} value={cm(totalHeight(config))} onChange={(v) => setRidgeHeight(v / 100)} />
         <SliderRow label={t('row.overhang')} unit="cm" min={cm(ROOF_LIMITS.overhangM.min)} max={cm(ROOF_LIMITS.overhangM.max)} step={5} value={cm(roof.overhangM)} onChange={(v) => setRoof({ overhangM: v / 100 })} />
         <ChoiceList label={t('roof.covering')} value={roof.covering} onChange={(covering) => setRoof({ covering })} options={ROOF_COVERINGS.map((c) => ({ value: c, label: t(`roof.${c}`), swatch: COVERING_SWATCH[c] }))} />
       </Group>

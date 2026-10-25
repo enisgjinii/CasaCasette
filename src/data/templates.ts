@@ -1,10 +1,11 @@
+import { createBuildingTemplate } from './buildingTemplates'
 import { createDefaultConfig } from '@/data/defaults'
 import { presetOf } from '@/data/openingCatalog'
 import { clampExtension, createDefaultExtension } from '@/domain/cabin/operations'
 import type { CabinConfiguration, ExtensionType, Opening, RoofConfig, WallId } from '@/domain/cabin/types'
 import { newId } from '@/lib/id'
 
-export type TemplateId = 'compact' | 'office' | 'studio' | 'garden-room' | 'terrace' | 'veranda'
+export type TemplateId = 'compact' | 'office' | 'studio' | 'garden-room' | 'terrace' | 'veranda' | 'family-two' | 'office-two' | 'concept-three'
 
 export interface ProductTemplate {
   id: TemplateId
@@ -170,8 +171,13 @@ function buildConfig(spec: TemplateSpec): CabinConfiguration {
 }
 
 export const TEMPLATE_CONFIGS: Record<TemplateId, CabinConfiguration> = Object.fromEntries(
-  SPECS.map((s) => [s.id, buildConfig(s)]),
+  [...SPECS.map((s) => [s.id, buildConfig(s)]),
+    ['family-two', createBuildingTemplate(2, 'Casa famiglia su due piani')],
+    ['office-two', createBuildingTemplate(2, 'Ufficio su due piani')],
+    ['concept-three', createBuildingTemplate(3, 'Concept su tre piani')]],
 ) as Record<TemplateId, CabinConfiguration>
+
+for (const id of ['family-two', 'office-two', 'concept-three'] as const) TEMPLATES.push({ id, nameKey: `tpl.${id}.name`, descriptionKey: `tpl.${id}.body` })
 
 /** A fresh copy with a new project id, safe to load and later save alongside the original template. */
 export function instantiateTemplate(id: TemplateId): CabinConfiguration {

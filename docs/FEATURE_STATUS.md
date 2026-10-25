@@ -28,4 +28,18 @@
 - Real manufacturer rules, limits and prices.
 - Licensed CasaCasette assets and official brand assets.
 - Real backend for quote submission and protected admin authentication.
-- Stairs, furniture, multi-floor, IFC export and free-form footprints.
+- IFC export and free-form footprints.
+
+## V3 multi-floor status (branch `codex/multi-floor-v3`)
+
+Implemented: up to 3 floors (add/duplicate/remove/rename/visibility), per-floor plan editing, stacked 3D with slabs and roof on the top floor, straight/L/U stairs with slab cutouts, interior partitions and rooms, cutaway, floor isolation, exploded view (presentation-only), legacy single-floor migration.
+
+Furniture: 15-item catalog (living, bedroom, kitchen, bathroom) as labelled procedural placeholder blocks, per-floor, place/drag/rotate/duplicate/remove, room derived from position, persisted, pricing-neutral. Not licensed 3D models.
+
+Camera: interior eye-level preset on the active floor (plus iso/top/front/rear/left/right). First-person walkthrough is **experimental**: WASD/arrows, drag or pointer-lock look, Shift to run, touch pad, collision against exterior walls, interior walls (doorways pass), furniture, stair runs and slab openings, explicit stair transition (E / button) between connected floors, eye height follows the floor elevation. No physics, no stepping onto stair treads, no door swing or glass collision.
+
+Wall drawing: click-click chained interior walls on the plan (horizontal/vertical only), snapping to corners, wall ends, alignment guides, interior boundary and a 10 cm grid, live length preview, collision/bounds/overlap/stair-opening checks, edit length/thickness/position, drag perpendicular, delete, undo/redo, persistence, 3D, walkthrough collision, priced as partition volume. Limits: no diagonal or curved walls, no wall splitting/merging, no automatic rooms from drawn walls. Doors and windows in drawn walls: up to 6 per wall, placed with the door/window tools or inspector buttons, dragged along the wall, edited (position, width, height, sill), validated (margins, ceiling, spacing), cut into 3D wall sections with glass panes, doorways passable in the walkthrough, subtracted from wall quantity, persisted and undoable. They are plain openings (no frames, leaves, swing or catalog models) and are not priced as separate items.
+
+Footprints (first pass): L, T and U outlines cut from the width × depth box (`src/domain/footprint/`): rectilinear polygon with area, perimeter, edges (wall frames), rectangle decomposition, containment and mitred offset; one wall run per edge with openings mapped to the bounding-box walls; polygon area/perimeter/wall/roof/gutter quantities and pricing; slabs from the decomposition; plan hatching and outline; 3D walls, slabs and roof; the same footprint on every floor; walkthrough and drawn-wall bounds follow the outline; validation separates geometry errors. Limits: mono-pitch roof only (gable/hip over a notched outline is not implemented), simplified wall corners (no log-end joinery), no full-span interior walls, terraces or verandas on footprints, roof overhang is capped at 0.45 × the shortest edge, no setback upper floors, free-form (non-rectilinear) polygons are not supported, and furniture is only validated (not clamped) against the outline.
+
+Not implemented yet: day/evening scene modes, multi-page concept PDF export.

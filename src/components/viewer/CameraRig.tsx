@@ -23,9 +23,12 @@ interface Props {
   autoRotate?: boolean
   enabled?: boolean
   bounds?: FramingBounds
+  /** Eye-level pose inside the active floor, used by the interior view. */
+  interior?: { position: [number, number, number]; target: [number, number, number] }
 }
 
-const DIRS: Record<ViewPreset, THREE.Vector3> = {
+const DIRS: Record<Exclude<ViewPreset, 'interior'>, THREE.Vector3> = {
+  top: new THREE.Vector3(0, 1, 0.0001).normalize(),
   iso: new THREE.Vector3(0.78, 0.5, 1).normalize(),
   front: new THREE.Vector3(0, 0.12, 1).normalize(),
   back: new THREE.Vector3(0, 0.12, -1).normalize(),
@@ -36,7 +39,7 @@ const DIRS: Record<ViewPreset, THREE.Vector3> = {
 const FOV_DEG = 32
 
 /** Camera pose that fits a footprint (overhang included) in a viewport of the given aspect ratio. */
-export function framing(view: ViewPreset, W: number, D: number, H: number, aspect: number, overhang = 0.4, centre?: { x: number; z: number }) {
+export function framing(view: Exclude<ViewPreset, 'interior'>, W: number, D: number, H: number, aspect: number, overhang = 0.4, centre?: { x: number; z: number }) {
   const half = (FOV_DEG * Math.PI) / 360
   const halfMin = Math.atan(Math.tan(half) * Math.min(1, aspect))
   const radius = Math.hypot(W + 2 * overhang, D + 2 * overhang, H) / 2
@@ -57,7 +60,7 @@ function framingSize(widthM: number, depthM: number, bounds?: FramingBounds) {
 const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)
 
 /** Orbit controls with sensible limits and eased transitions between view presets. */
-export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, autoRotate, enabled = true, bounds }: Props) {
+export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, autoRotate, enabled = true, bounds, interior }: Props) {
   const camera = useThree((s) => s.camera)
   const invalidate = useThree((s) => s.invalidate)
   const controls = useRef<OrbitControlsImpl>(null)
@@ -66,12 +69,21 @@ export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, 
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height))
   const dims = useRef({ widthM, depthM, totalHeightM, aspect, bounds })
   dims.current = { widthM, depthM, totalHeightM, aspect, bounds }
+  const interiorRef = useRef(interior)
+  interiorRef.current = interior
+  const interiorKey = view === 'interior' && interior ? `${interior.position.join()}|${interior.target.join()}` : ''
+  /** Camera pose for a view: orbit presets fit the whole building, interior stands inside the active floor. */
+  const poseFor = () => {
+    const i = interiorRef.current
+    if (view === 'interior' && i) return { position: new THREE.Vector3(...i.position), target: new THREE.Vector3(...i.target) }
+    const { W, D, centre } = framingSize(dims.current.widthM, dims.current.depthM, dims.current.bounds)
+    return framing(view === 'interior' ? 'iso' : view, W, D, dims.current.totalHeightM, dims.current.aspect, 0.4, centre)
+  }
 
   useEffect(() => {
     const c = controls.current
     if (!c) return
-    const { W, D, centre } = framingSize(dims.current.widthM, dims.current.depthM, dims.current.bounds)
-    const f = framing(view, W, D, dims.current.totalHeightM, dims.current.aspect, 0.4, centre)
+    const f = poseFor()
     if (first.current || !animate) {
       first.current = false
       camera.position.copy(f.position)
@@ -84,7 +96,8 @@ export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, 
     }
     goal.current = { fromPos: camera.position.clone(), fromTarget: c.target.clone(), toPos: f.position, toTarget: f.target, t: 0 }
     invalidate()
-  }, [view, nonce, animate, camera, invalidate])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, nonce, animate, interiorKey, camera, invalidate])
 
   // When the cabin grows, shrinks or gains an extension, keep the same relative framing instead of
   // letting the model clip or drift off centre.
@@ -117,8 +130,7 @@ export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, 
     if (!c || zoomCmd.nonce === lastZoom.current) return
     lastZoom.current = zoomCmd.nonce
     if (zoomCmd.kind === 'fit') {
-      const { W, D, centre } = framingSize(dims.current.widthM, dims.current.depthM, dims.current.bounds)
-      const f = framing(view, W, D, dims.current.totalHeightM, dims.current.aspect, 0.4, centre)
+      const f = poseFor()
       goal.current = { fromPos: camera.position.clone(), fromTarget: c.target.clone(), toPos: f.position, toTarget: f.target, t: 0 }
     } else {
       const k = zoomCmd.kind === 'in' ? 0.8 : 1.25
@@ -126,6 +138,7 @@ export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, 
       goal.current = { fromPos: camera.position.clone(), fromTarget: c.target.clone(), toPos: c.target.clone().add(offset), toTarget: c.target.clone(), t: 0 }
     }
     invalidate()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoomCmd, view, camera, invalidate])
 
   useFrame((_, dt) => {
@@ -150,7 +163,7 @@ export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, 
       enablePan={false}
       enableDamping
       dampingFactor={0.1}
-      minDistance={2.5}
+      minDistance={view === 'interior' ? 0.5 : 2.5}
       maxDistance={Math.max(24, span * 4)}
       minPolarAngle={0}
       maxPolarAngle={Math.PI / 2 - 0.03}

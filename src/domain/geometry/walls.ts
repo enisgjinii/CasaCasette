@@ -30,10 +30,23 @@ export function wallFrame(wall: WallId, widthM: number, depthM: number): { origi
   }
 }
 
+/** Frame, length and built range of one wall run: a bounding-box wall, or an edge of a non-rectangular footprint. */
+export interface WallFrameInfo {
+  origin: Vec3
+  rotationY: number
+  length: number
+  span: [number, number]
+}
+
+/** Maps a wall-local point (u along, dOut along the outward normal) of any wall run to plan coordinates [x, z]. */
+export function framePlan(f: Pick<WallFrameInfo, 'origin' | 'rotationY'>, u: number, dOut = 0): [number, number] {
+  const th = f.rotationY
+  return [f.origin[0] + u * Math.cos(th) + dOut * Math.sin(th), f.origin[2] - u * Math.sin(th) + dOut * Math.cos(th)]
+}
+
 /** Maps a wall-local point (u along, dOut along the outward normal) to plan coordinates [x, z]. */
 export function wallToPlan(cfg: CabinConfiguration, wall: WallId, u: number, dOut = 0): [number, number] {
-  const { origin, rotationY: th } = wallFrame(wall, cfg.dimensions.widthM, cfg.dimensions.depthM)
-  return [origin[0] + u * Math.cos(th) + dOut * Math.sin(th), origin[2] - u * Math.sin(th) + dOut * Math.cos(th)]
+  return framePlan(wallFrame(wall, cfg.dimensions.widthM, cfg.dimensions.depthM), u, dOut)
 }
 
 /** Range of u actually built for a wall: side walls fit between the front and back walls. */
@@ -46,6 +59,7 @@ export function wallSpan(cfg: CabinConfiguration, wall: WallId): [number, number
 /** Underside height of the roof plane(s) above the floor at plan position (x, z). */
 export function roofHeightAt(cfg: CabinConfiguration, x: number, z: number): number {
   const { widthM: W, depthM: D, wallHeightM: H } = cfg.dimensions
+  if (cfg.flatCeiling) return H
   const tan = Math.tan(cfg.roof.pitchDeg * DEG)
   if (cfg.roof.type === 'gable') return H + (W / 2 - Math.abs(x)) * tan
   switch (cfg.roof.highSide) {
@@ -69,17 +83,18 @@ export interface ProfilePoint {
  * Top edge of a wall as a piecewise-linear function of u (sorted by u).
  * `embed = true` raises the top so it reaches into the roof slab across the full wall thickness.
  */
-export function wallTopProfile(cfg: CabinConfiguration, wall: WallId, embed: boolean): ProfilePoint[] {
-  const [u0, u1] = embed ? wallSpan(cfg, wall) : [0, wallLength(cfg, wall)]
+export function wallTopProfile(cfg: CabinConfiguration, wall: WallId, embed: boolean, run?: WallFrameInfo): ProfilePoint[] {
+  const frame = run ?? { ...wallFrame(wall, cfg.dimensions.widthM, cfg.dimensions.depthM), length: wallLength(cfg, wall), span: wallSpan(cfg, wall) }
+  const [u0, u1] = embed ? frame.span : [0, frame.length]
   const t = wallThicknessM(cfg)
   const us = [u0, u1]
-  if (cfg.roof.type === 'gable' && (wall === 'front' || wall === 'back')) us.push(wallLength(cfg, wall) / 2)
+  if (!run && cfg.roof.type === 'gable' && (wall === 'front' || wall === 'back')) us.push(frame.length / 2)
   us.sort((a, b) => a - b)
   return us.map((u) => {
-    const [xo, zo] = wallToPlan(cfg, wall, u, 0)
+    const [xo, zo] = framePlan(frame, u, 0)
     let y = roofHeightAt(cfg, xo, zo)
     if (embed) {
-      const [xi, zi] = wallToPlan(cfg, wall, u, -t)
+      const [xi, zi] = framePlan(frame, u, -t)
       y = Math.max(y, roofHeightAt(cfg, xi, zi))
     }
     return { u, y }

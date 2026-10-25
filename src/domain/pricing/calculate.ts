@@ -1,3 +1,6 @@
+import { slabRects } from '@/domain/footprint/segments'
+import { rectArea, stairGeometry } from '@/domain/building/stairs'
+import { floorConfig, floorPlacements } from '@/domain/building/levels'
 import type { CabinConfiguration } from '@/domain/cabin/types'
 import { calculateQuantities, type CabinQuantities } from '@/domain/geometry/quantities'
 import { applyMarkup } from './money'
@@ -13,12 +16,28 @@ export function calculateEstimate(
 ): PricingBreakdown {
   const method = pricing.markup.method
   const lines: LineItem[] = []
-  for (const rule of rules) {
-    const r = rule.evaluate({ config, quantities, pricing })
+  const contexts = config.building && config.building.floors.length > 1
+    ? floorPlacements(config).map(({ floor, topmost }, index) => {
+      const local = floorConfig(config, floor, topmost)
+      const quantities = calculateQuantities(local)
+      const holes = (config.building?.stairs ?? []).filter((s) => s.toFloorId === floor.id).map((s) => stairGeometry(config, s)).filter((g) => !g.errors.length).map((g) => g.opening)
+      quantities.floorDeckAreaM2 = slabRects(local, holes).reduce((s, r) => s + rectArea(r), 0)
+      // Illustrative timber surface rate only; structural fabrication/installation is excluded.
+      quantities.stairTimberAreaM2 = (config.building?.stairs ?? []).filter((s) => s.fromFloorId === floor.id).reduce((sum, stair) => {
+        const geometry = stairGeometry(config, stair)
+        return sum + geometry.boxes.reduce((s, box) => s + rectArea(box), 0) + stair.widthM * geometry.riseM
+      }, 0)
+      return { config: local, quantities, index, topmost, id: floor.id }
+    })
+    : [{ config, quantities, index: 0, topmost: true, id: '' }]
+  for (const ctx of contexts) for (const rule of rules) {
+    if (!ctx.topmost && (rule.category === 'roof' || rule.id === 'accessories:gutters')) continue
+    if (ctx.index > 0 && rule.id === 'services:transport') continue
+    const r = rule.evaluate({ config: ctx.config, quantities: ctx.quantities, pricing })
     if (!r) continue
     const pct = pricing.markup.percentByCategory[rule.category]
     lines.push({
-      id: rule.id,
+      id: ctx.id ? `${ctx.id}/${rule.id}` : rule.id,
       category: rule.category,
       quantity: r.quantity,
       unit: r.unit,

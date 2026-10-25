@@ -1,3 +1,6 @@
+import { levelsOf, floorPlacements } from '@/domain/building/levels'
+import { floorPlanSvg } from '@/domain/building/planExport'
+import { floorLabel } from '@/components/editor/FloorManager'
 import { ArrowLeft, Copy, Download, Printer, RotateCcw, TriangleAlert } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -57,8 +60,10 @@ export default function QuotePage() {
   const [copied, setCopied] = useState(false)
   const issued = useMemo(() => new Date(), [])
   const ref = configReference(config)
-  const invalid = invalidOpeningCount(validation)
+  const invalid = invalidOpeningCount(validation) + validation.issues.filter((i) => i.code.startsWith('building-') && i.severity === 'error').length
   const d = config.dimensions
+  const floors = levelsOf(config).floors
+  const allOpenings = floors.flatMap((f, index) => f.openings.map((o) => ({ ...o, floorName: floorLabel(f.name, index) })))
 
   const summary = [
     `${t('quote.title')} — ${config.name}`,
@@ -150,6 +155,15 @@ export default function QuotePage() {
           </dl>
         </Block>
 
+        <Block title={t('arch.floorPlans')}>
+          {floorPlacements(config).map(({ floor, elevationM }, index) => <section key={floor.id} className="break-inside-avoid py-4 print:break-before-page">
+            <h3 className="text-base font-semibold">{floorLabel(floor.name, index)} · +{formatM(elevationM)}</h3>
+            <p className="mt-1 text-xs text-muted">{formatM(floor.dimensions.widthM)} × {formatM(floor.dimensions.depthM)} · {t('dim.height')}: {formatM(floor.dimensions.wallHeightM)} · {t('floors.slab')}: {Math.round(floor.slabThicknessM * 100)} cm</p>
+            <img className="mt-3 w-full" alt={floorLabel(floor.name, index)} src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(floorPlanSvg(config, floor, floorLabel(floor.name, index), t('arch.concept')))}`} />
+            <p className="text-xs text-muted">{t('arch.concept')}</p>
+          </section>)}
+        </Block>
+
         <Block title={t('quote.materials')}>
           <dl className="grid gap-x-8 sm:grid-cols-2">
             <Pair label={t('fin.tone')} value={t(`fin.tone.${config.finishes.woodTone}`)} />
@@ -168,15 +182,15 @@ export default function QuotePage() {
         </Block>
 
         <Block title={t('quote.openings')}>
-          {config.openings.length === 0 ? (
+          {allOpenings.length === 0 ? (
             <p className="text-sm text-muted">{t('quote.noOpenings')}</p>
           ) : (
             <ul className="grid gap-x-8 sm:grid-cols-2">
-              {config.openings.map((o) => (
+              {allOpenings.map((o) => (
                 <li key={o.id} className="flex items-center gap-3 break-inside-avoid border-b border-line/70 py-2 text-sm">
                   <ModelThumb preset={presetOf(o.variant)} className="size-12 shrink-0" />
                   <span className="min-w-0">
-                    <span className="font-bold">{openingLabel(o.variant)}</span>{' '}
+                    <span className="font-bold">{o.floorName} · {openingLabel(o.variant)}</span>{' '}
                     <span className="text-muted">
                       · {t(`wallName.${o.wall}Long`)} · {formatNumber(o.widthM)} × {formatNumber(o.heightM)} m
                     </span>
@@ -208,6 +222,7 @@ export default function QuotePage() {
           </div>
         </Block>
 
+        {config.building && config.building.floors.length > 1 && <p className="mb-4 text-xs leading-relaxed text-muted">{t('arch.priceScope')}</p>}
         <Disclaimer binding className="mt-2" />
         <p className="mt-4 text-xs leading-relaxed text-muted">{t('quote.future')}</p>
 
