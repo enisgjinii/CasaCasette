@@ -1,4 +1,5 @@
 import { cutSlab, stairGeometry } from '@/domain/building/stairs'
+import { slabRects } from '@/domain/footprint/segments'
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import type { Group } from 'three'
@@ -50,7 +51,7 @@ export function BuildingModel({ exploded = false, isolatedFloorId, cutaway, conf
     const local = floorConfig(config, floor, topmost)
     const active = floor.id === activeId
     return <ExplodedGroup key={floor.id} baseY={elevationM} offsetY={exploded ? index * EXPLODE_GAP_M : 0}>
-      {index > 0 && cutSlab({ x0: -floor.dimensions.widthM / 2, x1: floor.dimensions.widthM / 2, z0: -floor.dimensions.depthM / 2, z1: floor.dimensions.depthM / 2 },
+      {index > 0 && slabRects(floor,
         stairs.filter(({ stair, geometry }) => stair.toFloorId === floor.id && !geometry.errors.length).map(({ geometry }) => geometry.opening)).map((r, i) =>
         <mesh key={i} position={[(r.x0 + r.x1) / 2, -floor.slabThicknessM / 2, (r.z0 + r.z1) / 2]} material={floorMaterial(floor.finishes.woodTone)} receiveShadow castShadow>
           <boxGeometry args={[r.x1 - r.x0, floor.slabThicknessM, r.z1 - r.z0]} />

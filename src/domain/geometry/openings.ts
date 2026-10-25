@@ -27,11 +27,13 @@ export interface ResolvedHole extends OpeningRect {
  * Turns the openings of a wall into non-overlapping holes that always fit inside the wall,
  * so the wall geometry stays valid even while the configuration is invalid.
  */
-export function resolveHoles(cfg: CabinConfiguration, wall: WallId, profile: ProfilePoint[]): ResolvedHole[] {
-  const [uA, uB] = wallSpan(cfg, wall)
+export function resolveHoles(cfg: CabinConfiguration, wall: WallId | null, profile: ProfilePoint[], run?: { span: [number, number]; uOffset: number }): ResolvedHole[] {
+  const [uA, uB] = run?.span ?? wallSpan(cfg, wall!)
+  const shift = run?.uOffset ?? 0
   const rects = cfg.openings
     .filter((o) => o.wall === wall)
     .map(openingRect)
+    .map((r) => ({ ...r, u0: r.u0 - shift, u1: r.u1 - shift }))
     .sort((a, b) => a.u0 - b.u0)
 
   const holes: ResolvedHole[] = []

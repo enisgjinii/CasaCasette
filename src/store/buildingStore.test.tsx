@@ -117,6 +117,34 @@ describe('floor-aware editor history and persistence', () => {
     expect(state().config.walls![0]!.openings).toHaveLength(2)
   })
 
+  it('applies, adjusts, undoes and persists an L footprint, and refuses it when unsupported content exists', () => {
+    act(() => { state().setDimension('widthM', 8); state().setDimension('depthM', 6); state().setRoof({ type: 'gable' }) })
+    act(() => state().setFootprint({ shape: 'l', at: 'ne', notchXM: 3, notchZM: 2 }))
+    expect(state().config.footprint).toMatchObject({ shape: 'l', at: 'ne' })
+    expect(state().config.roof.type).toBe('mono')
+    expect(state().notice?.key).toBe('footprint.roofChanged')
+    // Resizing refits the notch instead of leaving an invalid spec.
+    act(() => state().setDimension('widthM', 4))
+    expect(state().config.footprint!.notchXM).toBeLessThanOrEqual(4 - 1.2 + 1e-9)
+    act(() => state().setDimension('widthM', 8))
+    const groundId = levelsOf(state().config).activeFloorId
+    act(() => state().addFloor())
+    expect(state().config.footprint).toMatchObject({ shape: 'l' })
+    act(() => state().switchFloor(groundId))
+    expect(state().save()).toBe(true)
+    expect(loadPersistedProject()).toEqual(state().config)
+    act(() => state().setFootprint(null))
+    expect(state().config.footprint).toBeUndefined()
+    expect(levelsOf(state().config).floors.every((f) => !f.footprint)).toBe(true)
+    act(() => state().undo())
+    expect(state().config.footprint).toMatchObject({ shape: 'l' })
+    act(() => state().setFootprint(null))
+    act(() => state().addPartition('x', 0))
+    act(() => state().setFootprint({ shape: 'l', at: 'ne', notchXM: 3, notchZM: 2 }))
+    expect(state().config.footprint).toBeUndefined()
+    expect(state().notice?.key).toBe('footprint.blocked.partitions')
+  })
+
   it('removing a floor removes its stair connections and undo restores them', () => {
     const groundId = levelsOf(state().config).activeFloorId
     act(() => state().addFloor())

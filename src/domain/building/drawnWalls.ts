@@ -1,3 +1,4 @@
+import { offsetPolygon, polygonContainsRect, resolveFootprint, type FootprintSpec } from '@/domain/footprint/footprint'
 import { newId } from '@/lib/id'
 import type { BuildingFloor, DrawnWall, WallOpening } from '@/domain/cabin/types'
 import { footprintHalf } from '@/domain/furniture/furniture'
@@ -11,7 +12,7 @@ export const WALL_MIN_LENGTH_M = 0.4
 export const WALL_MAX_COUNT = 40
 export const DEFAULT_WALL_THICKNESS_M = 0.1
 
-type FloorShape = Pick<BuildingFloor, 'dimensions' | 'wallThicknessMm' | 'partitions' | 'furniture'> & { walls?: DrawnWall[] }
+type FloorShape = Pick<BuildingFloor, 'dimensions' | 'wallThicknessMm' | 'partitions' | 'furniture'> & { walls?: DrawnWall[]; footprint?: FootprintSpec }
 
 export interface Point { x: number; z: number }
 export type WallError = 'length' | 'diagonal' | 'bounds' | 'overlap' | 'stair' | 'thickness' | 'opening'
@@ -119,8 +120,10 @@ export function findOpeningOffset(w: DrawnWall, kind: WallOpening['kind'], wallH
 /** Points worth snapping to: interior corners and every drawn-wall endpoint. */
 function anchors(floor: FloorShape, ignoreId?: string): Point[] {
   const [hx, hz] = interiorHalf(floor)
+  const fp = resolveFootprint(floor.footprint, floor.dimensions.widthM, floor.dimensions.depthM)
+  const corners = fp ? offsetPolygon(fp.polygon, -floor.wallThicknessMm / 1000) : [{ x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz }]
   return [
-    { x: -hx, z: -hz }, { x: hx, z: -hz }, { x: hx, z: hz }, { x: -hx, z: hz },
+    ...corners,
     ...(floor.walls ?? []).filter((w) => w.id !== ignoreId).flatMap((w) => [{ x: w.x0, z: w.z0 }, { x: w.x1, z: w.z1 }]),
   ]
 }
@@ -194,6 +197,8 @@ export function wallErrors(config: CabinConfiguration | undefined, floor: FloorS
     if (horizontal && p.axis === 'z' && Math.abs(p.positionM - w.z0) < (p.thicknessM + w.thicknessM) / 2) errors.push('overlap')
     if (vertical && p.axis === 'x' && Math.abs(p.positionM - w.x0) < (p.thicknessM + w.thicknessM) / 2) errors.push('overlap')
   }
+  const fp = resolveFootprint(floor.footprint, floor.dimensions.widthM, floor.dimensions.depthM)
+  if (fp && !polygonContainsRect(offsetPolygon(fp.polygon, -floor.wallThicknessMm / 1000), { x0: mine.x0 + w.thicknessM / 2, x1: mine.x1 - w.thicknessM / 2, z0: mine.z0 + w.thicknessM / 2, z1: mine.z1 - w.thicknessM / 2 })) errors.push('bounds')
   if (!openingsValid(w, floor.dimensions.wallHeightM)) errors.push('opening')
   if (config) {
     for (const stair of levelsOf(config).stairs ?? []) {

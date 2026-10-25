@@ -1,5 +1,8 @@
 import { furnitureDefinition } from '@/domain/furniture/catalog'
 import { asFloor, createWall, snapPoint, wallHorizontal, wallOrigin, wallLength as drawnLength, type Point, type Snap as WallSnap, type WallError } from '@/domain/building/drawnWalls'
+import { cabinFootprint } from '@/domain/footprint/segments'
+import { footprintCutouts, offsetPolygon } from '@/domain/footprint/footprint'
+import { footprintOverhang } from '@/domain/geometry/roofs'
 import { levelsOf } from '@/domain/building/levels'
 import { roomDeckArea, roomLabelPoint, stairGeometry } from '@/domain/building/stairs'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -381,7 +384,8 @@ export function PlanView() {
   const px = (n: number) => n / vp.s
   const stroke = { vectorEffect: 'non-scaling-stroke' as const }
   const issues = validation.openingIssues
-  const areaM2 = config.dimensions.widthM * config.dimensions.depthM
+  const footprint = cabinFootprint(config)
+  const areaM2 = footprint?.areaM2 ?? config.dimensions.widthM * config.dimensions.depthM
   const interiorW = W - 2 * wallCm
   const interiorD = D - 2 * wallCm
 
@@ -484,6 +488,10 @@ export function PlanView() {
         onDoubleClick={() => { if (planTool === 'wall') { setWallStart(null); setWallHover(null) } }}
       >
         <defs>
+          <pattern id="void" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="8" fill="#f4f4f2" />
+            <line x1="0" x2="0" y1="0" y2="8" stroke="#cfcfca" strokeWidth="1" />
+          </pattern>
           <pattern id="planks" width="10" height="60" patternUnits="userSpaceOnUse">
             <rect width="10" height="60" fill="#dcb987" />
             <line x1="0" x2="0" y1="0" y2="60" stroke="#8c5a2b" strokeWidth="0.9" strokeOpacity="0.75" />
@@ -492,7 +500,9 @@ export function PlanView() {
         </defs>
         <g transform={`translate(${vp.x} ${vp.y}) scale(${vp.s})`}>
           {/* roof outline with overhang */}
-          <rect x={-o} y={-o} width={W + 2 * o} height={D + 2 * o} fill="none" stroke={ROOF} strokeDasharray="7 5" {...stroke} strokeWidth={1.2} />
+          {footprint
+            ? <polygon points={offsetPolygon(footprint.polygon, footprintOverhang(config, footprint)).map((p) => `${(p.x + W / 200) * CM},${(p.z + D / 200) * CM}`).join(' ')} fill="none" stroke={ROOF} strokeDasharray="7 5" {...stroke} strokeWidth={1.2} />
+            : <rect x={-o} y={-o} width={W + 2 * o} height={D + 2 * o} fill="none" stroke={ROOF} strokeDasharray="7 5" {...stroke} strokeWidth={1.2} />}
           {[
             { x: -o, y: -o, text: `${formatNumber(o, 0)}▵`, anchor: 'end' as const, dx: -px(3), dy: -px(3) },
             { x: W + o, y: -o, text: `${formatNumber(o, 0)}▹`, anchor: 'start' as const, dx: px(3), dy: -px(3) },
@@ -622,6 +632,23 @@ export function PlanView() {
               />
             )
           })}
+
+          {/* footprint: hatch the removed part over the bounding-box drawing and outline the real walls */}
+          {footprint && (
+            <g pointerEvents="none">
+              {footprintCutouts(footprint.spec, W / CM, D / CM).map((c, i) => (
+                <rect key={i} x={(c.x0 + W / 200) * CM - 1} y={(c.z0 + D / 200) * CM - 1} width={(c.x1 - c.x0) * CM + 2} height={(c.z1 - c.z0) * CM + 2} fill="url(#void)" />
+              ))}
+              {[
+                { d: 0, stroke: WALL_EDGE, w: 0.8, fill: 'none' },
+                { d: -vt / 200, stroke: WALL, w: vt * vp.s, fill: 'none' },
+                { d: -vt / 100, stroke: WALL_EDGE, w: 0.8, fill: 'none' },
+              ].map((layer, i) => (
+                <polygon key={i} points={offsetPolygon(footprint.polygon, layer.d).map((p) => `${(p.x + W / 200) * CM},${(p.z + D / 200) * CM}`).join(' ')}
+                  fill={layer.fill} stroke={layer.stroke} strokeWidth={layer.w} {...stroke} strokeLinejoin="miter" />
+              ))}
+            </g>
+          )}
 
           {/* corner joints: log ends from the shared definition used by the 3D scene (or plain posts when flush) */}
           {cornerRects.length > 0

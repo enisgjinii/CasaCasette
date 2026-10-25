@@ -5,6 +5,10 @@ import { roomArea } from '@/domain/building/rooms'
 import { DIMENSION_LIMITS, EXTENSION_LIMITS, OPENING_LIMITS, OPENING_RULES, ROOF_LIMITS, TECHNICAL_REVIEW_THRESHOLDS } from '@/data/limits'
 import type { CabinConfiguration, ExtensionConfig, Opening, WallId } from '@/domain/cabin/types'
 import { WALL_IDS } from '@/domain/cabin/types'
+import { footprintErrors, polygonContainsRect } from '@/domain/footprint/footprint'
+import { cabinFootprint, wallSegments } from '@/domain/footprint/segments'
+import { footprintHalf } from '@/domain/furniture/furniture'
+import { wallRect } from '@/domain/building/drawnWalls'
 import { minTopOver, wallLength, wallTopProfile } from '@/domain/geometry/walls'
 
 export type IssueSeverity = 'error' | 'warning'
@@ -15,6 +19,12 @@ export type IssueCode =
   | 'building-footprint'
   | 'building-partition'
   | 'building-wall'
+  | 'footprint-invalid'
+  | 'footprint-roof'
+  | 'footprint-partitions'
+  | 'footprint-extension'
+  | 'footprint-content'
+  | 'opening-footprint'
   | 'building-room'
   | 'building-engineering'
   | 'dimension-range'
@@ -82,6 +92,13 @@ export function validateOpening(cfg: CabinConfiguration, o: Opening): Issue[] {
     add('opening-out-of-bounds', { wallLength: L })
   } else if (start < OPENING_RULES.cornerMarginM - EPS || end > L - OPENING_RULES.cornerMarginM + EPS) {
     add('opening-corner-margin', { margin: OPENING_RULES.cornerMarginM })
+  }
+
+  if (cabinFootprint(cfg)) {
+    // On a footprint the wall is split into runs; the opening must fit inside one of them.
+    const m = OPENING_RULES.cornerMarginM
+    const fits = wallSegments(cfg).some((run) => run.wall === o.wall && start >= run.uOffset + run.span[0] + m - EPS && end <= run.uOffset + Math.min(run.span[1], run.length) - m + EPS)
+    if (!fits) add('opening-footprint')
   }
 
   const bottom = o.kind === 'door' ? 0 : o.sillHeightM
@@ -174,6 +191,21 @@ function validateFloorConfiguration(cfg: CabinConfiguration): ValidationReport {
     issues.push({ code: 'too-many-openings', severity: 'error', params: { max: OPENING_RULES.maxOpenings } })
   }
   if (technicalReviewNeeded(cfg)) issues.push({ code: 'technical-review', severity: 'warning' })
+  if (cfg.footprint) {
+    const resolved = cabinFootprint(cfg)
+    if (footprintErrors(cfg.footprint, d.widthM, d.depthM).length || !resolved) issues.push({ code: 'footprint-invalid', severity: 'error' })
+    else {
+      if (!cfg.flatCeiling && cfg.roof.type !== 'mono') issues.push({ code: 'footprint-roof', severity: 'error' })
+      if (cfg.partitions?.length) issues.push({ code: 'footprint-partitions', severity: 'error' })
+      if (cfg.extension) issues.push({ code: 'footprint-extension', severity: 'error' })
+      const poly = resolved.polygon
+      const outside =
+        (cfg.walls ?? []).some((w) => !polygonContainsRect(poly, wallRect(w))) ||
+        (cfg.furniture ?? []).some((f) => { const [hx, hz] = footprintHalf(f); return !polygonContainsRect(poly, { x0: f.xM - hx, x1: f.xM + hx, z0: f.zM - hz, z1: f.zM + hz }) }) ||
+        (cfg.rooms ?? []).some((r) => !polygonContainsRect(poly, r))
+      if (outside) issues.push({ code: 'footprint-content', severity: 'error' })
+    }
+  }
   if (cfg.extension) issues.push(...validateExtension(cfg, cfg.extension))
 
   const openingIssues: Record<string, Issue[]> = {}
@@ -198,7 +230,7 @@ export function validateConfiguration(cfg: CabinConfiguration): ValidationReport
     issues.push(...report.issues.map((i) => ({ ...i, floorId: floor.id })))
     Object.assign(openingIssues, report.openingIssues)
     const below = building.floors[index - 1]
-    if (below && (floor.dimensions.widthM !== below.dimensions.widthM || floor.dimensions.depthM !== below.dimensions.depthM)) issues.push({ code: 'building-footprint', severity: 'error', floorId: floor.id })
+    if (below && (floor.dimensions.widthM !== below.dimensions.widthM || floor.dimensions.depthM !== below.dimensions.depthM || JSON.stringify(floor.footprint ?? null) !== JSON.stringify(below.footprint ?? null))) issues.push({ code: 'building-footprint', severity: 'error', floorId: floor.id })
     if (index > 0 && !building.stairs?.some((s) => s.toFloorId === floor.id && s.fromFloorId === below?.id)) issues.push({ code: 'building-connection', severity: 'warning', floorId: floor.id })
     for (const p of floor.partitions ?? []) {
       if (p.door && (p.door.heightM > floor.dimensions.wallHeightM - 0.1 || floor.partitions?.some((other) => other.axis !== p.axis && Math.abs(other.positionM - p.door!.positionM) < (p.door!.widthM + other.thicknessM) / 2))) issues.push({ code: 'building-partition', severity: 'error', floorId: floor.id })
@@ -212,6 +244,11 @@ export function validateConfiguration(cfg: CabinConfiguration): ValidationReport
   for (const stair of building.stairs ?? []) {
     const g = stairGeometry(cfg, stair)
     if (g.errors.length) issues.push({ code: 'building-stair', severity: 'error', floorId: stair.fromFloorId })
+    for (const id of [stair.fromFloorId, stair.toFloorId]) {
+      const floor = building.floors.find((f) => f.id === id)
+      const poly = floor && cabinFootprint(floor)?.polygon
+      if (poly && !g.errors.length && !polygonContainsRect(poly, g.opening)) issues.push({ code: 'footprint-content', severity: 'error', floorId: id })
+    }
   }
   if (placements.length > 1) issues.push({ code: 'building-engineering', severity: 'warning' })
   return { valid: !issues.some((i) => i.severity === 'error'), issues, openingIssues }

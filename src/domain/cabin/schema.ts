@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { footprintErrors } from '@/domain/footprint/footprint'
 import { wallErrors } from '@/domain/building/drawnWalls'
 import { FURNITURE_KINDS } from '@/domain/furniture/catalog'
 import { projectFloor } from '@/domain/building/levels'
@@ -76,6 +77,11 @@ const wallOpeningSchema = z.object({
   id: z.string().min(1).max(64), kind: z.enum(['door', 'window']),
   offsetM: finite(0, 30), widthM: finite(0.5, 2.4), heightM: finite(0.4, 3), sillM: finite(0, 3),
 })
+const footprintSchema = z.object({
+  shape: z.enum(['l', 't', 'u']),
+  at: z.enum(['ne', 'nw', 'se', 'sw', 'n', 'e', 's', 'w']),
+  notchXM: finite(0.8, 30), notchZM: finite(0.8, 30),
+})
 const drawnWallSchema = z.object({
   openings: z.array(wallOpeningSchema).max(6).optional(),
   id: z.string().min(1).max(64), x0: finite(-15, 15), z0: finite(-15, 15), x1: finite(-15, 15), z1: finite(-15, 15), thicknessM: finite(0.04, 0.3),
@@ -127,13 +133,14 @@ const cabinConfigBaseSchema = z.object({
   rooms: z.array(roomSchema).max(169).optional(),
   furniture: z.array(furnitureSchema).max(60).optional(),
   walls: z.array(drawnWallSchema).max(40).optional(),
+  footprint: footprintSchema.optional(),
   extension: extensionSchema.optional(),
 })
 
 
 const floorSchema = cabinConfigBaseSchema.pick({
   dimensions: true, wallThicknessMm: true, cornerJoint: true,
-  openings: true, finishes: true, extension: true, partitions: true, rooms: true, furniture: true, walls: true,
+  openings: true, finishes: true, extension: true, partitions: true, rooms: true, furniture: true, walls: true, footprint: true,
 }).extend({
   id: z.string().min(1).max(80),
   name: z.string().max(80),
@@ -152,6 +159,9 @@ const buildingSchema = z.object({
   for (const stair of building.stairs ?? []) {
     const from = ids.indexOf(stair.fromFloorId)
     if (from < 0 || ids.indexOf(stair.toFloorId) !== from + 1) ctx.addIssue({ code: 'custom', message: 'Collegamento scala non valido' })
+  }
+  for (const floor of building.floors) {
+    if (floor.footprint && footprintErrors(floor.footprint, floor.dimensions.widthM, floor.dimensions.depthM).length) ctx.addIssue({ code: 'custom', message: 'Impronta non valida' })
   }
   for (const floor of building.floors) {
     for (const wall of floor.partitions ?? []) {

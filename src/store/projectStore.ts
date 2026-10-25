@@ -40,6 +40,8 @@ import type { ExtensionConfig } from '@/domain/cabin/types'
 import { findFreeOffset, offsetRange } from '@/domain/geometry/openings'
 import { validateOpening } from '@/domain/validation/validate'
 import { asFloor, createWall, findOpeningOffset, WALL_OPENING_DEFAULTS, resizeWall, translateWall, wallErrors, type Point, type WallError } from '@/domain/building/drawnWalls'
+import { applyFootprint } from '@/domain/footprint/operations'
+import { fitFootprint, type FootprintSpec } from '@/domain/footprint/footprint'
 import { clampToFloor, createFurniture, duplicateFurniture, MAX_FURNITURE_PER_FLOOR, rotateFurniture } from '@/domain/furniture/furniture'
 import { readJson, writeJson } from '@/lib/storage'
 import type { TranslationKey } from '@/lib/i18n'
@@ -79,6 +81,8 @@ interface ProjectState {
   addWallOpening(wallId: string, kind: WallOpening['kind'], offsetM?: number): boolean
   updateWallOpening(id: string, patch: Partial<Pick<WallOpening, 'offsetM' | 'widthM' | 'heightM' | 'sillM'>>): void
   removeWallOpening(id: string): void
+  /** Sets the footprint of all floors (`null` = rectangle). Refused with a notice when it cannot be applied safely. */
+  setFootprint(spec: FootprintSpec | null): void
   addFurniture(kind: string): void
   moveFurniture(id: string, xM: number, zM: number): void
   rotateFurniture(id: string): void
@@ -237,6 +241,12 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     }),
     removeWallOpening: (id) => { const c = get().config; commit({ ...c, walls: c.walls?.map((w) => ({ ...w, openings: w.openings?.filter((o) => o.id !== id) })) }, '', { selection: null }) },
     removeWall: (id) => { const c = get().config; commit({ ...c, walls: c.walls?.filter((w) => w.id !== id) }, '', { selection: null }) },
+    setFootprint: (spec) => {
+      const c = get().config
+      const result = applyFootprint(c, spec ?? undefined)
+      if ('error' in result) { set({ notice: notice(`footprint.blocked.${result.error}`) }); return }
+      commit(result.config, '', { notice: result.roofChanged ? notice('footprint.roofChanged') : null })
+    },
     addFurniture: (kind) => {
       const c = get().config
       const item = createFurniture(c, kind)
@@ -344,7 +354,13 @@ export const useProjectStore = create<ProjectState>((set, get) => {
             return c
           }
         }
-        const resized = { ...c, dimensions: { ...c.dimensions, [field]: next } }
+        let resized = { ...c, dimensions: { ...c.dimensions, [field]: next } }
+        if (c.footprint) {
+          // Keep the removed part inside the allowed range for the new box size.
+          const fitted = fitFootprint(c.footprint, resized.dimensions.widthM, resized.dimensions.depthM)
+          if (!fitted) { set({ notice: notice('arch.resizeBlocked') }); return c }
+          resized = { ...resized, footprint: fitted }
+        }
         if (c.walls?.some((w) => wallErrors(resized, asFloor(resized), w).some((e) => e === 'bounds'))) {
           set({ notice: notice('arch.resizeBlocked') })
           return c

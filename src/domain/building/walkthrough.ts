@@ -1,4 +1,6 @@
 import type { BuildingFloor, CabinConfiguration } from '@/domain/cabin/types'
+import { offsetPolygon, polygonContains } from '@/domain/footprint/footprint'
+import { cabinFootprint } from '@/domain/footprint/segments'
 import { footprintHalf } from '@/domain/furniture/furniture'
 import { wallBlockers } from './drawnWalls'
 import { floorPlacements, levelsOf } from './levels'
@@ -52,6 +54,8 @@ export function isWalkable(config: CabinConfiguration, floorId: string, x: numbe
   if (!floor) return false
   const t = floor.wallThicknessMm / 1000
   if (Math.abs(x) > floor.dimensions.widthM / 2 - t - radius || Math.abs(z) > floor.dimensions.depthM / 2 - t - radius) return false
+  const fp = cabinFootprint(floor)
+  if (fp && !polygonContains(offsetPolygon(fp.polygon, -(t + radius)), x, z)) return false
   return !obstacles(config, floor).some((r) => inside(r, x, z, radius))
 }
 

@@ -1,3 +1,4 @@
+import type { FootprintSpec } from '@/domain/footprint/footprint'
 /**
  * Core domain model of a parametric cabin.
  * Units: lengths in metres (…M), wall thickness in millimetres (…Mm), angles in degrees (…Deg).
@@ -191,6 +192,8 @@ export interface Staircase {
 
 /** A level owns architectural data; the roof and project identity belong to the building. */
 export interface BuildingFloor {
+  /** Non-rectangular footprint inside the width × depth bounding box; absent for a rectangle. */
+  footprint?: FootprintSpec
   walls?: DrawnWall[]
   furniture?: FurnitureItem[]
   partitions?: InteriorWall[]
@@ -218,6 +221,7 @@ export const CABIN_SCHEMA_VERSION = 3
 export interface CabinConfiguration {
   /** Optional only for in-memory legacy constructors. Parsed/saved designs are normalized. */
   building?: BuildingLevels
+  footprint?: FootprintSpec
   walls?: DrawnWall[]
   furniture?: FurnitureItem[]
   partitions?: InteriorWall[]

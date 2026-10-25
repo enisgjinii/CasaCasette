@@ -7,11 +7,11 @@ import { newId } from '@/lib/id'
 export const MAX_FLOORS = 3
 
 /** Extract only floor-owned data. No nested cabins, duplicate roofs or project identities. */
-export function floorData(config: Pick<CabinConfiguration, 'dimensions' | 'wallThicknessMm' | 'cornerJoint' | 'openings' | 'finishes' | 'extension' | 'partitions' | 'rooms' | 'furniture' | 'walls'>): Omit<BuildingFloor, 'id' | 'name' | 'visible' | 'slabThicknessM'> {
+export function floorData(config: Pick<CabinConfiguration, 'dimensions' | 'wallThicknessMm' | 'cornerJoint' | 'openings' | 'finishes' | 'extension' | 'partitions' | 'rooms' | 'furniture' | 'walls' | 'footprint'>): Omit<BuildingFloor, 'id' | 'name' | 'visible' | 'slabThicknessM'> {
   return {
     dimensions: config.dimensions, wallThicknessMm: config.wallThicknessMm,
     cornerJoint: config.cornerJoint, openings: config.openings,
-    finishes: config.finishes, extension: config.extension, partitions: config.partitions, rooms: config.rooms, furniture: config.furniture, walls: config.walls,
+    finishes: config.finishes, extension: config.extension, partitions: config.partitions, rooms: config.rooms, furniture: config.furniture, walls: config.walls, footprint: config.footprint,
   }
 }
 

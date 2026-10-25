@@ -60,7 +60,7 @@ export function SummaryCard({ compact }: { compact?: boolean }) {
         </div>
       )}
       <div className={cn('px-4 pb-4 pt-1', compact && !priceOpen && 'hidden')}>
-        {validation.issues.filter((i) => i.code.startsWith('building-')).map((i, index) => <p key={index} role={i.severity === 'error' ? 'alert' : 'status'} className={`mb-2 text-xs ${i.severity === 'error' ? 'text-danger' : 'text-warn'}`}>{t(`val.${i.code}` as TranslationKey)}</p>)}
+        {validation.issues.filter((i) => (i.code.startsWith('building-') || i.code.startsWith('footprint-'))).map((i, index) => <p key={index} role={i.severity === 'error' ? 'alert' : 'status'} className={`mb-2 text-xs ${i.severity === 'error' ? 'text-danger' : 'text-warn'}`}>{t(`val.${i.code}` as TranslationKey)}</p>)}
         {config.building && config.building.floors.length > 1 && priceOpen && <p className="mb-2 text-xs text-muted">{t('arch.priceScope')}</p>}
         {bad > 0 && <p role="alert" className="mb-2 text-xs font-bold text-danger">{t('sum.invalid')}</p>}
         {technicalReviewNeeded(config) && <p role="status" className="mb-2 text-xs text-warn">{t('wall.review')}</p>}

@@ -4,7 +4,8 @@ import { FLOOR_DECK_FALLBACK } from './constants'
 import type { CabinConfiguration, WallId } from '@/domain/cabin/types'
 import { WALL_IDS } from '@/domain/cabin/types'
 import { buildRoofSlabs } from '@/domain/geometry/roofs'
-import { buildWallModel } from '@/domain/geometry/wallModel'
+import { buildWallModel, type WallSegment } from '@/domain/geometry/wallModel'
+import { cabinFootprint, wallSegments } from '@/domain/footprint/segments'
 import { wallFrame } from '@/domain/geometry/walls'
 import type { ValidationReport } from '@/domain/validation/validate'
 import { buildSlabGeometry, buildWallGeometry } from './buildGeometry'
@@ -33,18 +34,20 @@ function useDisposable<T extends { dispose(): void }>(make: () => T, deps: unkno
   return value
 }
 
-function Wall({ config, wall, validation, selection, interactive, onSelect, onMoveOpening }: Omit<Props, 'showRoof'> & { wall: WallId }) {
+function Wall({ config, wall, segment, validation, selection, interactive, onSelect, onMoveOpening }: Omit<Props, 'showRoof'> & { wall: WallId; segment?: WallSegment }) {
   const [hover, setHover] = useState(false)
-  const wallOpeningsKey = JSON.stringify(config.openings.filter((o) => o.wall === wall))
+  const owner = segment ? segment.wall : wall
+  const wallOpeningsKey = JSON.stringify(config.openings.filter((o) => o.wall === owner))
+  const segmentKey = segment ? `${segment.key}:${segment.span.join()}:${segment.length}:${segment.uOffset}` : ''
   const { dimensions, wallThicknessMm, roof } = config
   const model = useMemo(
-    () => buildWallModel(config, wall),
+    () => buildWallModel(config, wall, segment),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dimensions, wallThicknessMm, roof, wallOpeningsKey, wall, config.flatCeiling],
+    [dimensions, wallThicknessMm, roof, wallOpeningsKey, wall, config.flatCeiling, segmentKey],
   )
   const geometry = useDisposable(() => buildWallGeometry(model), [model])
-  const frame = wallFrame(wall, dimensions.widthM, dimensions.depthM)
-  const selected = selection?.kind === 'wall' && selection.wall === wall
+  const frame = segment ?? wallFrame(wall, dimensions.widthM, dimensions.depthM)
+  const selected = Boolean(owner) && selection?.kind === 'wall' && selection.wall === owner
   const highlight = selected ? 'selected' : hover && interactive ? 'hover' : 'none'
 
   return (
@@ -58,7 +61,7 @@ function Wall({ config, wall, validation, selection, interactive, onSelect, onMo
             ? (e: ThreeEvent<MouseEvent>) => {
                 if (e.delta > 5) return
                 e.stopPropagation()
-                onSelect({ kind: 'wall', wall })
+                if (owner) onSelect({ kind: 'wall', wall: owner })
               }
             : undefined
         }
@@ -96,7 +99,7 @@ function Wall({ config, wall, validation, selection, interactive, onSelect, onMo
             invalid={Boolean(validation.openingIssues[hole.id])}
             interactive={interactive}
             onSelect={(id) => onSelect({ kind: 'opening', id })}
-            onDrag={(id, u0, v0) => onMoveOpening?.(id, u0, opening.kind === 'window' ? v0 : undefined)}
+            onDrag={(id, u0, v0) => onMoveOpening?.(id, u0 + (segment?.uOffset ?? 0), opening.kind === 'window' ? v0 : undefined)}
           />
         )
       })}
@@ -106,7 +109,7 @@ function Wall({ config, wall, validation, selection, interactive, onSelect, onMo
 
 function Roof({ config }: { config: CabinConfiguration }) {
   const { dimensions, roof } = config
-  const slabs = useMemo(() => buildRoofSlabs(config), [dimensions, roof]) // eslint-disable-line react-hooks/exhaustive-deps
+  const slabs = useMemo(() => buildRoofSlabs(config), [dimensions, roof, config.footprint]) // eslint-disable-line react-hooks/exhaustive-deps
   const geometries = useMemo(() => slabs.map(buildSlabGeometry), [slabs])
   useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries])
   const materials = useMemo(() => [roofMaterial(roof.covering), roofEdgeMaterial(roof.covering)], [roof.covering])
@@ -125,23 +128,31 @@ const GROUND_DROP_M = 0.24
 export function CabinModel({ config, validation, selection, showRoof, showBase = true, cutaway = false, interactive, onSelect, onMoveOpening }: Props) {
   const { widthM: W, depthM: D } = config.dimensions
   const ft = config.finishes.floorThicknessMm / 1000 || FLOOR_DECK_FALLBACK
+  const footprint = cabinFootprint(config)
+  // A rectangle is a single slab; footprints are tiled by their rectangle decomposition.
+  const slabs = footprint?.rects ?? [{ x0: -W / 2, x1: W / 2, z0: -D / 2, z1: D / 2 }]
+  const margin = 0.12
   return (
     <group>
-      {showBase && <mesh position={[0, -(ft + GROUND_DROP_M) / 2, 0]} material={platformMaterial()}>
-        <boxGeometry args={[W + 0.24, GROUND_DROP_M - ft, D + 0.24]} />
-      </mesh>}
-      {showBase && <mesh position={[0, -ft / 2, 0]} material={floorMaterial(config.finishes.woodTone)} receiveShadow>
-        <boxGeometry args={[W, ft, D]} />
-      </mesh>}
-      {!cutaway && WALL_IDS.map((wall) => (
-        <Wall key={wall} wall={wall} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
-      ))}
-      {!cutaway && (config.cornerJoint === 'protruding' ? <CornerLogEnds config={config} /> : <CornerPosts config={config} />)}
-      {config.extension && <ExtensionModel config={config} extension={config.extension} />}
+      {showBase && slabs.map((r, i) => <mesh key={`p${i}`} position={[(r.x0 + r.x1) / 2, -(ft + GROUND_DROP_M) / 2, (r.z0 + r.z1) / 2]} material={platformMaterial()}>
+        <boxGeometry args={[r.x1 - r.x0 + 2 * margin, GROUND_DROP_M - ft, r.z1 - r.z0 + 2 * margin]} />
+      </mesh>)}
+      {showBase && slabs.map((r, i) => <mesh key={`f${i}`} position={[(r.x0 + r.x1) / 2, -ft / 2, (r.z0 + r.z1) / 2]} material={floorMaterial(config.finishes.woodTone)} receiveShadow>
+        <boxGeometry args={[r.x1 - r.x0, ft, r.z1 - r.z0]} />
+      </mesh>)}
+      {!cutaway && (footprint
+        ? wallSegments(config).map((segment) => (
+          <Wall key={segment.key} wall={segment.wall ?? 'front'} segment={segment} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
+        ))
+        : WALL_IDS.map((wall) => (
+          <Wall key={wall} wall={wall} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
+        )))}
+      {!cutaway && !footprint && (config.cornerJoint === 'protruding' ? <CornerLogEnds config={config} /> : <CornerPosts config={config} />)}
+      {config.extension && !footprint && <ExtensionModel config={config} extension={config.extension} />}
       {showRoof && (
         <>
           <Roof config={config} />
-          <Purlins config={config} />
+          {!footprint && <Purlins config={config} />}
         </>
       )}
     </group>
