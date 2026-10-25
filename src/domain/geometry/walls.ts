@@ -46,6 +46,7 @@ export function wallSpan(cfg: CabinConfiguration, wall: WallId): [number, number
 /** Underside height of the roof plane(s) above the floor at plan position (x, z). */
 export function roofHeightAt(cfg: CabinConfiguration, x: number, z: number): number {
   const { widthM: W, depthM: D, wallHeightM: H } = cfg.dimensions
+  if (cfg.flatCeiling) return H
   const tan = Math.tan(cfg.roof.pitchDeg * DEG)
   if (cfg.roof.type === 'gable') return H + (W / 2 - Math.abs(x)) * tan
   switch (cfg.roof.highSide) {

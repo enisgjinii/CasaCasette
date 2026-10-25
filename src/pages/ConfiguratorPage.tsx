@@ -1,3 +1,4 @@
+import { FloorManager } from '@/components/editor/FloorManager'
 import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { CatalogDialog } from '@/components/catalog/CatalogDialog'
@@ -28,7 +29,7 @@ function isTyping(target: EventTarget | null): boolean {
 export default function ConfiguratorPage() {
   const est = useEstimate()
   const selection = useProjectStore((s) => s.selection)
-  const { select, load, moveOpening, reset, undo, redo, removeOpening, removeExtension } = useProjectStore()
+  const { select, load, moveOpening, reset, undo, redo, removeOpening, removeExtension, removePartition, removeStair } = useProjectStore()
   const viewer = useViewerStore()
   const wide = useMediaQuery('(min-width: 1024px)')
   const toast = viewer.toast
@@ -83,17 +84,26 @@ export default function ConfiguratorPage() {
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'extension') {
         e.preventDefault()
         removeExtension()
-      } else if (e.key === 'Escape') select(null)
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'partition') {
+        e.preventDefault(); removePartition(selection.id); select(null)
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'furniture') {
+        e.preventDefault(); useProjectStore.getState().removeFurniture(selection.id)
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'stair') {
+        e.preventDefault(); removeStair(selection.id); select(null)
+      } else if (e.key === 'Escape') { select(null); useViewerStore.getState().setPlanTool('select') }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [undo, redo, removeOpening, removeExtension, select, selection])
+  }, [undo, redo, removeOpening, removeExtension, removePartition, removeStair, select, selection])
 
+  const recoveryRequired = useProjectStore((s) => s.recoveryRequired)
   const panelOpen = viewer.inspectorOpen
 
   return (
     <div className="viewer-bg flex h-dvh flex-col overflow-hidden">
       <TopBar onMessage={setToast} onNew={() => setConfirmNew(true)} onOpenHub={(tab) => { setHubTab(tab); setHubOpen(true) }} />
+      {recoveryRequired && <p role="alert" className="bg-warn-soft px-4 py-2 text-sm text-warn">{t('floors.recovery')}</p>}
+      <FloorManager />
       <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
         <main className="relative min-h-0 min-w-0 flex-1" aria-label={viewer.mode === 'plan' ? t('plan.label') : t('view.label')}>
           <div className="absolute inset-0">
@@ -101,7 +111,11 @@ export default function ConfiguratorPage() {
               <PlanView />
             ) : (
               <Viewer3D
+                onReady={() => window.dispatchEvent(new Event('casa-scene-ready'))}
                 config={est.config}
+                cutaway={viewer.cutaway}
+                exploded={viewer.exploded}
+                isolatedFloorId={viewer.isolateFloor ? est.config.building?.activeFloorId : undefined}
                 selection={selection}
                 onSelect={select}
                 onMoveOpening={moveOpening}

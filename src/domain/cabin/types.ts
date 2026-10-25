@@ -122,9 +122,84 @@ export interface Accessories {
   installation: boolean
 }
 
-export const CABIN_SCHEMA_VERSION = 2
+export interface InteriorWall {
+  door?: { id: string; positionM: number; widthM: number; heightM: number }
+  id: string
+  /** Axis of a full-span orthogonal partition. Position measured from plan centre. */
+  axis: 'x' | 'z'
+  positionM: number
+  thicknessM: number
+}
+
+export interface Room {
+  id: string
+  name: string
+  material: 'wood' | 'tile' | 'concrete'
+  x0: number
+  x1: number
+  z0: number
+  z1: number
+}
+
+export interface FurnitureItem {
+  id: string
+  /** Key of the furniture catalog (domain/furniture/catalog.ts). */
+  kind: string
+  /** Centre of the footprint, plan metres from the floor centre. */
+  xM: number
+  zM: number
+  rotation: 0 | 90 | 180 | 270
+}
+
+export interface Staircase {
+  id: string
+  fromFloorId: string
+  toFloorId: string
+  type: 'straight' | 'l' | 'u'
+  xM: number
+  zM: number
+  rotation: 0 | 90 | 180 | 270
+  widthM: number
+  treadM: number
+  steps: number
+  landingM: number
+  railing: boolean
+  material: 'wood' | 'steel'
+}
+
+/** A level owns architectural data; the roof and project identity belong to the building. */
+export interface BuildingFloor {
+  furniture?: FurnitureItem[]
+  partitions?: InteriorWall[]
+  rooms?: Room[]
+  id: string
+  name: string
+  visible: boolean
+  slabThicknessM: number
+  dimensions: Dimensions
+  wallThicknessMm: WallThicknessMm
+  cornerJoint: CornerJoint
+  openings: Opening[]
+  finishes: Finishes
+  extension?: ExtensionConfig
+}
+
+export interface BuildingLevels {
+  stairs?: Staircase[]
+  activeFloorId: string
+  floors: BuildingFloor[]
+}
+
+export const CABIN_SCHEMA_VERSION = 3
 
 export interface CabinConfiguration {
+  /** Optional only for in-memory legacy constructors. Parsed/saved designs are normalized. */
+  building?: BuildingLevels
+  furniture?: FurnitureItem[]
+  partitions?: InteriorWall[]
+  rooms?: Room[]
+  /** Internal derived adapter: intermediate walls end at a flat ceiling. Never persisted. */
+  flatCeiling?: boolean
   schemaVersion: typeof CABIN_SCHEMA_VERSION
   id: string
   name: string

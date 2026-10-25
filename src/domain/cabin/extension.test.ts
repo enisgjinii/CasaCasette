@@ -92,6 +92,6 @@ describe('extension', () => {
     const v1 = { ...cfg, schemaVersion: 1, extension: undefined }
     const parsed = parseCabinConfig(v1)
     expect(parsed.ok).toBe(true)
-    if (parsed.ok) expect(parsed.value.schemaVersion).toBe(2)
+    if (parsed.ok) expect(parsed.value.schemaVersion).toBe(3)
   })
 })

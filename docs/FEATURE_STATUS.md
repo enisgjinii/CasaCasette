@@ -28,4 +28,12 @@
 - Real manufacturer rules, limits and prices.
 - Licensed CasaCasette assets and official brand assets.
 - Real backend for quote submission and protected admin authentication.
-- Stairs, furniture, multi-floor, IFC export and free-form footprints.
+- IFC export and free-form footprints.
+
+## V3 multi-floor status (branch `codex/multi-floor-v3`)
+
+Implemented: up to 3 floors (add/duplicate/remove/rename/visibility), per-floor plan editing, stacked 3D with slabs and roof on the top floor, straight/L/U stairs with slab cutouts, interior partitions and rooms, cutaway, floor isolation, exploded view (presentation-only), legacy single-floor migration.
+
+Furniture: 15-item catalog (living, bedroom, kitchen, bathroom) as labelled procedural placeholder blocks, per-floor, place/drag/rotate/duplicate/remove, room derived from position, persisted, pricing-neutral. Not licensed 3D models.
+
+Not implemented yet: free wall-drawing tool, L/T/U footprints, first-person walkthrough, extra camera modes (interior), day/evening scene modes, multi-page concept PDF export.

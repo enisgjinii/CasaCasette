@@ -1,3 +1,5 @@
+import { totalHeight } from '@/domain/geometry/roofs'
+import { FloorProperties } from './FloorManager'
 import { AlertTriangle } from 'lucide-react'
 import { SliderRow } from '@/components/ui/SliderRow'
 import { Segmented } from '@/components/ui/Segmented'
@@ -14,8 +16,9 @@ const COVERING_SWATCH = { timber: '#e0b27c', 'shingles-red': '#8a3b2c', 'shingle
 const cm = (m: number) => Math.round(m * 100)
 
 export function StructureTab() {
-  const { config, quantities } = useEstimate()
+  const { config } = useEstimate()
   const { setName, setDimension, setWallThickness, setCornerJoint, setRoof, setRidgeHeight } = useProjectStore()
+  const notice = useProjectStore((s) => s.notice)
   const d = config.dimensions
   const roof = config.roof
   const ridge = ridgeRange(config)
@@ -23,6 +26,7 @@ export function StructureTab() {
 
   return (
     <>
+      {notice && <p role="status" className="mb-3 rounded-xl bg-warn-soft px-3 py-2 text-xs text-warn">{t(notice.key)}</p>}
       <Group title={t('group.project')}>
         <Row>
           <label className="flex items-center justify-between gap-3 text-sm">
@@ -37,6 +41,7 @@ export function StructureTab() {
         </Row>
       </Group>
 
+      <FloorProperties />
       <Group title={t('group.dimensions')}>
         <SliderRow label={t('dim.width')} unit="cm" min={cm(L.widthM.min)} max={cm(L.widthM.max)} step={5} value={cm(d.widthM)} onChange={(v) => setDimension('widthM', v / 100)} />
         <SliderRow label={t('dim.depth')} unit="cm" min={cm(L.depthM.min)} max={cm(L.depthM.max)} step={5} value={cm(d.depthM)} onChange={(v) => setDimension('depthM', v / 100)} />
@@ -70,7 +75,7 @@ export function StructureTab() {
           </Row>
         )}
         <SliderRow label={t('row.pitch')} unit="°" min={ROOF_LIMITS.pitchDeg.min} max={ROOF_LIMITS.pitchDeg.max} step={1} value={roof.pitchDeg} onChange={(v) => setRoof({ pitchDeg: v })} />
-        <SliderRow label={t('row.ridge')} unit="cm" min={Math.ceil(ridge.min * 100)} max={Math.floor(ridge.max * 100)} step={5} value={cm(quantities.totalHeightM)} onChange={(v) => setRidgeHeight(v / 100)} />
+        <SliderRow label={t('row.ridge')} unit="cm" min={Math.ceil(ridge.min * 100)} max={Math.floor(ridge.max * 100)} step={5} value={cm(totalHeight(config))} onChange={(v) => setRidgeHeight(v / 100)} />
         <SliderRow label={t('row.overhang')} unit="cm" min={cm(ROOF_LIMITS.overhangM.min)} max={cm(ROOF_LIMITS.overhangM.max)} step={5} value={cm(roof.overhangM)} onChange={(v) => setRoof({ overhangM: v / 100 })} />
         <ChoiceList label={t('roof.covering')} value={roof.covering} onChange={(covering) => setRoof({ covering })} options={ROOF_COVERINGS.map((c) => ({ value: c, label: t(`roof.${c}`), swatch: COVERING_SWATCH[c] }))} />
       </Group>

@@ -1,3 +1,4 @@
+import { projectFloor } from '@/domain/building/levels'
 import { describe, expect, it } from 'vitest'
 import { makeConfig, win, door } from '@/tests/helpers'
 import { validateConfiguration, technicalReviewNeeded } from './validate'
@@ -129,7 +130,7 @@ describe('serialization', () => {
     const cfg = createDefaultConfig()
     const res = deserializeCabinConfig(serializeCabinConfig(cfg))
     expect(res.ok).toBe(true)
-    if (res.ok) expect(res.value).toEqual(cfg)
+    if (res.ok) expect(res.value).toEqual(projectFloor(cfg))
   })
 
   it('rejects corrupted, malicious or malformed payloads', () => {

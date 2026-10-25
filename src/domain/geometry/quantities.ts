@@ -1,3 +1,5 @@
+import { cutSlab, rectArea, stairGeometry } from '@/domain/building/stairs'
+import { floorConfig, floorPlacements } from '@/domain/building/levels'
 import type { CabinConfiguration, OpeningVariant, WallId } from '@/domain/cabin/types'
 import { WALL_IDS } from '@/domain/cabin/types'
 import { gutterLength, roofRise, roofSurfaceArea, totalHeight } from './roofs'
@@ -13,6 +15,10 @@ export interface WallQuantities {
 }
 
 export interface CabinQuantities {
+  floorDeckAreaM2?: number
+  partitionVolumeM3?: number
+  stairTimberAreaM2?: number
+  intermediateSlabVolumeM3?: number
   perimeterM: number
   floorAreaM2: number
   walls: Record<WallId, WallQuantities>
@@ -33,6 +39,28 @@ export interface CabinQuantities {
 
 /** Derived material quantities. Pure and deterministic. */
 export function calculateQuantities(cfg: CabinConfiguration): CabinQuantities {
+  if (cfg.building && cfg.building.floors.length > 1) {
+    const placements = floorPlacements(cfg)
+    const parts = placements.map(({ floor, topmost }) => calculateQuantities(floorConfig(cfg, floor, topmost)))
+    const top = parts.at(-1)!
+    const sum = (key: 'perimeterM' | 'floorAreaM2' | 'grossWallAreaM2' | 'openingsAreaM2' | 'netWallAreaM2' | 'wallVolumeM3' | 'doorCount' | 'windowCount' | 'openingCount') => parts.reduce((s, q) => s + q[key], 0)
+    const openingsByVariant: CabinQuantities['openingsByVariant'] = {}
+    for (const part of parts) for (const [key, value] of Object.entries(part.openingsByVariant)) {
+      const existing = openingsByVariant[key] ??= { count: 0, areaM2: 0 }
+      existing.count += value.count
+      existing.areaM2 += value.areaM2
+    }
+    const intermediateSlabVolumeM3 = placements.slice(1).reduce((sum, { floor }) => {
+      const holes = (cfg.building!.stairs ?? []).filter((s) => s.toFloorId === floor.id).map((s) => stairGeometry(cfg, s)).filter((g) => !g.errors.length).map((g) => g.opening)
+      const pieces = cutSlab({ x0: -floor.dimensions.widthM / 2, x1: floor.dimensions.widthM / 2, z0: -floor.dimensions.depthM / 2, z1: floor.dimensions.depthM / 2 }, holes)
+      return sum + pieces.reduce((s, r) => s + rectArea(r), 0) * floor.slabThicknessM
+    }, 0)
+    return { ...top, intermediateSlabVolumeM3, partitionVolumeM3: parts.reduce((s, q) => s + (q.partitionVolumeM3 ?? 0), 0), perimeterM: sum('perimeterM'), floorAreaM2: sum('floorAreaM2'),
+      grossWallAreaM2: sum('grossWallAreaM2'), openingsAreaM2: sum('openingsAreaM2'), netWallAreaM2: sum('netWallAreaM2'),
+      wallVolumeM3: sum('wallVolumeM3'), doorCount: sum('doorCount'), windowCount: sum('windowCount'), openingCount: sum('openingCount'),
+      totalHeightM: placements.at(-1)!.elevationM + top.totalHeightM, openingsByVariant,
+    }
+  }
   const { widthM: W, depthM: D } = cfg.dimensions
   const walls = {} as Record<WallId, WallQuantities>
   for (const wall of WALL_IDS) {
@@ -61,6 +89,11 @@ export function calculateQuantities(cfg: CabinConfiguration): CabinQuantities {
   const extension = cfg.extension ? extensionQuantities(cfg, cfg.extension) : undefined
 
   return {
+    partitionVolumeM3: (cfg.partitions ?? []).reduce((sum, p) => {
+      const span = (p.axis === 'x' ? D : W) - 2 * cfg.wallThicknessMm / 1000
+      const crosses = (cfg.partitions ?? []).filter((o) => o.axis !== p.axis).reduce((s, o) => s + o.thicknessM, 0)
+      return sum + Math.max(0, (span - crosses / 2) * p.thicknessM * cfg.dimensions.wallHeightM - (p.door ? p.door.widthM * p.door.heightM * p.thicknessM : 0))
+    }, 0),
     perimeterM: 2 * (W + D),
     floorAreaM2: W * D,
     walls,

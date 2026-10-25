@@ -26,6 +26,7 @@ interface Props {
 }
 
 const DIRS: Record<ViewPreset, THREE.Vector3> = {
+  top: new THREE.Vector3(0, 1, 0.0001).normalize(),
   iso: new THREE.Vector3(0.78, 0.5, 1).normalize(),
   front: new THREE.Vector3(0, 0.12, 1).normalize(),
   back: new THREE.Vector3(0, 0.12, -1).normalize(),

@@ -1,3 +1,6 @@
+import { floorConfig, floorPlacements, levelsOf } from '@/domain/building/levels'
+import { stairGeometry } from '@/domain/building/stairs'
+import { roomArea } from '@/domain/building/rooms'
 import { DIMENSION_LIMITS, EXTENSION_LIMITS, OPENING_LIMITS, OPENING_RULES, ROOF_LIMITS, TECHNICAL_REVIEW_THRESHOLDS } from '@/data/limits'
 import type { CabinConfiguration, ExtensionConfig, Opening, WallId } from '@/domain/cabin/types'
 import { WALL_IDS } from '@/domain/cabin/types'
@@ -6,6 +9,12 @@ import { minTopOver, wallLength, wallTopProfile } from '@/domain/geometry/walls'
 export type IssueSeverity = 'error' | 'warning'
 
 export type IssueCode =
+  | 'building-stair'
+  | 'building-connection'
+  | 'building-footprint'
+  | 'building-partition'
+  | 'building-room'
+  | 'building-engineering'
   | 'dimension-range'
   | 'pitch-range'
   | 'overhang-range'
@@ -25,6 +34,7 @@ export type IssueCode =
   | 'too-many-openings'
 
 export interface Issue {
+  floorId?: string
   code: IssueCode
   severity: IssueSeverity
   /** Values for message interpolation. */
@@ -139,7 +149,7 @@ export function validateExtension(cfg: CabinConfiguration, ext: ExtensionConfig)
   return issues
 }
 
-export function validateConfiguration(cfg: CabinConfiguration): ValidationReport {
+function validateFloorConfiguration(cfg: CabinConfiguration): ValidationReport {
   const issues: Issue[] = []
   const d = cfg.dimensions
   const dl = DIMENSION_LIMITS
@@ -172,6 +182,35 @@ export function validateConfiguration(cfg: CabinConfiguration): ValidationReport
       issues.push(...list)
     }
   }
+  return { valid: !issues.some((i) => i.severity === 'error'), issues, openingIssues }
+}
+
+export function validateConfiguration(cfg: CabinConfiguration): ValidationReport {
+  if (!cfg.building) return validateFloorConfiguration(cfg)
+  const building = levelsOf(cfg)
+  const placements = floorPlacements(cfg)
+  const issues: Issue[] = []
+  const openingIssues: Record<string, Issue[]> = {}
+  for (const [index, { floor, topmost }] of placements.entries()) {
+    const report = validateFloorConfiguration(floorConfig(cfg, floor, topmost))
+    issues.push(...report.issues.map((i) => ({ ...i, floorId: floor.id })))
+    Object.assign(openingIssues, report.openingIssues)
+    const below = building.floors[index - 1]
+    if (below && (floor.dimensions.widthM !== below.dimensions.widthM || floor.dimensions.depthM !== below.dimensions.depthM)) issues.push({ code: 'building-footprint', severity: 'error', floorId: floor.id })
+    if (index > 0 && !building.stairs?.some((s) => s.toFloorId === floor.id && s.fromFloorId === below?.id)) issues.push({ code: 'building-connection', severity: 'warning', floorId: floor.id })
+    for (const p of floor.partitions ?? []) {
+      if (p.door && (p.door.heightM > floor.dimensions.wallHeightM - 0.1 || floor.partitions?.some((other) => other.axis !== p.axis && Math.abs(other.positionM - p.door!.positionM) < (p.door!.widthM + other.thicknessM) / 2))) issues.push({ code: 'building-partition', severity: 'error', floorId: floor.id })
+      const span = p.axis === 'x' ? floor.dimensions.widthM : floor.dimensions.depthM
+      if (Math.abs(p.positionM) + p.thicknessM / 2 >= span / 2 - floor.wallThicknessMm / 1000 || floor.partitions?.some((o) => o.id !== p.id && o.axis === p.axis && Math.abs(p.positionM - o.positionM) < (p.thicknessM + o.thicknessM) / 2)) issues.push({ code: 'building-partition', severity: 'error', floorId: floor.id })
+    }
+    if (floor.rooms?.some((r) => roomArea(r) <= 0 || r.x0 < -floor.dimensions.widthM / 2 || r.x1 > floor.dimensions.widthM / 2 || r.z0 < -floor.dimensions.depthM / 2 || r.z1 > floor.dimensions.depthM / 2)) issues.push({ code: 'building-room', severity: 'error', floorId: floor.id })
+    if (index > 0 && floor.extension) issues.push({ code: 'building-engineering', severity: 'warning', floorId: floor.id })
+  }
+  for (const stair of building.stairs ?? []) {
+    const g = stairGeometry(cfg, stair)
+    if (g.errors.length) issues.push({ code: 'building-stair', severity: 'error', floorId: stair.fromFloorId })
+  }
+  if (placements.length > 1) issues.push({ code: 'building-engineering', severity: 'warning' })
   return { valid: !issues.some((i) => i.severity === 'error'), issues, openingIssues }
 }
 

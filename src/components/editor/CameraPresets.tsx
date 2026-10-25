@@ -16,6 +16,7 @@ export function CameraPresets() {
         className="[&>div]:bg-transparent"
         options={[
           { value: 'iso', label: t('cam.iso') },
+          { value: 'top', label: t('arch.top') },
           { value: 'front', label: t('cam.front') },
           { value: 'back', label: t('cam.back') },
           { value: 'left', label: t('cam.left') },

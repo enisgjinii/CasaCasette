@@ -1,3 +1,6 @@
+import { furnitureDefinition } from '@/domain/furniture/catalog'
+import { levelsOf } from '@/domain/building/levels'
+import { roomDeckArea, roomLabelPoint, stairGeometry } from '@/domain/building/stairs'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { DIMENSION_LIMITS } from '@/data/limits'
 import { isKnownVariant, openingLabel, presetOf } from '@/data/openingCatalog'
@@ -35,6 +38,9 @@ type Drag =
   | { type: 'pan'; sx: number; sy: number; vp: PlanViewport; moved: boolean }
   | { type: 'pinch'; dist: number; vp: PlanViewport }
   | { type: 'edge'; side: Side; sx: number; sy: number; vp: PlanViewport; w0: number; d0: number }
+  | { type: 'stair'; id: string; dx: number; dz: number }
+  | { type: 'partition'; id: string; axis: 'x' | 'z'; delta: number }
+  | { type: 'furniture'; id: string; dx: number; dz: number }
   | { type: 'opening'; id: string; grabU: number }
   | { type: 'extension'; mode: ExtensionEditMode; startU: number; startD: number; ext: ExtensionConfig }
 
@@ -54,10 +60,10 @@ const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, s))
 
 /** 2D floor-plan editor: resize by dragging the edges or editing the dimensions, drag openings along (and between) walls. */
 export function PlanView() {
-  const { config, quantities, validation } = useEstimate()
+  const { config, validation } = useEstimate()
   const selection = useProjectStore((s) => s.selection)
-  const { select, setDimension, moveOpening, addOpeningAt, updateExtension } = useProjectStore()
-  const { planViewport: stored, setPlanViewport, zoom, showGrid, showDimensions } = useViewerStore()
+  const { select, setDimension, moveOpening, addOpeningAt, updateExtension, addPartition, updateStair, updatePartition, moveFurniture } = useProjectStore()
+  const { planViewport: stored, setPlanViewport, zoom, showGrid, showDimensions, planTool } = useViewerStore()
 
   const wrapRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
@@ -121,11 +127,11 @@ export function PlanView() {
   // be much larger than the cabin, and the stored viewport belongs to the previous design.
   const fittedKey = useRef('')
   useEffect(() => {
-    const key = `${config.id}:${config.extension ? 'ext' : 'plain'}`
+    const key = `${config.id}:${config.building?.activeFloorId}:${config.extension ? 'ext' : 'plain'}:${size.w}x${size.h}`
     if (fittedKey.current === key || size.w === 0) return
     fittedKey.current = key
     setPlanViewport(fit())
-  }, [config.id, config.extension, fit, setPlanViewport, size.w])
+  }, [config.id, config.building?.activeFloorId, config.extension, fit, setPlanViewport, size.w, size.h])
 
   const current = useRef(vp)
   current.current = vp
@@ -161,6 +167,11 @@ export function PlanView() {
   const capture = (e: React.PointerEvent) => svgRef.current?.setPointerCapture(e.pointerId)
 
   const onBackgroundDown = (e: React.PointerEvent) => {
+    if (planTool !== 'select') {
+      const [x, z] = toPlan(e.clientX, e.clientY)
+      addPartition(planTool === 'partition-x' ? 'x' : 'z', planTool === 'partition-x' ? x - config.dimensions.widthM / 2 : z - config.dimensions.depthM / 2)
+      return
+    }
     capture(e)
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (pointers.current.size === 2) {
@@ -206,6 +217,14 @@ export function PlanView() {
           setPlanViewport({ ...d.vp, y: d.vp.y + (d.d0 - applied) * CM * d.vp.s })
         }
       }
+    } else if (d.type === 'furniture') {
+      const [px, pz] = toPlan(e.clientX, e.clientY)
+      moveFurniture(d.id, px - config.dimensions.widthM / 2 - d.dx, pz - config.dimensions.depthM / 2 - d.dz)
+    } else if (d.type === 'stair' || d.type === 'partition') {
+      const [px, pz] = toPlan(e.clientX, e.clientY)
+      const x = px - config.dimensions.widthM / 2, z = pz - config.dimensions.depthM / 2
+      if (d.type === 'stair') updateStair(d.id, { xM: Math.round((x - d.dx) * 10) / 10, zM: Math.round((z - d.dz) * 10) / 10 })
+      else updatePartition(d.id, { positionM: Math.round(((d.axis === 'x' ? x : z) - d.delta) * 10) / 10 })
     } else if (d.type === 'extension') {
       const cfg = useProjectStore.getState().config
       const [x, y] = toPlan(e.clientX, e.clientY)
@@ -298,7 +317,7 @@ export function PlanView() {
   const px = (n: number) => n / vp.s
   const stroke = { vectorEffect: 'non-scaling-stroke' as const }
   const issues = validation.openingIssues
-  const areaM2 = quantities.floorAreaM2
+  const areaM2 = config.dimensions.widthM * config.dimensions.depthM
   const interiorW = W - 2 * wallCm
   const interiorD = D - 2 * wallCm
 
@@ -432,6 +451,42 @@ export function PlanView() {
             <text x={W / 2} y={D / 2 + px(8)} fontSize={px(10)} fill="#333">
               {t('plan.floorNote', { mm: config.finishes.floorThicknessMm })}
             </text>
+          </g>
+
+          <g transform={`translate(${W / 2} ${D / 2}) scale(100)`}>
+            {(config.rooms ?? []).map((r, i) => <g key={r.id} onPointerDown={(e) => { if (planTool !== 'select') return; e.stopPropagation(); select({ kind: 'room', id: r.id }) }}>
+              <rect x={r.x0} y={r.z0} width={Math.max(0, r.x1 - r.x0)} height={Math.max(0, r.z1 - r.z0)} fill={r.material === 'tile' ? '#d8d6cf' : r.material === 'concrete' ? '#aaa9a3' : '#e5c89b'} fillOpacity={0.85} />
+              <text x={roomLabelPoint(config, levelsOf(config).activeFloorId, r)[0]} y={roomLabelPoint(config, levelsOf(config).activeFloorId, r)[1]} fontSize={0.13} textAnchor="middle" fill="#333" pointerEvents="none">{r.name || `${t('arch.room')} ${i + 1}`} · {roomDeckArea(config, levelsOf(config).activeFloorId, r).toFixed(2)} m²</text>
+            </g>)}
+            {(config.partitions ?? []).map((p) => <line key={p.id}
+              x1={p.axis === 'x' ? p.positionM : -W / 200 + wallCm / 100} x2={p.axis === 'x' ? p.positionM : W / 200 - wallCm / 100}
+              y1={p.axis === 'z' ? p.positionM : -D / 200 + wallCm / 100} y2={p.axis === 'z' ? p.positionM : D / 200 - wallCm / 100}
+              stroke={selection?.kind === 'partition' && selection.id === p.id ? SELECT : '#777'} strokeWidth={p.thicknessM}
+              onPointerDown={(e) => { if (planTool !== 'select') return; e.stopPropagation(); capture(e); select({ kind: 'partition', id: p.id }); const [x, z] = toPlan(e.clientX, e.clientY); drag.current = { type: 'partition', id: p.id, axis: p.axis, delta: (p.axis === 'x' ? x - W / 200 : z - D / 200) - p.positionM } }} />)}
+            {(config.partitions ?? []).filter((p) => p.door).map((p) => {
+              const door = p.door!
+              return <g key={`${p.id}:door`} transform={`translate(${p.axis === 'x' ? p.positionM : door.positionM} ${p.axis === 'x' ? door.positionM : p.positionM}) rotate(${p.axis === 'x' ? 90 : 0})`} pointerEvents="none">
+                <rect x={-door.widthM / 2} y={-p.thicknessM / 2 - 0.01} width={door.widthM} height={p.thicknessM + 0.02} fill="#eee6d7" />
+                <path d={`M ${-door.widthM / 2} 0 v ${door.widthM} M ${-door.widthM / 2} ${door.widthM} A ${door.widthM} ${door.widthM} 0 0 0 ${door.widthM / 2} 0`} fill="none" stroke="#555" strokeWidth={0.015} />
+              </g>
+            })}
+            {(config.furniture ?? []).map((item) => {
+              const def = furnitureDefinition(item.kind)
+              if (!def) return null
+              const on = selection?.kind === 'furniture' && selection.id === item.id
+              return <g key={item.id} transform={`translate(${item.xM} ${item.zM}) rotate(${item.rotation})`}
+                onPointerDown={(e) => { if (planTool !== 'select') return; e.stopPropagation(); capture(e); select({ kind: 'furniture', id: item.id }); const [x, z] = toPlan(e.clientX, e.clientY); drag.current = { type: 'furniture', id: item.id, dx: x - W / 200 - item.xM, dz: z - D / 200 - item.zM } }}>
+                <rect x={-def.widthM / 2} y={-def.depthM / 2} width={def.widthM} height={def.depthM} rx={0.03} fill={def.color} fillOpacity={0.9} stroke={on ? SELECT : '#555'} strokeWidth={on ? 0.04 : 0.012} />
+                <text y={0.04} fontSize={0.12} textAnchor="middle" fill="#222" pointerEvents="none" transform={`rotate(${-item.rotation})`}>{t(`furniture.${item.kind}` as never)}</text>
+              </g>
+            })}
+            {(levelsOf(config).stairs ?? []).filter((s) => s.fromFloorId === levelsOf(config).activeFloorId || s.toFloorId === levelsOf(config).activeFloorId).map((stair) => {
+              const geometry = stairGeometry(config, stair)
+              return <g key={stair.id} onPointerDown={(e) => { e.stopPropagation(); capture(e); select({ kind: 'stair', id: stair.id }); const [x, z] = toPlan(e.clientX, e.clientY); drag.current = { type: 'stair', id: stair.id, dx: x - W / 200 - stair.xM, dz: z - D / 200 - stair.zM } }}>
+                <rect x={geometry.opening.x0} y={geometry.opening.z0} width={geometry.opening.x1 - geometry.opening.x0} height={geometry.opening.z1 - geometry.opening.z0} fill="white" fillOpacity={0.8} stroke={geometry.errors.length ? INVALID : SELECT} strokeWidth={0.02} strokeDasharray="0.08 0.05" />
+                {geometry.boxes.map((b, i) => <rect key={i} x={b.x0} y={b.z0} width={b.x1 - b.x0} height={b.z1 - b.z0} fill="#b99a70" fillOpacity={0.65} stroke="#555" strokeWidth={0.012} />)}
+              </g>
+            })}
           </g>
 
           {/* walls */}
@@ -673,6 +728,7 @@ export function PlanView() {
         </g>
       </svg>
 
+      {planTool !== 'select' && <p role="status" className="glass pointer-events-none absolute left-3 top-3 rounded-xl px-3 py-2 text-xs">{t('arch.planTool')}</p>}
       <p className="pointer-events-none absolute bottom-6 right-[76px] text-[11px] text-faint">{t('plan.unit')}</p>
 
       {feedback?.kind === 'reject' && (

@@ -19,6 +19,8 @@ interface Props {
   validation: ValidationReport
   selection: Selection
   showRoof: boolean
+  showBase?: boolean
+  cutaway?: boolean
   interactive: boolean
   onSelect(selection: Selection): void
   onMoveOpening?(id: string, offsetM: number, sillHeightM?: number): void
@@ -38,7 +40,7 @@ function Wall({ config, wall, validation, selection, interactive, onSelect, onMo
   const model = useMemo(
     () => buildWallModel(config, wall),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dimensions, wallThicknessMm, roof, wallOpeningsKey, wall],
+    [dimensions, wallThicknessMm, roof, wallOpeningsKey, wall, config.flatCeiling],
   )
   const geometry = useDisposable(() => buildWallGeometry(model), [model])
   const frame = wallFrame(wall, dimensions.widthM, dimensions.depthM)
@@ -120,21 +122,21 @@ function Roof({ config }: { config: CabinConfiguration }) {
 /** The platform reaches down to the ground plane so the cabin never looks like it floats. */
 const GROUND_DROP_M = 0.24
 
-export function CabinModel({ config, validation, selection, showRoof, interactive, onSelect, onMoveOpening }: Props) {
+export function CabinModel({ config, validation, selection, showRoof, showBase = true, cutaway = false, interactive, onSelect, onMoveOpening }: Props) {
   const { widthM: W, depthM: D } = config.dimensions
   const ft = config.finishes.floorThicknessMm / 1000 || FLOOR_DECK_FALLBACK
   return (
     <group>
-      <mesh position={[0, -(ft + GROUND_DROP_M) / 2, 0]} material={platformMaterial()}>
+      {showBase && <mesh position={[0, -(ft + GROUND_DROP_M) / 2, 0]} material={platformMaterial()}>
         <boxGeometry args={[W + 0.24, GROUND_DROP_M - ft, D + 0.24]} />
-      </mesh>
-      <mesh position={[0, -ft / 2, 0]} material={floorMaterial(config.finishes.woodTone)} receiveShadow>
+      </mesh>}
+      {showBase && <mesh position={[0, -ft / 2, 0]} material={floorMaterial(config.finishes.woodTone)} receiveShadow>
         <boxGeometry args={[W, ft, D]} />
-      </mesh>
-      {WALL_IDS.map((wall) => (
+      </mesh>}
+      {!cutaway && WALL_IDS.map((wall) => (
         <Wall key={wall} wall={wall} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
       ))}
-      {config.cornerJoint === 'protruding' ? <CornerLogEnds config={config} /> : <CornerPosts config={config} />}
+      {!cutaway && (config.cornerJoint === 'protruding' ? <CornerLogEnds config={config} /> : <CornerPosts config={config} />)}
       {config.extension && <ExtensionModel config={config} extension={config.extension} />}
       {showRoof && (
         <>

@@ -1,3 +1,6 @@
+import { levelsOf } from '@/domain/building/levels'
+import { downloadFloorPlan } from '@/lib/downloadPlan'
+import { floorLabel } from './FloorManager'
 import { Download, Ellipsis, FileCheck2, FilePlus2, FolderKanban, FolderOpen, Home, Image, LayoutTemplate, Link2, Printer, Redo2, Save, Tags, Undo2 } from 'lucide-react'
 import { useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -29,7 +32,9 @@ export function TopBar({ onMessage, onNew, onOpenHub }: { onMessage(text: string
   const fileRef = useRef<HTMLInputElement>(null)
 
   const share = async () => {
-    const url = `${location.origin}/configurator${encodeShareHash(config)}`
+    const hash = encodeShareHash(config)
+    if (hash.length > 20_003) { onMessage(t('arch.shareLimit')); return }
+    const url = `${location.origin}/configurator${hash}`
     try {
       await navigator.clipboard.writeText(url)
       onMessage(t('toolbar.shared'))
@@ -44,9 +49,10 @@ export function TopBar({ onMessage, onNew, onOpenHub }: { onMessage(text: string
     else onMessage(t('toolbar.fileInvalid', { error: res.error }))
   }
   const exportPng = () => {
-    if (viewer.mode !== '3d') viewer.setView('iso')
-    // Give the 3D scene a moment to mount before capturing.
-    setTimeout(() => (downloadScenePng(config.name) ? undefined : onMessage(t('exp.fail'))), viewer.mode === '3d' ? 0 : 1800)
+    const finish = () => { if (!downloadScenePng(config.name)) onMessage(t('exp.fail')) }
+    if (viewer.mode === '3d') { finish(); return }
+    window.addEventListener('casa-scene-ready', finish, { once: true })
+    viewer.setView('iso')
   }
 
   return (
@@ -65,7 +71,7 @@ export function TopBar({ onMessage, onNew, onOpenHub }: { onMessage(text: string
         size="sm"
         value={viewer.mode}
         onChange={viewer.setMode}
-        className="w-[170px]"
+        className="w-[140px] sm:w-[170px]"
         options={[{ value: 'plan', label: t('mode.plan') }, { value: '3d', label: t('mode.3d') }]}
       />
 
@@ -80,10 +86,16 @@ export function TopBar({ onMessage, onNew, onOpenHub }: { onMessage(text: string
           <MenuContent align="end">
             <MenuItem icon={<FilePlus2 size={16} />} onSelect={onNew}>{t('proj.new')}</MenuItem>
             <MenuItem icon={<FolderOpen size={16} />} onSelect={() => fileRef.current?.click()}>{t('proj.open')}</MenuItem>
-            <MenuItem icon={<Save size={16} />} onSelect={() => { save(); saveToLibrary(config); onMessage(t('bar.savedToast')) }}>{t('bar.save')}</MenuItem>
+            <MenuItem icon={<Save size={16} />} onSelect={() => { if (save() && saveToLibrary(config)) onMessage(t('bar.savedToast')); else onMessage(t('proj.storageError')) }}>{t('bar.save')}</MenuItem>
             <MenuItem icon={<FolderKanban size={16} />} onSelect={() => onOpenHub('projects')}>{t('hub.projects')}</MenuItem>
             <MenuItem icon={<LayoutTemplate size={16} />} onSelect={() => onOpenHub('templates')}>{t('hub.templates')}</MenuItem>
             <MenuSeparator />
+            <MenuItem icon={<Image size={16} />} onSelect={() => {
+              const building = levelsOf(config)
+              const index = building.floors.findIndex((f) => f.id === building.activeFloorId)
+              const floor = building.floors[index]!
+              void downloadFloorPlan(config, floor, floorLabel(floor.name, index), t('arch.concept')).catch(() => onMessage(t('exp.fail')))
+            }}>{t('arch.exportPlan')}</MenuItem>
             <MenuItem icon={<Image size={16} />} onSelect={exportPng}>{t('exp.png')}</MenuItem>
             <MenuItem icon={<Printer size={16} />} onSelect={() => navigate('/preventivo?print=1')}>{t('exp.pdf')}</MenuItem>
             <MenuItem icon={<Download size={16} />} onSelect={() => downloadProject(config)}>{t('proj.download')}</MenuItem>

@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { FURNITURE_KINDS } from '@/domain/furniture/catalog'
+import { projectFloor } from '@/domain/building/levels'
 import { MAX_NAME_LENGTH, OPENING_RULES } from '@/data/limits'
 import { isKnownVariant } from '@/data/openingCatalog'
 import {
@@ -61,6 +63,26 @@ const extensionSchema = z.object({
   finishId: z.string().max(64).optional(),
 })
 
+const partitionSchema = z.object({
+  door: z.object({ id: z.string().min(1).max(64), positionM: finite(-15, 15), widthM: finite(0.6, 1.2), heightM: finite(1.8, 2.4) }).optional(),
+  id: z.string().min(1).max(64), axis: z.enum(['x', 'z']), positionM: finite(-15, 15), thicknessM: finite(0.04, 0.3),
+})
+const roomSchema = z.object({
+  id: z.string().min(1).max(300), name: z.string().max(80), material: z.enum(['wood', 'tile', 'concrete']),
+  x0: finite(-15, 15), x1: finite(-15, 15), z0: finite(-15, 15), z1: finite(-15, 15),
+}).refine((r) => r.x1 > r.x0 && r.z1 > r.z0, 'Confini stanza non validi')
+const furnitureSchema = z.object({
+  id: z.string().min(1).max(64), kind: z.enum(FURNITURE_KINDS),
+  xM: finite(-15, 15), zM: finite(-15, 15),
+  rotation: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),
+})
+const stairSchema = z.object({
+  id: z.string().min(1).max(64), fromFloorId: z.string().min(1).max(80), toFloorId: z.string().min(1).max(80),
+  type: z.enum(['straight', 'l', 'u']), xM: finite(-15, 15), zM: finite(-15, 15), rotation: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),
+  widthM: finite(0.6, 1.5), treadM: finite(0.2, 0.4), steps: z.number().int().min(8).max(30), landingM: finite(0.6, 2),
+  railing: z.boolean(), material: z.enum(['wood', 'steel']),
+})
+
 const cabinConfigBaseSchema = z.object({
   schemaVersion: z.literal(CABIN_SCHEMA_VERSION),
   id: z.string().min(1).max(64),
@@ -92,20 +114,78 @@ const cabinConfigBaseSchema = z.object({
     gutters: z.boolean(),
     installation: z.boolean(),
   }),
+  partitions: z.array(partitionSchema).max(12).optional(),
+  rooms: z.array(roomSchema).max(169).optional(),
+  furniture: z.array(furnitureSchema).max(60).optional(),
   extension: extensionSchema.optional(),
 })
+
+
+const floorSchema = cabinConfigBaseSchema.pick({
+  dimensions: true, wallThicknessMm: true, cornerJoint: true,
+  openings: true, finishes: true, extension: true, partitions: true, rooms: true, furniture: true,
+}).extend({
+  id: z.string().min(1).max(80),
+  name: z.string().max(80),
+  visible: z.boolean(),
+  slabThicknessM: finite(0.08, 0.5),
+})
+const buildingSchema = z.object({
+  stairs: z.array(stairSchema).max(6).optional(),
+  activeFloorId: z.string().min(1).max(80),
+  floors: z.array(floorSchema).min(1).max(3),
+}).superRefine((building, ctx) => {
+  const ids = building.floors.map((f) => f.id)
+  if (new Set(ids).size !== ids.length || !ids.includes(building.activeFloorId)) {
+    ctx.addIssue({ code: 'custom', message: 'Identificatori dei piani non validi' })
+  }
+  for (const stair of building.stairs ?? []) {
+    const from = ids.indexOf(stair.fromFloorId)
+    if (from < 0 || ids.indexOf(stair.toFloorId) !== from + 1) ctx.addIssue({ code: 'custom', message: 'Collegamento scala non valido' })
+  }
+  for (const floor of building.floors) {
+    for (const wall of floor.partitions ?? []) {
+      const span = wall.axis === 'x' ? floor.dimensions.widthM : floor.dimensions.depthM
+      if (Math.abs(wall.positionM) + wall.thicknessM / 2 >= span / 2 - floor.wallThicknessMm / 1000) ctx.addIssue({ code: 'custom', message: 'Parete interna fuori dai confini' })
+    }
+  }
+  const entityIds = [
+    ...(building.stairs ?? []).map((stair) => stair.id),
+    ...building.floors.flatMap((floor) => [
+      ...floor.openings.map((o) => o.id),
+      ...(floor.partitions ?? []).flatMap((p) => [p.id, ...(p.door ? [p.door.id] : [])]),
+      ...(floor.rooms ?? []).map((r) => r.id),
+      ...(floor.furniture ?? []).map((f) => f.id),
+    ]),
+  ]
+  if (new Set(entityIds).size !== entityIds.length) ctx.addIssue({ code: 'custom', message: 'Identificatori architettonici duplicati' })
+  for (const floor of building.floors) {
+    for (const p of floor.partitions ?? []) {
+      if (!p.door) continue
+      const span = p.axis === 'x' ? floor.dimensions.depthM : floor.dimensions.widthM
+      if (Math.abs(p.door.positionM) + p.door.widthM / 2 > span / 2 - floor.wallThicknessMm / 1000) ctx.addIssue({ code: 'custom', message: 'Varco interno fuori dai confini' })
+    }
+    for (const f of floor.furniture ?? []) {
+      if (Math.abs(f.xM) > floor.dimensions.widthM / 2 || Math.abs(f.zM) > floor.dimensions.depthM / 2) ctx.addIssue({ code: 'custom', message: 'Arredo fuori dai confini' })
+    }
+    for (const r of floor.rooms ?? []) {
+      if (r.x0 < -floor.dimensions.widthM / 2 || r.x1 > floor.dimensions.widthM / 2 || r.z0 < -floor.dimensions.depthM / 2 || r.z1 > floor.dimensions.depthM / 2) ctx.addIssue({ code: 'custom', message: 'Stanza fuori dai confini' })
+    }
+  }
+})
+const buildingConfigSchema = cabinConfigBaseSchema.extend({ building: buildingSchema.optional() })
 
 
 
 export const cabinConfigSchema = z.preprocess((input) => {
   if (input && typeof input === 'object' && !Array.isArray(input)) {
     const out = { ...(input as Record<string, unknown>) }
-    if (out.schemaVersion === 1) out.schemaVersion = CABIN_SCHEMA_VERSION
+    if (out.schemaVersion === 1 || out.schemaVersion === 2) out.schemaVersion = CABIN_SCHEMA_VERSION
     if (out.extension === null) delete out.extension
     return out
   }
   return input
-}, cabinConfigBaseSchema)
+}, buildingConfigSchema)
 
 export type ParseResult<T> = { ok: true; value: T } | { ok: false; error: string }
 
@@ -115,7 +195,7 @@ export function parseCabinConfig(input: unknown): ParseResult<CabinConfiguration
     const first = res.error.issues[0]
     return { ok: false, error: first ? `${first.path.join('.') || 'configurazione'}: ${first.message}` : 'Configurazione non valida' }
   }
-  return { ok: true, value: res.data as CabinConfiguration }
+  return { ok: true, value: projectFloor(res.data as CabinConfiguration) }
 }
 
 export function serializeCabinConfig(cfg: CabinConfiguration): string {

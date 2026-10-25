@@ -2,8 +2,8 @@ import { create } from 'zustand'
 
 /** `plan` = 2D floor plan editor, `3d` = orbit view of the model. */
 export type ViewMode = 'plan' | '3d'
-export type ViewPreset = 'iso' | 'front' | 'back' | 'left' | 'right'
-export type InspectorTab = 'structure' | 'elements' | 'finishes' | 'extension'
+export type ViewPreset = 'iso' | 'top' | 'front' | 'back' | 'left' | 'right'
+export type InspectorTab = 'structure' | 'elements' | 'finishes' | 'extension' | 'interior'
 export type ZoomKind = 'in' | 'out' | 'fit'
 
 export interface PlanViewport {
@@ -15,6 +15,14 @@ export interface PlanViewport {
 }
 
 interface ViewerState {
+  planTool: 'select' | 'partition-x' | 'partition-z'
+  cutaway: boolean
+  setCutaway(value: boolean): void
+  isolateFloor: boolean
+  exploded: boolean
+  setExploded(value: boolean): void
+  setPlanTool(tool: ViewerState['planTool']): void
+  setIsolateFloor(value: boolean): void
   mode: ViewMode
   view: ViewPreset
   /** Incremented on every view change so re-selecting a preset re-frames the camera. */
@@ -43,6 +51,14 @@ interface ViewerState {
 }
 
 export const useViewerStore = create<ViewerState>((set) => ({
+  planTool: 'select',
+  cutaway: false,
+  setCutaway: (cutaway) => set({ cutaway }),
+  isolateFloor: false,
+  exploded: false,
+  setExploded: (exploded) => set({ exploded }),
+  setPlanTool: (planTool) => set((s) => ({ planTool, mode: planTool === 'select' ? s.mode : 'plan' })),
+  setIsolateFloor: (isolateFloor) => set({ isolateFloor }),
   mode: 'plan',
   view: 'iso',
   viewNonce: 0,

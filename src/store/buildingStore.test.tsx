@@ -1,0 +1,123 @@
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { FloorManager } from '@/components/editor/FloorManager'
+import { InteriorTab } from '@/components/editor/InteriorTab'
+import { parseCabinConfig } from '@/domain/cabin/schema'
+import { levelsOf } from '@/domain/building/levels'
+import { PROJECT_STORAGE_KEY, loadPersistedProject, useProjectStore } from './projectStore'
+
+const state = () => useProjectStore.getState()
+beforeEach(() => { act(() => state().reset()) })
+
+describe('floor-aware editor history and persistence', () => {
+  it('preserves separate opening edits across switching, undo and redo', () => {
+    const groundId = levelsOf(state().config).activeFloorId
+    const firstOpening = state().config.openings[0]!
+    act(() => state().addFloor(true))
+    const upperId = levelsOf(state().config).activeFloorId
+    const copy = state().config.openings[0]!
+    act(() => state().removeOpening(copy.id))
+    act(() => state().switchFloor(groundId))
+    expect(state().config.openings.some((o) => o.id === firstOpening.id)).toBe(true)
+    act(() => state().undo())
+    expect(state().config.building?.activeFloorId).toBe(upperId)
+    expect(state().config.openings.some((o) => o.id === copy.id)).toBe(true)
+    act(() => state().redo())
+    expect(state().config.openings.some((o) => o.id === copy.id)).toBe(false)
+  })
+
+  it('persists floors, rooms, finishes, doorway and connected stair without loss', () => {
+    act(() => { state().setDimension('widthM', 8); state().setDimension('depthM', 7); state().addFloor(); state().addPartition('x', 0) })
+    const upperId = levelsOf(state().config).activeFloorId
+    const room = state().config.rooms![0]!
+    act(() => state().updateRoom(room.id, { name: 'Bedroom', material: 'tile' }))
+    act(() => state().switchFloor(levelsOf(state().config).floors[0]!.id))
+    act(() => state().addStair('u'))
+    act(() => state().addPartition('x', 1.5))
+    const wall = state().config.partitions![0]!
+    act(() => state().updatePartition(wall.id, { door: { id: 'passage', positionM: 0, widthM: 0.85, heightM: 2.05 } }))
+    act(() => state().switchFloor(upperId))
+    expect(state().save()).toBe(true)
+    const restored = loadPersistedProject()
+    expect(restored).toEqual(state().config)
+    expect(restored.building?.stairs).toHaveLength(1)
+    expect(restored.rooms![0]?.name).toBe('Bedroom')
+    expect(restored.rooms![0]?.material).toBe('tile')
+    expect(parseCabinConfig(restored).ok).toBe(true)
+  })
+
+  it('places, moves, rotates, duplicates, removes, undoes and persists furniture per floor', () => {
+    act(() => state().addFurniture('sofa'))
+    const id = state().config.furniture![0]!.id
+    act(() => state().moveFurniture(id, 1, 1))
+    act(() => state().rotateFurniture(id))
+    act(() => state().duplicateFurniture(id))
+    expect(state().config.furniture).toHaveLength(2)
+    expect(state().save()).toBe(true)
+    expect(loadPersistedProject()).toEqual(state().config)
+    const groundId = levelsOf(state().config).activeFloorId
+    act(() => state().addFloor())
+    expect(state().config.furniture).toEqual([])
+    act(() => state().switchFloor(groundId))
+    expect(state().config.furniture).toHaveLength(2)
+    act(() => state().removeFurniture(id))
+    expect(state().config.furniture).toHaveLength(1)
+    act(() => state().undo())
+    expect(state().config.furniture).toHaveLength(2)
+    expect(state().config.furniture!.find((f) => f.id === id)!.rotation).toBe(90)
+  })
+
+  it('removing a floor removes its stair connections and undo restores them', () => {
+    const groundId = levelsOf(state().config).activeFloorId
+    act(() => state().addFloor())
+    const upperId = levelsOf(state().config).activeFloorId
+    act(() => { state().switchFloor(groundId); state().addStair('u') })
+    expect(state().config.building?.stairs).toHaveLength(1)
+    act(() => state().removeFloor(upperId))
+    expect(state().config.building?.stairs).toEqual([])
+    act(() => state().undo())
+    expect(state().config.building?.stairs).toHaveLength(1)
+  })
+
+  it('retains corrupted original bytes and blocks writes while recovery is pending', () => {
+    const raw = '{unfinished original'
+    window.localStorage.setItem(PROJECT_STORAGE_KEY, raw)
+    loadPersistedProject()
+    expect(window.localStorage.getItem(`${PROJECT_STORAGE_KEY}:recovery`)).toBe(raw)
+    vi.useFakeTimers()
+    act(() => useProjectStore.setState({ recoveryRequired: true }))
+    act(() => state().setName('Unsaved'))
+    vi.advanceTimersByTime(500)
+    expect(state().save()).toBe(false)
+    expect(window.localStorage.getItem(PROJECT_STORAGE_KEY)).toBe(raw)
+    vi.useRealTimers()
+  })
+
+  it('blocks footprint reductions that would strand existing partitions', () => {
+    act(() => state().addPartition('x', 1.8))
+    act(() => state().setDimension('widthM', 2))
+    expect(state().config.dimensions.widthM).toBe(5)
+    expect(state().notice?.key).toBe('arch.resizeBlocked')
+    expect(parseCabinConfig(state().config).ok).toBe(true)
+  })
+
+  it('does not mark a failed storage write as saved', () => {
+    const before = state().lastSaved
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('Quota exceeded') })
+    expect(state().save()).toBe(false)
+    expect(state().lastSaved).toBe(before)
+    spy.mockRestore()
+  })
+
+  it('floor selector and interior controls update the actual editor data', async () => {
+    const user = userEvent.setup()
+    render(<><FloorManager /><InteriorTab /></>)
+    await user.click(screen.getByRole('button', { name: '+ Aggiungi piano' }))
+    expect(screen.getByRole('button', { name: 'Piano Primo' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: 'Piano Terra' }))
+    await user.click(screen.getByRole('button', { name: 'Scala a U' }))
+    expect(state().config.building?.stairs).toHaveLength(1)
+    expect(screen.getByRole('textbox', { name: 'Alzate' })).toHaveValue('16')
+  })
+})

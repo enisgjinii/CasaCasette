@@ -1,15 +1,16 @@
+import { SceneReadiness } from './SceneReadiness'
 import { Canvas, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import { useDeferredValue, useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { extensionPlanBounds } from '@/domain/geometry/extension'
 import { totalHeight } from '@/domain/geometry/roofs'
-import { validateConfiguration } from '@/domain/validation/validate'
 import type { Props } from './sceneProps'
 import { registerCapture } from '@/lib/capture'
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { TEXTURE_EVENT } from './textures'
-import { CabinModel } from './CabinModel'
+import { BuildingModel } from './BuildingModel'
+import { floorConfig, floorPlacements, levelsOf } from '@/domain/building/levels'
 import { CameraRig } from './CameraRig'
 import { DimensionOverlay } from './DimensionOverlay'
 
@@ -26,6 +27,10 @@ function TextureWatcher() {
 
 export default function Scene({
   config,
+  isolatedFloorId,
+  cutaway,
+  exploded,
+  onReady,
   selection = null,
   onSelect = () => undefined,
   onMoveOpening,
@@ -39,9 +44,12 @@ export default function Scene({
   const reduced = usePrefersReducedMotion()
   // Heavy geometry rebuilds yield to input handling so sliders stay responsive.
   const deferred = useDeferredValue(config)
-  const validation = validateConfiguration(deferred)
-  const totalH = totalHeight(deferred)
+  const placements = floorPlacements(deferred)
+  const top = placements.at(-1)!
+  const totalH = top.elevationM + totalHeight(floorConfig(deferred, top.floor, true))
+  const floors = levelsOf(deferred).floors
   // Frame the camera on everything that is actually visible, extension included.
+  useEffect(() => () => registerCapture(null), [])
   const bounds = useMemo(
     () => (deferred.extension ? extensionPlanBounds(deferred, deferred.extension) : undefined),
     [deferred],
@@ -102,21 +110,23 @@ export default function Scene({
 
       <TextureWatcher />
       
-      <CabinModel
+      <BuildingModel
+        isolatedFloorId={isolatedFloorId}
+        cutaway={cutaway}
+        exploded={exploded}
         config={deferred}
-        validation={validation}
         selection={selection}
         showRoof={showRoof}
         interactive={interactive}
         onSelect={onSelect}
         onMoveOpening={onMoveOpening}
       />
-      {showDimensions && (
+      {showDimensions && floors.length === 1 && (
         <DimensionOverlay config={deferred} />
       )}
       <CameraRig
-        widthM={deferred.dimensions.widthM}
-        depthM={deferred.dimensions.depthM}
+        widthM={Math.max(...floors.map((f) => f.dimensions.widthM))}
+        depthM={Math.max(...floors.map((f) => f.dimensions.depthM))}
         totalHeightM={totalH}
         view={view}
         nonce={viewNonce}
@@ -125,6 +135,7 @@ export default function Scene({
         enabled={interactive}
         bounds={bounds}
       />
+      <SceneReadiness revision={deferred} onReady={onReady} />
     </Canvas>
   )
 }
