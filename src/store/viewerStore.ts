@@ -2,7 +2,7 @@ import { create } from 'zustand'
 
 /** `plan` = 2D floor plan editor, `3d` = orbit view of the model. */
 export type ViewMode = 'plan' | '3d'
-export type ViewPreset = 'iso' | 'top' | 'front' | 'back' | 'left' | 'right'
+export type ViewPreset = 'iso' | 'top' | 'front' | 'back' | 'left' | 'right' | 'interior'
 export type InspectorTab = 'structure' | 'elements' | 'finishes' | 'extension' | 'interior'
 export type ZoomKind = 'in' | 'out' | 'fit'
 
@@ -20,6 +20,9 @@ interface ViewerState {
   setCutaway(value: boolean): void
   isolateFloor: boolean
   exploded: boolean
+  /** Experimental first-person mode. */
+  walkthrough: boolean
+  setWalkthrough(value: boolean): void
   setExploded(value: boolean): void
   setPlanTool(tool: ViewerState['planTool']): void
   setIsolateFloor(value: boolean): void
@@ -56,8 +59,10 @@ export const useViewerStore = create<ViewerState>((set) => ({
   setCutaway: (cutaway) => set({ cutaway }),
   isolateFloor: false,
   exploded: false,
+  walkthrough: false,
+  setWalkthrough: (walkthrough) => set((s) => ({ walkthrough, ...(walkthrough ? { mode: '3d' as const, exploded: false, isolateFloor: false } : { viewNonce: s.viewNonce + 1 }) })),
   setExploded: (exploded) => set({ exploded }),
-  setPlanTool: (planTool) => set((s) => ({ planTool, mode: planTool === 'select' ? s.mode : 'plan' })),
+  setPlanTool: (planTool) => set((s) => ({ planTool, mode: planTool === 'select' ? s.mode : 'plan', ...(planTool === 'select' ? {} : { walkthrough: false }) })),
   setIsolateFloor: (isolateFloor) => set({ isolateFloor }),
   mode: 'plan',
   view: 'iso',
@@ -75,7 +80,7 @@ export const useViewerStore = create<ViewerState>((set) => ({
   toast: null,
   setCatalogOpen: (catalogOpen) => set({ catalogOpen }),
   setToast: (toast) => set({ toast }),
-  setMode: (mode) => set({ mode }),
+  setMode: (mode) => set(mode === 'plan' ? { mode, walkthrough: false } : { mode }),
   setView: (view) => set((s) => ({ mode: '3d', view, viewNonce: s.viewNonce + 1 })),
   toggle: (key) => set((s) => ({ [key]: !s[key] })),
   setShowCosts: (showCosts) => set({ showCosts }),

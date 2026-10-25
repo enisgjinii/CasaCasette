@@ -36,4 +36,6 @@ Implemented: up to 3 floors (add/duplicate/remove/rename/visibility), per-floor 
 
 Furniture: 15-item catalog (living, bedroom, kitchen, bathroom) as labelled procedural placeholder blocks, per-floor, place/drag/rotate/duplicate/remove, room derived from position, persisted, pricing-neutral. Not licensed 3D models.
 
-Not implemented yet: free wall-drawing tool, L/T/U footprints, first-person walkthrough, extra camera modes (interior), day/evening scene modes, multi-page concept PDF export.
+Camera: interior eye-level preset on the active floor (plus iso/top/front/rear/left/right). First-person walkthrough is **experimental**: WASD/arrows, drag or pointer-lock look, Shift to run, touch pad, collision against exterior walls, interior walls (doorways pass), furniture, stair runs and slab openings, explicit stair transition (E / button) between connected floors, eye height follows the floor elevation. No physics, no stepping onto stair treads, no door swing or glass collision.
+
+Not implemented yet: free wall-drawing tool, L/T/U footprints, day/evening scene modes, multi-page concept PDF export.

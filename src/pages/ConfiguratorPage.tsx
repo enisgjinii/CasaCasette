@@ -2,6 +2,7 @@ import { FloorManager } from '@/components/editor/FloorManager'
 import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { CatalogDialog } from '@/components/catalog/CatalogDialog'
+import { WalkthroughHud } from '@/components/editor/WalkthroughHud'
 import { CameraPresets } from '@/components/editor/CameraPresets'
 import { Inspector } from '@/components/editor/Inspector'
 import { PlanView } from '@/components/editor/PlanView'
@@ -115,6 +116,7 @@ export default function ConfiguratorPage() {
                 config={est.config}
                 cutaway={viewer.cutaway}
                 exploded={viewer.exploded}
+                walkthrough={viewer.walkthrough}
                 isolatedFloorId={viewer.isolateFloor ? est.config.building?.activeFloorId : undefined}
                 selection={selection}
                 onSelect={select}
@@ -132,6 +134,7 @@ export default function ConfiguratorPage() {
           <div className="pointer-events-none absolute left-3 top-3 z-10 lg:bottom-4 lg:left-4 lg:top-auto">
             <SummaryCard compact={!wide} />
           </div>
+          {viewer.mode === '3d' && viewer.walkthrough && <WalkthroughHud />}
           {viewer.mode === '3d' && (
             <div className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 max-lg:max-w-[calc(100%-1.5rem)] lg:bottom-auto lg:top-4">
               <CameraPresets />

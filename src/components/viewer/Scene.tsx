@@ -12,6 +12,7 @@ import { TEXTURE_EVENT } from './textures'
 import { BuildingModel } from './BuildingModel'
 import { floorConfig, floorPlacements, levelsOf } from '@/domain/building/levels'
 import { CameraRig } from './CameraRig'
+import { WalkthroughRig } from './WalkthroughRig'
 import { DimensionOverlay } from './DimensionOverlay'
 
 
@@ -30,6 +31,7 @@ export default function Scene({
   isolatedFloorId,
   cutaway,
   exploded,
+  walkthrough = false,
   onReady,
   selection = null,
   onSelect = () => undefined,
@@ -48,6 +50,12 @@ export default function Scene({
   const top = placements.at(-1)!
   const totalH = top.elevationM + totalHeight(floorConfig(deferred, top.floor, true))
   const floors = levelsOf(deferred).floors
+  const activePlacement = placements.find((p) => p.floor.id === levelsOf(deferred).activeFloorId) ?? placements[0]!
+  const interior = (() => {
+    const { widthM: w, depthM: d } = activePlacement.floor.dimensions
+    const e = activePlacement.elevationM
+    return { position: [-w * 0.35, e + 1.5, d * 0.35] as [number, number, number], target: [w * 0.15, e + 1.1, -d * 0.15] as [number, number, number] }
+  })()
   // Frame the camera on everything that is actually visible, extension included.
   useEffect(() => () => registerCapture(null), [])
   const bounds = useMemo(
@@ -113,15 +121,15 @@ export default function Scene({
       <BuildingModel
         isolatedFloorId={isolatedFloorId}
         cutaway={cutaway}
-        exploded={exploded}
+        exploded={exploded && !walkthrough}
         config={deferred}
         selection={selection}
         showRoof={showRoof}
-        interactive={interactive}
+        interactive={interactive && !walkthrough}
         onSelect={onSelect}
         onMoveOpening={onMoveOpening}
       />
-      {showDimensions && floors.length === 1 && (
+      {showDimensions && !walkthrough && floors.length === 1 && (
         <DimensionOverlay config={deferred} />
       )}
       <CameraRig
@@ -132,9 +140,11 @@ export default function Scene({
         nonce={viewNonce}
         animate={!reduced}
         autoRotate={autoRotate && !reduced}
-        enabled={interactive}
+        enabled={interactive && !walkthrough}
         bounds={bounds}
+        interior={interior}
       />
+      {walkthrough && <WalkthroughRig config={deferred} />}
       <SceneReadiness revision={deferred} onReady={onReady} />
     </Canvas>
   )
