@@ -44,48 +44,50 @@ export default function WelcomePage() {
   return (
     <div ref={root} className="viewer-bg flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
       <header className="glass z-20 shrink-0 rounded-none shadow-[0_0.5px_0_rgb(0_0_0/0.1)]">
-        <div className="mx-auto flex h-[52px] w-full max-w-[1480px] items-center justify-between px-5 sm:px-10">
+        <div className="mx-auto flex h-[52px] w-full max-w-[1394px] items-center justify-between px-5 sm:px-10">
           <Wordmark />
           <DemoBadge />
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-[1480px] flex-1 items-center gap-8 px-5 py-8 sm:px-10 lg:min-h-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 lg:py-6">
-        <section className="flex flex-col justify-center">
+      <main className="mx-auto grid w-full max-w-[1394px] flex-1 items-center gap-8 px-5 py-8 sm:px-10 lg:min-h-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-[52px] lg:py-7">
+        <section className="flex min-w-0 flex-col justify-center lg:py-8">
           <p data-hero className="text-xs font-bold uppercase tracking-[0.14em] text-secondary">{t('welcome.kicker')}</p>
-          <h1 data-hero className="mt-4 text-[clamp(2.4rem,4.6vw,4.6rem)] font-bold leading-[1.02] tracking-[-0.04em] text-balance">
+          <h1 data-hero className="mt-5 max-w-[18ch] font-apple text-[clamp(2.7rem,3.8vw,4rem)] font-semibold leading-[1.02] tracking-[-0.05em] text-balance">
             {t('welcome.title')}
           </h1>
-          <p data-hero className="mt-5 max-w-xl text-[clamp(1rem,1.3vw,1.2rem)] leading-relaxed text-muted text-pretty">{t('welcome.lead')}</p>
+          <p data-hero className="mt-6 max-w-xl font-apple text-[clamp(1rem,1.2vw,1.125rem)] leading-[1.55] text-muted text-pretty">{t('welcome.lead')}</p>
           <div data-hero className="mt-7 flex flex-wrap items-center gap-3">
             <motion.div whileHover={reduced ? undefined : { scale: 1.03 }} whileTap={reduced ? undefined : { scale: 0.97 }}>
               <Link
                 to="/configurator"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-secondary px-7 text-[15px] font-bold text-white transition-colors hover:bg-forest"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-secondary px-6 text-sm font-bold text-white transition-colors hover:bg-forest"
               >
                 {t('welcome.cta')}
                 <ArrowRight size={17} aria-hidden />
               </Link>
             </motion.div>
-            <Link to="/configurator?hub=templates" className="inline-flex h-12 items-center rounded-full px-5 text-[15px] font-bold text-secondary transition-colors hover:bg-primary-soft">
+            <Link to="/configurator?hub=templates" className="inline-flex h-12 items-center rounded-full px-3 text-sm font-bold text-secondary transition-colors hover:bg-primary-soft">
               {t('hub.templates')}
             </Link>
-            <Link to="/admin/pricing" className="inline-flex h-12 items-center rounded-full px-5 text-[15px] font-bold text-muted transition-colors hover:bg-primary-soft">
+            <Link to="/admin/pricing" className="inline-flex h-12 items-center rounded-full px-3 text-sm font-bold text-muted transition-colors hover:bg-primary-soft">
               {t('welcome.admin')}
             </Link>
           </div>
 
-          <div data-hero className="mt-10 border-t border-line pt-5" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-            <div role="tablist" className="flex gap-5 xl:gap-8">
+          <div id="features" data-hero className="mt-10 border-t border-line/80 pt-5" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+            <div role="tablist" aria-label={t('welcome.features.label')} className="flex min-w-0 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 xl:gap-8">
               {STATEMENTS.map(({ title }, i) => (
                 <button
                   key={title}
                   role="tab"
                   type="button"
+                  id={`welcome-tab-${i}`}
+                  aria-controls="welcome-panel"
                   aria-selected={i === active}
                   onClick={() => setActive(i)}
                   className={cn(
-                    'relative whitespace-nowrap pb-2 text-[15px] font-bold transition-colors',
+                    'relative shrink-0 whitespace-nowrap pb-2 text-[12px] font-bold transition-colors sm:text-[14px]',
                     i === active ? 'text-ink' : 'text-faint hover:text-muted',
                   )}
                 >
@@ -94,7 +96,7 @@ export default function WelcomePage() {
                 </button>
               ))}
             </div>
-            <div className="relative mt-3 min-h-[3.5rem]" role="tabpanel">
+            <div id="welcome-panel" aria-labelledby={`welcome-tab-${active}`} className="relative mt-3 min-h-[3.5rem]" role="tabpanel">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
                   key={active}
@@ -102,7 +104,7 @@ export default function WelcomePage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={reduced ? undefined : { opacity: 0, y: -8 }}
                   transition={{ duration: 0.25 }}
-                  className="max-w-lg text-[15px] leading-relaxed text-muted"
+                  className="max-w-lg text-[14px] leading-relaxed text-muted"
                 >
                   {t(STATEMENTS[active]!.body)}
                 </motion.p>
@@ -114,13 +116,13 @@ export default function WelcomePage() {
         <section
           data-stage
           aria-label={t('view.label')}
-          className="relative h-[46vh] min-h-[300px] overflow-hidden rounded-[28px] bg-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.06),0_40px_80px_-30px_rgb(0_0_0/0.28)] lg:h-full lg:max-h-[760px]"
+          className="relative isolate h-[44vh] min-h-[300px] w-full min-w-0 overflow-hidden rounded-[28px] border border-black/[0.06] bg-white shadow-[0_16px_44px_-38px_rgb(0_0_0/0.28)] lg:h-[82vh] lg:min-h-[500px] lg:max-h-[714px]"
         >
-          <Viewer3D config={config} interactive={false} autoRotate showDimensions={false} />
+          <Viewer3D config={config} interactive showDimensions={false} />
         </section>
       </main>
 
-      <footer className="mx-auto w-full max-w-[1480px] shrink-0 px-5 pb-4 text-xs leading-relaxed text-faint sm:px-10">{t('welcome.disclaimer')}</footer>
+      <footer className="mx-auto w-full max-w-[1394px] shrink-0 px-5 pb-4 text-xs leading-relaxed text-faint sm:px-10">{t('welcome.disclaimer')}</footer>
     </div>
   )
 }

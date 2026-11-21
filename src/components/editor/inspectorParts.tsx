@@ -2,12 +2,12 @@ import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
-/** iOS-style inset group: small caps title above a white rounded list with hairline separators. */
+/** Plain settings group with a clear label and light row dividers. */
 export function Group({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={cn('mb-5', className)}>
-      {title && <h3 className="mb-1.5 px-2 font-display text-[11px] font-bold uppercase tracking-[0.08em] text-faint">{title}</h3>}
-      <div className="rounded-[14px] bg-white px-4 py-1 shadow-[0_0_0_0.5px_rgb(0_0_0/0.05)] [&>*+*]:border-t [&>*+*]:border-line">{children}</div>
+    <section className={cn('mb-6', className)}>
+      {title && <h3 className="mb-2 text-[13px] font-semibold text-ink">{title}</h3>}
+      <div className="divide-y divide-line/80 border-y border-line/80">{children}</div>
     </section>
   )
 }

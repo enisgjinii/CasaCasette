@@ -209,3 +209,11 @@ let floorTex: THREE.Texture | null = null
 export function floorBoardsTexture(onFail: () => void): THREE.Texture {
   return (floorTex ??= loadFile(FLOOR_URL, (t) => t.repeat.set(3, 3), onFail))
 }
+
+/** Clean longitudinal timber for integrated wall courses; supplied asset, shared across finishes. */
+let jointTimber: THREE.Texture | null = null
+export function jointTimberTexture(onFail: () => void): THREE.Texture {
+  return (jointTimber ??= loadFile(ROOF_TIMBER_URL, (t) => {
+    t.repeat.set(WOOD_TILE.w / 1.6, WOOD_TILE.h / 0.8)
+  }, onFail))
+}

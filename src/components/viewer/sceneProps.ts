@@ -1,6 +1,6 @@
 import type { CabinConfiguration } from '@/domain/cabin/types'
 import type { Selection } from '@/store/projectStore'
-import type { ViewPreset } from '@/store/viewerStore'
+import type { MeasurementDetail, ViewPreset } from '@/store/viewerStore'
 
 export interface Props {
   onReady?(): void
@@ -17,6 +17,7 @@ export interface Props {
   view?: ViewPreset
   viewNonce?: number
   showDimensions?: boolean
+  measurementDetail?: MeasurementDetail
   showRoof?: boolean
   interactive?: boolean
   autoRotate?: boolean

@@ -15,7 +15,7 @@ export function makeConfig(patch: {
     dimensions: { ...base.dimensions, ...patch.dimensions },
     roof: { ...base.roof, ...patch.roof },
     wallThicknessMm: patch.wallThicknessMm ?? base.wallThicknessMm,
-    cornerJoint: patch.cornerJoint ?? base.cornerJoint,
+    cornerJoint: patch.cornerJoint ?? 'flush',
     openings: patch.openings ?? base.openings,
   }
 }

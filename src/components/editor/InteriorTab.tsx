@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import { newId } from '@/lib/id'
 import { levelsOf } from '@/domain/building/levels'
 import { roomDeckArea, stairGeometry } from '@/domain/building/stairs'
-import type { Staircase } from '@/domain/cabin/types'
+import { WOOD_TONES, WALL_IDS, type WallId, type WoodTone, type Staircase } from '@/domain/cabin/types'
 import { FURNITURE_CATALOG, FURNITURE_CATEGORIES } from '@/domain/furniture/catalog'
 import { roomOf } from '@/domain/furniture/furniture'
 import { wallLength, WALL_OPENING_LIMITS } from '@/domain/building/drawnWalls'
@@ -9,6 +10,7 @@ import { NumberField } from '@/components/ui/NumberField'
 import { t } from '@/lib/i18n'
 import { useProjectStore } from '@/store/projectStore'
 import { useViewerStore } from '@/store/viewerStore'
+import { Segmented } from '@/components/ui/Segmented'
 import { Group, Row } from './inspectorParts'
 
 const button = 'rounded-lg bg-field px-3 py-2 text-xs font-semibold disabled:opacity-30'
@@ -16,12 +18,52 @@ const button = 'rounded-lg bg-field px-3 py-2 text-xs font-semibold disabled:opa
 export function InteriorTab() {
   const s = useProjectStore()
   const viewer = useViewerStore()
+  const [finishWall, setFinishWall] = useState<WallId | 'all'>('all')
+  const { interiorWallTone, interiorWallTones } = s.config.finishes
+  const allWallTone = interiorWallTone ?? 'match'
+  const displayedTone = finishWall === 'all'
+    ? WALL_IDS.some((wall) => (interiorWallTones?.[wall] ?? allWallTone) !== allWallTone) ? 'mixed' : allWallTone
+    : interiorWallTones?.[finishWall] ?? allWallTone
+  const applyTone = (tone: WoodTone | 'match') => {
+    if (finishWall === 'all') {
+      s.setFinishes({ interiorWallTone: tone === 'match' ? undefined : tone, interiorWallTones: undefined })
+    } else {
+      s.setFinishes({ interiorWallTones: { ...interiorWallTones, [finishWall]: tone } })
+    }
+  }
   const building = levelsOf(s.config)
   const index = building.floors.findIndex((f) => f.id === building.activeFloorId)
   const stairs = (building.stairs ?? []).filter((stair) => stair.fromFloorId === building.activeFloorId || stair.toFloorId === building.activeFloorId)
   const field = (label: string, value: number, min: number, max: number, onCommit: (v: number) => void, decimals = 2) => <NumberField label={label} value={value} min={min} max={max} step={decimals ? 0.05 : 1} decimals={decimals} onCommit={onCommit} unit={decimals ? 'm' : ''} />
   return <>
     {s.notice && <p role="status" className="mb-3 rounded-xl bg-warn-soft px-3 py-2 text-xs text-warn">{t(s.notice.key)}</p>}
+    <Group title={t('fin.interiorWalls')}>
+      <Row>
+        <Segmented<WallId | 'all'>
+          label={t('fin.finishWall')}
+          value={finishWall}
+          columns={3}
+          options={[
+            { value: 'all', label: t('fin.allWalls') },
+            ...WALL_IDS.map((wall) => ({ value: wall, label: t(`wallName.${wall}`) })),
+          ]}
+          onChange={setFinishWall}
+        />
+      </Row>
+      <Row>
+        <Segmented<WoodTone | 'match' | 'mixed'>
+          label={t('fin.interiorWalls')}
+          hideLabel
+          columns={3}
+          value={displayedTone}
+          options={[
+            { value: 'match', label: t('fin.matchExterior') },
+            ...WOOD_TONES.map((tone) => ({ value: tone, label: t(`fin.tone.${tone}`) })),
+          ]}
+          onChange={(tone) => { if (tone !== 'mixed') applyTone(tone) }}
+        />
+      </Row>
+    </Group>
     <Group title={t('arch.partitions')}>
       <Row><p className="text-xs leading-relaxed text-muted">{t('arch.partitionHelp')}</p></Row>
       <Row><div className="flex flex-wrap gap-2">

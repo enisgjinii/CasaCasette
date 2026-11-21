@@ -1,3 +1,4 @@
+import { clipTimberPolygon } from '@/domain/geometry/timberJoints'
 import * as THREE from 'three'
 import type { LogEnd } from '@/domain/geometry/corners'
 import type { RoofSlab } from '@/domain/geometry/roofs'
@@ -14,17 +15,23 @@ class Mesh {
   poly(pts: THREE.Vector3[], normal: THREE.Vector3, uvOf: (p: THREE.Vector3) => [number, number]) {
     if (pts.length < 3) return
     const a = pts[0]!
-    const b = pts[1]!
-    const c = pts[2]!
-    const wound = new THREE.Vector3().crossVectors(b.clone().sub(a), c.clone().sub(a)).dot(normal) >= 0
-    const ordered = wound ? pts : [...pts].reverse()
     const base = this.pos.length / 3
-    for (const p of ordered) {
+    for (const p of pts) {
       this.pos.push(p.x, p.y, p.z)
       this.nor.push(normal.x, normal.y, normal.z)
       this.uv.push(...uvOf(p))
     }
-    for (let i = 1; i < ordered.length - 1; i++) this.idx.push(base, base + i, base + i + 1)
+    // Clipping and bevels can insert multiple points on a straight edge.
+    // Check each triangle so a collinear starting edge cannot flip the face.
+    const edge = new THREE.Vector3()
+    const cross = new THREE.Vector3()
+    for (let i = 1; i < pts.length - 1; i++) {
+      edge.subVectors(pts[i]!, a)
+      cross.subVectors(pts[i + 1]!, a).crossVectors(edge, cross)
+      if (cross.lengthSq() < 1e-24) continue
+      if (cross.dot(normal) < 0) this.idx.push(base, base + i + 1, base + i)
+      else this.idx.push(base, base + i, base + i + 1)
+    }
   }
 
   build(groupSplit?: number): THREE.BufferGeometry {
@@ -47,17 +54,55 @@ class Mesh {
  * Wall geometry in the wall's local frame: u → +x, up → +y, outward normal → +z,
  * extruded inward from z = 0 (outer face) to z = -thickness.
  */
-export function buildWallGeometry(model: WallModel): THREE.BufferGeometry {
+export function buildWallGeometry(model: WallModel, separateInterior = false): THREE.BufferGeometry {
   const m = new Mesh()
+  const grain = new Mesh()
+  const interior = new Mesh()
   const t = model.thicknessM
   const { w, h } = WOOD_TILE
   const front = new THREE.Vector3(0, 0, 1)
   const back = new THREE.Vector3(0, 0, -1)
 
   for (const piece of model.pieces) {
-    const poly = piece.polygon
-    m.poly(poly.map(([u, v]) => new THREE.Vector3(u, v, 0)), front, (p) => [p.x / w, p.y / h])
-    m.poly(poly.map(([u, v]) => new THREE.Vector3(u, v, -t)), back, (p) => [p.x / w, p.y / h])
+    let poly = piece.polygon
+    const course = model.timber ? Math.floor((Math.min(...poly.map((p) => p[1])) + 1e-8) / model.timber.plankHeight) : 0
+    const pitch = model.timber?.plankHeight ?? 1
+    const y0 = course * pitch
+    const y1 = y0 + pitch
+    const bevel = model.timber?.edgeBevelRadius ?? 0
+    const outerZ = (y: number) => bevel ? -Math.max(0, bevel - Math.min(y - y0, y1 - y)) : 0
+    if (model.timber) {
+      // Split the outside face into flat board and two fine sloping edge strips.
+      for (const [lo, hi, slope] of [[y0, y0 + bevel, -1], [y0 + bevel, y1 - bevel, 0], [y1 - bevel, y1, 1]]) {
+        const strip = clipTimberPolygon(clipTimberPolygon(poly, 0, 1, lo!), 0, -1, -hi!)
+        m.poly(strip.map(([u, v]) => new THREE.Vector3(u, v, outerZ(v))),
+          new THREE.Vector3(0, slope!, 1).normalize(), (p) => [p.x / w, p.y / h])
+      }
+      // Cap edges share the same profile vertices, so the bevel has no cracks.
+      const refined: typeof poly = []
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i]!, b = poly[(i + 1) % poly.length]!
+        refined.push(a)
+        const cuts = [y0 + bevel, y1 - bevel].map((y) => (y - a[1]) / (b[1] - a[1]))
+          .filter((k) => Number.isFinite(k) && k > 1e-8 && k < 1 - 1e-8).sort((a, b) => a - b)
+        for (const k of cuts) refined.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k])
+      }
+      poly = refined
+    } else {
+      m.poly(poly.map(([u, v]) => new THREE.Vector3(u, v, 0)), front, (p) => [p.x / w, p.y / h])
+    }
+    const addBack = (target: Mesh, face: typeof poly) =>
+      target.poly(face.map(([u, v]) => new THREE.Vector3(u, v, -t)), back, (p) => [p.x / w, p.y / h])
+    if (separateInterior && model.timber) {
+      // The back of a projecting tail is still outdoors.
+      const side = model.wall === 'left' || model.wall === 'right'
+      const [lo, hi] = side ? model.span : [t, model.span[1] - t]
+      addBack(m, clipTimberPolygon(poly, -1, 0, -lo))
+      addBack(m, clipTimberPolygon(poly, 1, 0, hi))
+      addBack(interior, clipTimberPolygon(clipTimberPolygon(poly, 1, 0, lo), -1, 0, -hi))
+    } else {
+      addBack(separateInterior ? interior : m, poly)
+    }
 
     for (let i = 0; i < poly.length; i++) {
       const [u1, v1] = poly[i]!
@@ -70,14 +115,36 @@ export function buildWallGeometry(model: WallModel): THREE.BufferGeometry {
       if (vertical && ((dv < 0 && !piece.emitLeft) || (dv > 0 && !piece.emitRight))) continue
       if (Math.abs(dv) < 1e-6 && v1 < 1e-6) continue // bottom edge rests on the floor
       const n = new THREE.Vector3(dv / len, -du / len, 0)
-      m.poly(
-        [new THREE.Vector3(u1, v1, 0), new THREE.Vector3(u2, v2, 0), new THREE.Vector3(u2, v2, -t), new THREE.Vector3(u1, v1, -t)],
+      const end = Boolean(model.timber) && vertical
+      const target = end ? grain : m
+      target.poly(
+        [new THREE.Vector3(u1, v1, outerZ(v1)), new THREE.Vector3(u2, v2, outerZ(v2)), new THREE.Vector3(u2, v2, -t), new THREE.Vector3(u1, v1, -t)],
         n,
-        (p) => (vertical ? [p.y / w, -p.z / h] : [p.x / w, -p.z / h]),
+        (p) => end ? [0.06 + 0.88 * -p.z / t,
+          course % 8 * 0.1 + 0.012 +
+          0.076 * (p.y / model.timber!.plankHeight - course)]
+          : (vertical ? [p.y / w, -p.z / h] : [p.x / w, (course * (model.timber?.plankHeight ?? 0) - p.z) / h]),
       )
     }
   }
-  return m.build()
+  if (!model.timber && !separateInterior) return m.build()
+  const append = (part: Mesh) => {
+    const base = m.pos.length / 3
+    m.pos.push(...part.pos)
+    m.nor.push(...part.nor)
+    m.uv.push(...part.uv)
+    m.idx.push(...part.idx.map((i) => i + base))
+  }
+  const exteriorCount = m.idx.length
+  append(grain)
+  const interiorStart = m.idx.length
+  append(interior)
+  if (!separateInterior) return m.build(exteriorCount)
+  const geometry = m.build()
+  geometry.addGroup(0, exteriorCount, 0)
+  if (grain.idx.length) geometry.addGroup(exteriorCount, grain.idx.length, 1)
+  geometry.addGroup(interiorStart, interior.idx.length, 2)
+  return geometry
 }
 
 /** Thick roof slab from the four underside corners, thickened along the (upward) normal. Group 0 = top surface, group 1 = edges and underside. */
@@ -119,30 +186,54 @@ export function buildCornerGeometry(ends: LogEnd[], thicknessM: number): THREE.B
   const sides = new Mesh()
   const grain = new Mesh()
   const { w, h } = WOOD_TILE
-  const quad = (target: Mesh, a: [number, number, number], b: [number, number, number], c: [number, number, number], d: [number, number, number], n: [number, number, number], uvOf: (p: THREE.Vector3) => [number, number]) =>
-    target.poly([a, b, c, d].map((p) => new THREE.Vector3(...p)), new THREE.Vector3(...n), uvOf)
+
 
   for (const e of ends) {
     const sx = e.corner.endsWith('left') ? -1 : 1
     const sz = e.corner.startsWith('back') ? -1 : 1
     const { x0, x1, z0, z1, y0, y1 } = e
-    // top (and bottom above the first course): wall-wood, UV in plan so the grain runs along the log
-    quad(sides, [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], [0, 1, 0], (p) => (e.axis === 'x' ? [p.x / w, p.z / h] : [p.z / w, p.x / h]))
-    if (e.course > 0) quad(sides, [x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], (p) => (e.axis === 'x' ? [p.x / w, p.z / h] : [p.z / w, p.x / h]))
-    const alongX = (p: THREE.Vector3): [number, number] => [p.x / w, p.y / h]
-    const alongZ = (p: THREE.Vector3): [number, number] => [p.z / w, p.y / h]
-    // end grain: u spans the log thickness (0..1), v is the height in metres (aligned with the 0.1 m courses)
-    if (e.axis === 'x') {
-      const xo = sx > 0 ? x1 : x0
-      quad(grain, [xo, y0, z0], [xo, y0, z1], [xo, y1, z1], [xo, y1, z0], [sx, 0, 0], (p) => [(p.z - z0) / thicknessM, p.y])
-      quad(sides, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], alongX)
-      quad(sides, [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [0, 0, -1], alongX)
-    } else {
-      const zo = sz > 0 ? z1 : z0
-      quad(grain, [x0, y0, zo], [x1, y0, zo], [x1, y1, zo], [x0, y1, zo], [0, 0, sz], (p) => [(p.x - x0) / thicknessM, p.y])
-      quad(sides, [x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0], [1, 0, 0], alongZ)
-      quad(sides, [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], alongZ)
+    // Six-sided tail profile: the exposed end has sloping shoulders above and below,
+    // matching a traditional chamfered blockhouse log rather than a square peg.
+    const projection = e.axis === 'x' ? x1 - x0 : z1 - z0
+    const sign = e.axis === 'x' ? sx : sz
+    const root = e.axis === 'x' ? (sx > 0 ? x0 : x1) : (sz > 0 ? z0 : z1)
+    const bevel = Math.min((y1 - y0) * 0.12, projection * 0.3)
+    const profile = [[0, y0], [projection - bevel, y0], [projection, y0 + bevel],
+      [projection, y1 - bevel], [projection - bevel, y1], [0, y1]]
+    const lo = e.axis === 'x' ? z0 : x0
+    const hi = e.axis === 'x' ? z1 : x1
+    const point = (u: number, y: number, v: number) => e.axis === 'x'
+      ? new THREE.Vector3(root + sign * u, y, v)
+      : new THREE.Vector3(v, y, root + sign * u)
+    const sideUV = (p: THREE.Vector3): [number, number] => [
+      (e.axis === 'x' ? p.x : p.z) / w, p.y / h,
+    ]
+    for (const v of [lo, hi]) {
+      const normal = e.axis === 'x' ? new THREE.Vector3(0, 0, v === lo ? -1 : 1)
+        : new THREE.Vector3(v === lo ? -1 : 1, 0, 0)
+      sides.poly(profile.map(([u, y]) => point(u!, y!, v)), normal, sideUV)
     }
+    for (let i = 0; i < profile.length - 1; i++) {
+      const [u, y] = profile[i]!
+      const [un, yn] = profile[i + 1]!
+      const normal = e.axis === 'x' ? new THREE.Vector3(sign * (yn! - y!), -(un! - u!), 0)
+        : new THREE.Vector3(0, -(un! - u!), sign * (yn! - y!))
+      normal.normalize()
+      // Keep sawn grain continuous across both bevels and the end face.
+      const endFace = i >= 1 && i <= 3
+      const target = endFace ? grain : sides
+      target.poly([point(u!, y!, lo), point(un!, yn!, lo), point(un!, yn!, hi), point(u!, y!, hi)], normal,
+        endFace ? (p) => [
+          0.06 + 0.88 * (e.axis === 'x' ? p.z - z0 : p.x - x0) / thicknessM,
+          // Sample inside a course, avoiding the painted black notch at its edge.
+          Math.floor(e.course / 2) % 8 * 0.1 + 0.012 + 0.076 * (p.y - y0) / (y1 - y0),
+        ] : (p) => [
+          (e.axis === 'x' ? p.x : p.z) / w,
+          // Horizontal shoulders show longitudinal grain, not a stretched wall seam.
+          (e.axis === 'x' ? p.z : p.x) / h,
+        ])
+    }
+
   }
   const split = sides.idx.length
   const base = sides.pos.length / 3

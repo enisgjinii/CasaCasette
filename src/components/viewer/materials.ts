@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { FrameFinish, GlassTint, RoofCovering, WoodTone } from '@/domain/cabin/types'
-import { endGrainTexture, floorBoardsTexture, plankTexture, roofTexture, roofTimberTexture, woodTexture } from './textures'
+import { endGrainTexture, jointTimberTexture, floorBoardsTexture, plankTexture, roofTexture, roofTimberTexture, woodTexture } from './textures'
 
 export const ACCENT = '#9EBC05'
 export const INVALID = '#FA1776'
@@ -126,5 +126,19 @@ export const endGrainMaterial = (tone: WoodTone) =>
       m.map = woodTexture(tone)
       m.needsUpdate = true
     })
+    return m
+  })
+
+/** Quiet longitudinal grain without painted screw heads or oversized black grooves. */
+export const timberWallMaterial = (tone: WoodTone, highlight: Highlight) =>
+  get(`jointwall:${tone}:${highlight}`, () => {
+    const m = new THREE.MeshStandardMaterial({ roughness: 0.83, metalness: 0 })
+    m.color.set({ natural: '#ffffff', honey: '#f0b565', walnut: '#a0724a', grey: '#c4c2bc' }[tone])
+    m.map = jointTimberTexture(() => {
+      m.map = woodTexture(tone)
+      m.color.set('#ffffff')
+      m.needsUpdate = true
+    })
+    emissive(m, highlight)
     return m
   })

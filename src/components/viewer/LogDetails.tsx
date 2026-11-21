@@ -1,10 +1,8 @@
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import type { CabinConfiguration } from '@/domain/cabin/types'
-import { cornerLogEnds } from '@/domain/geometry/corners'
 import { roofHeightAt, wallThicknessM } from '@/domain/geometry/walls'
-import { buildCornerGeometry } from './buildGeometry'
-import { beamMaterial, endGrainMaterial, wallMaterial } from './materials'
+import { beamMaterial } from './materials'
 import { tenonTexture, woodTexture } from './textures'
 
 const DEG = Math.PI / 180
@@ -49,23 +47,6 @@ export function CornerPosts({ config }: { config: CabinConfiguration }) {
       ))}
     </>
   )
-}
-
-/**
- * Protruding corner joints: interlocking log ends built from the shared `cornerLogEnds` definition (the 2D plan draws
- * the same rectangles). One merged mesh per cabin; faces touching the walls are not emitted.
- */
-export function CornerLogEnds({ config }: { config: CabinConfiguration }) {
-  const { dimensions, wallThicknessMm, roof, cornerJoint } = config
-  const geometry = useMemo(
-    () => buildCornerGeometry(cornerLogEnds(config), wallThicknessM(config)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dimensions, wallThicknessMm, roof, cornerJoint],
-  )
-  useEffect(() => () => geometry.dispose(), [geometry])
-  const tone = config.finishes.woodTone
-  const materials = useMemo(() => [wallMaterial(tone, 'none'), endGrainMaterial(tone)], [tone])
-  return <mesh geometry={geometry} material={materials} castShadow receiveShadow />
 }
 
 /** Purlin ends sticking out of the gable walls under the roof edge (gable roofs with an overhang). */

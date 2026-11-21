@@ -9,10 +9,10 @@ import { cabinFootprint, wallSegments } from '@/domain/footprint/segments'
 import { wallFrame } from '@/domain/geometry/walls'
 import type { ValidationReport } from '@/domain/validation/validate'
 import { buildSlabGeometry, buildWallGeometry } from './buildGeometry'
-import { CornerLogEnds, CornerPosts, Purlins } from './LogDetails'
+import { CornerPosts, Purlins } from './LogDetails'
 import { OpeningMesh } from './OpeningMesh'
 import { ExtensionModel } from './ExtensionModel'
-import { floorMaterial, platformMaterial, roofEdgeMaterial, roofMaterial, wallMaterial } from './materials'
+import { timberWallMaterial, endGrainMaterial, floorMaterial, platformMaterial, roofEdgeMaterial, roofMaterial, wallMaterial } from './materials'
 import type { Selection } from '@/store/projectStore'
 
 interface Props {
@@ -43,18 +43,30 @@ function Wall({ config, wall, segment, validation, selection, interactive, onSel
   const model = useMemo(
     () => buildWallModel(config, wall, segment),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dimensions, wallThicknessMm, roof, wallOpeningsKey, wall, config.flatCeiling, segmentKey],
+    [dimensions, wallThicknessMm, roof, wallOpeningsKey, wall, config.flatCeiling, config.cornerJoint, segmentKey],
   )
-  const geometry = useDisposable(() => buildWallGeometry(model), [model])
+  const { woodTone, interiorWallTones } = config.finishes
+  const wallTone = owner ? interiorWallTones?.[owner] : undefined
+  const interiorWallTone = wallTone === 'match' ? woodTone : wallTone ?? config.finishes.interiorWallTone
+  const separateInterior = interiorWallTone !== undefined && interiorWallTone !== woodTone
+  const geometry = useDisposable(() => buildWallGeometry(model, separateInterior), [model, separateInterior])
   const frame = segment ?? wallFrame(wall, dimensions.widthM, dimensions.depthM)
   const selected = Boolean(owner) && selection?.kind === 'wall' && selection.wall === owner
   const highlight = selected ? 'selected' : hover && interactive ? 'hover' : 'none'
+  const material = useMemo(() => {
+    const faceMaterial = model.timber ? timberWallMaterial : wallMaterial
+    const exterior = faceMaterial(woodTone, highlight)
+    if (separateInterior) {
+      return [exterior, endGrainMaterial(woodTone), faceMaterial(interiorWallTone, highlight)]
+    }
+    return model.timber ? [exterior, endGrainMaterial(woodTone)] : exterior
+  }, [model.timber, woodTone, interiorWallTone, separateInterior, highlight])
 
   return (
     <group position={frame.origin} rotation={[0, frame.rotationY, 0]}>
       <mesh
         geometry={geometry}
-        material={wallMaterial(config.finishes.woodTone, highlight)}
+        material={material}
         castShadow
         onClick={
           interactive
@@ -147,7 +159,7 @@ export function CabinModel({ config, validation, selection, showRoof, showBase =
         : WALL_IDS.map((wall) => (
           <Wall key={wall} wall={wall} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
         )))}
-      {!cutaway && !footprint && (config.cornerJoint === 'protruding' ? <CornerLogEnds config={config} /> : <CornerPosts config={config} />)}
+      {!cutaway && !footprint && config.cornerJoint === 'flush' && <CornerPosts config={config} />}
       {config.extension && !footprint && <ExtensionModel config={config} extension={config.extension} />}
       {showRoof && (
         <>

@@ -10,6 +10,7 @@ import { technicalReviewNeeded } from '@/domain/validation/validate'
 import { useEstimate } from '@/hooks/useEstimate'
 import { t } from '@/lib/i18n'
 import { useProjectStore } from '@/store/projectStore'
+import { useViewerStore } from '@/store/viewerStore'
 import { ChoiceList, Group, Row } from './inspectorParts'
 import { Button } from '@/components/ui/Button'
 import { Plus } from 'lucide-react'
@@ -55,6 +56,8 @@ function FootprintGroup() {
 export function StructureTab() {
   const { config } = useEstimate()
   const { setName, setDimension, setWallThickness, setCornerJoint, setRoof, setRidgeHeight, addExtension, updateExtension } = useProjectStore()
+  const measurementDetail = useViewerStore((s) => s.measurementDetail)
+  const setMeasurementDetail = useViewerStore((s) => s.setMeasurementDetail)
   const notice = useProjectStore((s) => s.notice)
   const d = config.dimensions
   const roof = config.roof
@@ -82,6 +85,18 @@ export function StructureTab() {
         <SliderRow label={t('dim.width')} unit="cm" min={cm(L.widthM.min)} max={cm(L.widthM.max)} step={5} value={cm(d.widthM)} onChange={(v) => setDimension('widthM', v / 100)} />
         <SliderRow label={t('dim.depth')} unit="cm" min={cm(L.depthM.min)} max={cm(L.depthM.max)} step={5} value={cm(d.depthM)} onChange={(v) => setDimension('depthM', v / 100)} />
         <SliderRow label={t('dim.height')} unit="cm" min={cm(L.wallHeightM.min)} max={cm(L.wallHeightM.max)} step={5} value={cm(d.wallHeightM)} onChange={(v) => setDimension('wallHeightM', v / 100)} />
+        <Row>
+          <Segmented
+            label={t('measure.label')}
+            value={measurementDetail}
+            onChange={setMeasurementDetail}
+            options={[
+              { value: 'essential', label: t('measure.essential') },
+              { value: 'detailed', label: t('measure.detailed') },
+            ]}
+            size="sm"
+          />
+        </Row>
       </Group>
 
       <FootprintGroup />

@@ -6,6 +6,7 @@
   /* Palette and type from casacasette.it (style.min.css): primary #9ebc05, secondary #3c5e00, Montserrat + Lato. */
   --font-sans: 'Lato', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Montserrat Variable', 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+  --font-apple: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif;
   --color-primary: #9ebc05;
   --color-primary-soft: rgb(158 188 5 / 0.16);
   --color-secondary: #3c5e00;
@@ -62,11 +63,15 @@ body {
 
 .dim-label {
   display: inline-block;
-  color: #0b0b0b;
-  font: 800 14px/1.1 var(--font-sans);
+  padding: 3px 8px;
+  border: 1px solid rgb(0 0 0 / 0.09);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.94);
+  color: #262723;
+  font: 700 12px/1.1 var(--font-sans);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
 }
 
 .viewer-bg {

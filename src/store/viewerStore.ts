@@ -5,6 +5,7 @@ export type ViewMode = 'plan' | '3d'
 export type ViewPreset = 'iso' | 'top' | 'front' | 'back' | 'left' | 'right' | 'interior'
 export type InspectorTab = 'structure' | 'elements' | 'finishes' | 'extension' | 'interior'
 export type ZoomKind = 'in' | 'out' | 'fit'
+export type MeasurementDetail = 'essential' | 'detailed'
 
 export interface PlanViewport {
   /** Pixels per centimetre. */
@@ -31,6 +32,7 @@ interface ViewerState {
   /** Incremented on every view change so re-selecting a preset re-frames the camera. */
   viewNonce: number
   showDimensions: boolean
+  measurementDetail: MeasurementDetail
   showRoof: boolean
   showGrid: boolean
   /** Internal (demo) view showing costs and commercial margin. */
@@ -48,6 +50,7 @@ interface ViewerState {
   setView(view: ViewPreset): void
   toggle(key: 'showDimensions' | 'showRoof' | 'showGrid' | 'inspectorOpen' | 'priceOpen'): void
   setShowCosts(show: boolean): void
+  setMeasurementDetail(detail: MeasurementDetail): void
   setTab(tab: InspectorTab): void
   requestZoom(kind: ZoomKind): void
   setPlanViewport(v: PlanViewport | null): void
@@ -68,6 +71,7 @@ export const useViewerStore = create<ViewerState>((set) => ({
   view: 'iso',
   viewNonce: 0,
   showDimensions: true,
+  measurementDetail: 'essential',
   showRoof: true,
   showGrid: true,
   showCosts: false,
@@ -84,6 +88,7 @@ export const useViewerStore = create<ViewerState>((set) => ({
   setView: (view) => set((s) => ({ mode: '3d', view, viewNonce: s.viewNonce + 1 })),
   toggle: (key) => set((s) => ({ [key]: !s[key] })),
   setShowCosts: (showCosts) => set({ showCosts }),
+  setMeasurementDetail: (measurementDetail) => set({ measurementDetail }),
   setTab: (tab) => set({ tab }),
   requestZoom: (kind) => set((s) => ({ zoom: { kind, nonce: s.zoom.nonce + 1 } })),
   setPlanViewport: (planViewport) => set({ planViewport }),

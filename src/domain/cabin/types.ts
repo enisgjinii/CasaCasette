@@ -112,6 +112,8 @@ export interface Finishes {
   glazing: Glazing
   floorThicknessMm: FloorThicknessMm
   woodTone: WoodTone
+  interiorWallTone?: WoodTone
+  interiorWallTones?: Partial<Record<WallId, WoodTone | 'match'>>
   /** Colour of window / door frames (library models and built-in meshes). */
   frame: FrameFinish
   glassTint: GlassTint

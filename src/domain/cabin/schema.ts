@@ -121,6 +121,8 @@ const cabinConfigBaseSchema = z.object({
     glazing: z.enum(GLAZINGS),
     floorThicknessMm: literalUnion(FLOOR_THICKNESSES_MM),
     woodTone: z.enum(WOOD_TONES),
+    interiorWallTone: z.enum(WOOD_TONES).optional(),
+    interiorWallTones: z.partialRecord(z.enum(WALL_IDS), z.enum([...WOOD_TONES, 'match'])).optional(),
     frame: z.enum(FRAME_FINISHES).default('natural'),
     glassTint: z.enum(GLASS_TINTS).default('clear'),
   }),

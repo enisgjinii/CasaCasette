@@ -8,6 +8,7 @@ export const it = {
 
   // welcome
   'welcome.kicker': 'Progettazione parametrica · Proof of concept',
+  'welcome.features.label': 'Vantaggi del configuratore',
   'welcome.title': 'Progetta la tua casetta su misura.',
   'welcome.lead':
     'Imposta larghezza, profondità, altezza, spessore delle pareti, tetto, porte e finestre: il modello 3D, le quantità e il preventivo si aggiornano insieme.',
@@ -99,6 +100,10 @@ export const it = {
   'fin.glazing.double': 'Doppio vetro',
   'fin.glazing.premium': 'Doppio vetro certificato',
   'fin.floor': 'Spessore pavimento',
+  'fin.finishWall': 'Applica a',
+  'fin.allWalls': 'Tutte le pareti',
+  'fin.interiorWalls': 'Finitura pareti interne',
+  'fin.matchExterior': 'Come esterno',
   'fin.tone': 'Tonalità del legno',
   'fin.tone.natural': 'Naturale',
   'fin.tone.honey': 'Miele',
@@ -258,6 +263,9 @@ export const it = {
   'proj.pricing': 'Listino dimostrativo',
   'proj.intro': 'Introduzione',
   'viewmenu.dimensions': 'Mostra quote',
+  'measure.label': 'Dettaglio misure 3D',
+  'measure.essential': 'Principali',
+  'measure.detailed': 'Dettagliate',
   'viewmenu.roof': 'Mostra tetto',
   'viewmenu.grid': 'Mostra griglia',
   'viewmenu.costs': 'Mostra costi e margine',

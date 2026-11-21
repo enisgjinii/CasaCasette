@@ -11,7 +11,7 @@ export function createDefaultConfig(): CabinConfiguration {
     name: 'Casetta Giardino',
     dimensions: { widthM: 5, depthM: 4, wallHeightM: 2.4 },
     wallThicknessMm: 45,
-    cornerJoint: 'flush',
+    cornerJoint: 'protruding',
     roof: { type: 'gable', pitchDeg: 22, overhangM: 0.4, covering: 'timber', highSide: 'back' },
     openings: [
       { id: newId('op'), kind: 'door', variant: door.variant, wall: 'front', widthM: door.widthM, heightM: door.heightM, offsetM: 0.8, sillHeightM: 0 },

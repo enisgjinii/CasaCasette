@@ -128,6 +128,7 @@ export default function ConfiguratorPage() {
                 view={viewer.view}
                 viewNonce={viewer.viewNonce}
                 showDimensions={viewer.showDimensions}
+                measurementDetail={viewer.measurementDetail}
                 showRoof={viewer.showRoof}
               />
             )}
@@ -170,13 +171,13 @@ export default function ConfiguratorPage() {
         {wide ? (
           panelOpen && (
             <aside className="w-[384px] shrink-0 p-3 pl-0">
-              <div className="glass-panel h-full overflow-hidden rounded-[20px]">
+              <div className="h-full overflow-hidden rounded-[18px] border border-black/[0.06] bg-white shadow-[0_2px_12px_rgb(0_0_0/0.04)]">
                 <Inspector onClose={() => viewer.toggle('inspectorOpen')} />
               </div>
             </aside>
           )
         ) : (
-          <aside className={cn('glass-panel relative z-20 shrink-0 rounded-t-[20px]', panelOpen ? 'h-[clamp(240px,46dvh,460px)]' : 'h-[64px]')}>
+          <aside className={cn('relative z-20 shrink-0 rounded-t-[20px] border-t border-black/[0.08] bg-white shadow-[0_-4px_20px_rgb(0_0_0/0.06)]', panelOpen ? 'h-[clamp(240px,46dvh,460px)]' : 'h-[64px]')}>
             <button
               type="button"
               aria-label={panelOpen ? t('insp.close') : t('insp.open')}

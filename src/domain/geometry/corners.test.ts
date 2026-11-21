@@ -4,6 +4,7 @@ import { WALL_THICKNESSES_MM } from '@/domain/cabin/types'
 import { cabinConfigSchema, parseCabinConfig } from '@/domain/cabin/schema'
 import { calculateEstimate } from '@/domain/pricing/calculate'
 import { DEMO_PRICING } from '@/domain/pricing/demo-pricing'
+import { createDefaultConfig } from '@/data/defaults'
 import { makeConfig } from '@/tests/helpers'
 import {
   CORNER_IDS,
@@ -20,6 +21,10 @@ const protruding = (over: Parameters<typeof makeConfig>[0] = {}) => makeConfig({
 const near = (a: number, b: number) => expect(a).toBeCloseTo(b, 9)
 
 describe('corner joints', () => {
+  it('uses protruding log ends for new cabins', () => {
+    expect(createDefaultConfig().cornerJoint).toBe('protruding')
+  })
+
   it('flush corners add nothing and keep the nominal footprint', () => {
     const cfg = makeConfig()
     expect(cfg.cornerJoint).toBe('flush')
@@ -32,35 +37,37 @@ describe('corner joints', () => {
 
   it.each(WALL_THICKNESSES_MM)('projection follows the %i mm wall system', (mm) => {
     const cfg = protruding({ wallThicknessMm: mm })
-    near(cornerProjectionM(cfg), mm / 1000)
+    near(cornerProjectionM(cfg), mm / 1000 * 1.85)
     const ends = cornerLogEnds(cfg)
     for (const e of ends) {
       const t = wallThicknessM(cfg)
+      const projection = t * ([1.85, 1.6, 1.35][23 - e.course] ?? 1.1)
       if (e.axis === 'x') {
-        near(e.x1 - e.x0, t) // projection
+        near(e.x1 - e.x0, projection) // projection
         near(e.z1 - e.z0, t) // log thickness
       } else {
         near(e.x1 - e.x0, t)
-        near(e.z1 - e.z0, t)
+        near(e.z1 - e.z0, projection)
       }
       expect(e.y1 - e.y0).toBeLessThanOrEqual(COURSE_HEIGHT_M + 1e-9)
     }
   })
 
-  it('alternates courses: even courses project along x (front/back logs), odd along z (side logs)', () => {
+  it('projects in both directions on every course', () => {
     const cfg = protruding()
     const { widthM: W, depthM: D } = cfg.dimensions
     const t = wallThicknessM(cfg)
     for (const e of cornerLogEnds(cfg)) {
-      expect(e.axis).toBe(e.course % 2 === 0 ? 'x' : 'z')
+      expect(cornerLogEnds(cfg).some((other) => other.corner === e.corner && other.course === e.course && other.axis !== e.axis)).toBe(true)
+      const projection = t * ([1.85, 1.6, 1.35][23 - e.course] ?? 1.1)
       if (e.axis === 'x') {
         // beyond the side wall's outer face, inside the front/back wall's thickness band
-        expect(Math.max(Math.abs(e.x0), Math.abs(e.x1))).toBeCloseTo(W / 2 + t, 9)
+        expect(Math.max(Math.abs(e.x0), Math.abs(e.x1))).toBeCloseTo(W / 2 + projection, 9)
         expect(Math.min(Math.abs(e.x0), Math.abs(e.x1))).toBeCloseTo(W / 2, 9)
         expect(Math.max(Math.abs(e.z0), Math.abs(e.z1))).toBeCloseTo(D / 2, 9)
         expect(Math.min(Math.abs(e.z0), Math.abs(e.z1))).toBeCloseTo(D / 2 - t, 9)
       } else {
-        expect(Math.max(Math.abs(e.z0), Math.abs(e.z1))).toBeCloseTo(D / 2 + t, 9)
+        expect(Math.max(Math.abs(e.z0), Math.abs(e.z1))).toBeCloseTo(D / 2 + projection, 9)
         expect(Math.min(Math.abs(e.z0), Math.abs(e.z1))).toBeCloseTo(D / 2, 9)
         expect(Math.max(Math.abs(e.x0), Math.abs(e.x1))).toBeCloseTo(W / 2, 9)
         expect(Math.min(Math.abs(e.x0), Math.abs(e.x1))).toBeCloseTo(W / 2 - t, 9)
@@ -127,7 +134,8 @@ describe('corner joints', () => {
     expect(rects).toHaveLength(8) // two per corner: the cross-shaped silhouette
     for (const r of rects) {
       const members = ends.filter((e) => e.corner === r.corner && e.axis === r.axis)
-      for (const e of members) expect([e.x0, e.x1, e.z0, e.z1]).toEqual([r.x0, r.x1, r.z0, r.z1])
+      const highest = members.find((e) => e.course === r.topCourse)!
+      expect([highest.x0, highest.x1, highest.z0, highest.z1]).toEqual([r.x0, r.x1, r.z0, r.z1])
     }
     // plan rects cover exactly the same extreme points as the 3D mesh
     expect(Math.max(...rects.map((r) => r.x1))).toBeCloseTo(box.max.x, 5)

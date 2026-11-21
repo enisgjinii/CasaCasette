@@ -39,6 +39,7 @@ export default function Scene({
   view = 'iso',
   viewNonce = 0,
   showDimensions = false,
+  measurementDetail = 'essential',
   showRoof = true,
   interactive = true,
   autoRotate = false,
@@ -130,7 +131,7 @@ export default function Scene({
         onMoveOpening={onMoveOpening}
       />
       {showDimensions && !walkthrough && floors.length === 1 && (
-        <DimensionOverlay config={deferred} />
+        <DimensionOverlay config={deferred} detail={measurementDetail} />
       )}
       <CameraRig
         widthM={Math.max(...floors.map((f) => f.dimensions.widthM))}
