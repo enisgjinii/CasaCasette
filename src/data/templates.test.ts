@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { validateConfiguration } from '@/domain/validation/validate'
-import { TEMPLATES, TEMPLATE_CONFIGS, instantiateTemplate } from './templates'
+import { OFFICIAL_PRODUCTS, SITE_CATALOG, TEMPLATES, TEMPLATE_CONFIGS, instantiateOfficialProduct, instantiateTemplate } from './templates'
 import { presetOf } from './openingCatalog'
 
 describe('starting templates', () => {
@@ -30,5 +30,25 @@ describe('starting templates', () => {
     expect(a.id).not.toBe(TEMPLATE_CONFIGS.studio.id)
     expect(a.name).toBe(b.name)
     expect(a.dimensions).toEqual(b.dimensions)
+  })
+
+  it('loads the featured CasaCasette product as a valid single-floor configuration', () => {
+    expect(SITE_CATALOG.length).toBeGreaterThan(50)
+    expect(OFFICIAL_PRODUCTS.length).toBeGreaterThan(10)
+    const cfg = instantiateOfficialProduct('casetta-bologna-3x3')
+    expect(cfg.name).toContain('Bologna')
+    expect(cfg.dimensions).toMatchObject({ widthM: 3, depthM: 3 })
+    expect(validateConfiguration(cfg).issues.filter((i) => i.severity === 'error')).toEqual([])
+  })
+
+  it('keeps every sitemap catalog selection inside the supported configuration limits', () => {
+    for (const product of SITE_CATALOG) {
+      const cfg = instantiateOfficialProduct(product.id)
+      expect(cfg.dimensions.widthM, product.id).toBeGreaterThanOrEqual(2)
+      expect(cfg.dimensions.widthM, product.id).toBeLessThanOrEqual(10)
+      expect(cfg.dimensions.depthM, product.id).toBeGreaterThanOrEqual(2)
+      expect(cfg.dimensions.depthM, product.id).toBeLessThanOrEqual(10)
+      expect(validateConfiguration(cfg).issues.filter((i) => i.severity === 'error'), product.id).toEqual([])
+    }
   })
 })

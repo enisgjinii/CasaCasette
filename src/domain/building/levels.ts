@@ -4,7 +4,8 @@ import { cloneWalls } from './drawnWalls'
 import { cloneFurniture, reseatFurniture } from '@/domain/furniture/furniture'
 import { newId } from '@/lib/id'
 
-export const MAX_FLOORS = 3
+/** This configurator's supported editing scope is one floor. */
+export const MAX_FLOORS = 1
 
 /** Extract only floor-owned data. No nested cabins, duplicate roofs or project identities. */
 export function floorData(config: Pick<CabinConfiguration, 'dimensions' | 'wallThicknessMm' | 'cornerJoint' | 'openings' | 'finishes' | 'extension' | 'partitions' | 'rooms' | 'furniture' | 'walls' | 'footprint'>): Omit<BuildingFloor, 'id' | 'name' | 'visible' | 'slabThicknessM'> {
@@ -27,6 +28,13 @@ export function projectFloor(config: CabinConfiguration, building = levelsOf(con
   const floor = building.floors.find((f) => f.id === building.activeFloorId)
   if (!floor) throw new Error('Active floor does not exist')
   return { ...config, ...floorData(floor), building, flatCeiling: building.floors.at(-1)?.id !== floor.id }
+}
+
+/** Reduce a loaded project to its ground floor for this single-floor product. */
+export function singleFloor(config: CabinConfiguration): CabinConfiguration {
+  const building = levelsOf(config)
+  const floor = building.floors[0]!
+  return projectFloor(config, { activeFloorId: floor.id, floors: [floor] })
 }
 
 /** Called after legacy editor operations, before history/persistence. */

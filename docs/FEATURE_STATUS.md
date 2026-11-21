@@ -2,6 +2,7 @@
 
 ## Implemented in this iteration
 
+- Official product picker sourced from CasaCasette's product sitemap: 92 product entries with product-page links and hosted photography, searchable and filterable across cabins, garages, carports/shelters, kiosks, woodsheds and accessories. Selection starts an editable single-floor cabin configuration. Garage entries use the available garage-door preset; other non-cabin types are explicitly marked as cabin approximations. Published items beyond editor limits are clamped to the editor range.
 - Six data-driven starting templates (compact, garden office, studio, garden room, terrace, veranda).
 - Local multi-project collection with SVG plan previews, rename, duplicate, delete and a 40-project cap.
 - Project hub reachable from the top-bar menu and the welcome page; the normal save action also updates the collection.

@@ -1,6 +1,5 @@
 import { footprintOrientations, notchLimits, type FootprintShape } from '@/domain/footprint/footprint'
 import { totalHeight } from '@/domain/geometry/roofs'
-import { FloorProperties } from './FloorManager'
 import { AlertTriangle } from 'lucide-react'
 import { SliderRow } from '@/components/ui/SliderRow'
 import { Segmented } from '@/components/ui/Segmented'
@@ -12,6 +11,8 @@ import { useEstimate } from '@/hooks/useEstimate'
 import { t } from '@/lib/i18n'
 import { useProjectStore } from '@/store/projectStore'
 import { ChoiceList, Group, Row } from './inspectorParts'
+import { Button } from '@/components/ui/Button'
+import { Plus } from 'lucide-react'
 
 const COVERING_SWATCH = { timber: '#e0b27c', 'shingles-red': '#8a3b2c', 'shingles-green': '#3e5b45', 'steel-moro': '#5a4435' } as const
 const cm = (m: number) => Math.round(m * 100)
@@ -53,7 +54,7 @@ function FootprintGroup() {
 
 export function StructureTab() {
   const { config } = useEstimate()
-  const { setName, setDimension, setWallThickness, setCornerJoint, setRoof, setRidgeHeight } = useProjectStore()
+  const { setName, setDimension, setWallThickness, setCornerJoint, setRoof, setRidgeHeight, addExtension, updateExtension } = useProjectStore()
   const notice = useProjectStore((s) => s.notice)
   const d = config.dimensions
   const roof = config.roof
@@ -77,7 +78,6 @@ export function StructureTab() {
         </Row>
       </Group>
 
-      <FloorProperties />
       <Group title={t('group.dimensions')}>
         <SliderRow label={t('dim.width')} unit="cm" min={cm(L.widthM.min)} max={cm(L.widthM.max)} step={5} value={cm(d.widthM)} onChange={(v) => setDimension('widthM', v / 100)} />
         <SliderRow label={t('dim.depth')} unit="cm" min={cm(L.depthM.min)} max={cm(L.depthM.max)} step={5} value={cm(d.depthM)} onChange={(v) => setDimension('depthM', v / 100)} />
@@ -116,6 +116,24 @@ export function StructureTab() {
         <SliderRow label={t('row.ridge')} unit="cm" min={Math.ceil(ridge.min * 100)} max={Math.floor(ridge.max * 100)} step={5} value={cm(totalHeight(config))} onChange={(v) => setRidgeHeight(v / 100)} />
         <SliderRow label={t('row.overhang')} unit="cm" min={cm(ROOF_LIMITS.overhangM.min)} max={cm(ROOF_LIMITS.overhangM.max)} step={5} value={cm(roof.overhangM)} onChange={(v) => setRoof({ overhangM: v / 100 })} />
         <ChoiceList label={t('roof.covering')} value={roof.covering} onChange={(covering) => setRoof({ covering })} options={ROOF_COVERINGS.map((c) => ({ value: c, label: t(`roof.${c}`), swatch: COVERING_SWATCH[c] }))} />
+        <Row>
+          <div className="w-full rounded-xl bg-primary-soft/50 p-3">
+            <p className="text-sm font-semibold">{t('roof.canopy')}</p>
+            <p className="mt-1 text-xs leading-relaxed text-muted">{t('roof.canopyHelp')}</p>
+            {!config.extension ? (
+              <Button size="sm" variant="primary" className="mt-3 w-full" icon={<Plus size={15} aria-hidden />} onClick={() => addExtension('veranda')}>
+                {t('roof.addCanopy')}
+              </Button>
+            ) : config.extension.type === 'veranda' ? (
+              <>
+                <p className="mt-2 text-xs font-medium text-secondary">{t('roof.canopyActive')}</p>
+                {(!config.extension.covered || config.extension.roofStyle !== 'lean-to' || config.extension.roofIndependent) && (
+                  <Button size="sm" variant="secondary" className="mt-2 w-full" onClick={() => updateExtension({ covered: true, roofStyle: 'lean-to', roofIndependent: false })}>{t('roof.useCanopy')}</Button>
+                )}
+              </>
+            ) : <p className="mt-2 text-xs text-muted">{t('roof.canopyExistingExtension')}</p>}
+          </div>
+        </Row>
       </Group>
     </>
   )

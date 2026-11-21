@@ -107,7 +107,7 @@ export function InteriorTab() {
         </Row>
       })}
     </Group>
-    <Group title={t('arch.stairs')}>
+    {building.floors.length > 1 && <Group title={t('arch.stairs')}>
       <Row><p className="text-xs leading-relaxed text-muted">{t('arch.stairHelp')}</p></Row>
       <Row><div className="flex flex-wrap gap-2">{(['straight', 'l', 'u'] as const).map((type) => <button key={type} className={button} disabled={index === building.floors.length - 1} onClick={() => s.addStair(type)}>{t(`arch.${type}`)}</button>)}</div></Row>
       {stairs.map((stair) => {
@@ -133,6 +133,6 @@ export function InteriorTab() {
           {geometry.warnings.map((w) => <p key={w} className="mt-1 text-xs text-muted">{t(`arch.warning.${w}`)}</p>)}
         </Row>
       })}
-    </Group>
+    </Group>}
   </>
 }

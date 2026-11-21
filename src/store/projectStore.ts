@@ -1,7 +1,7 @@
 import { stairGeometry } from '@/domain/building/stairs'
 import { levelsOf } from '@/domain/building/levels'
 import type { DrawnWall, InteriorWall, WallOpening, Room, Staircase } from '@/domain/cabin/types'
-import { addFloor, removeFloor, switchFloor, syncActiveFloor, updateFloor, projectFloor } from '@/domain/building/levels'
+import { removeFloor, switchFloor, syncActiveFloor, updateFloor, projectFloor, singleFloor } from '@/domain/building/levels'
 import type { BuildingFloor } from '@/domain/cabin/types'
 import { create } from 'zustand'
 import { createDefaultConfig } from '@/data/defaults'
@@ -135,7 +135,7 @@ export function loadPersistedProject(): CabinConfiguration {
   const stored = readJson(PROJECT_STORAGE_KEY)
   if (raw !== null) {
     const parsed = parseCabinConfig(stored)
-    if (parsed.ok) return normalizeExtension(parsed.value)
+    if (parsed.ok) return singleFloor(normalizeExtension(parsed.value))
     // Preserve the exact bytes and block automatic writes until an explicit reset/import.
     recoveryRequired = true
     try { window.localStorage.setItem(`${PROJECT_STORAGE_KEY}:recovery`, raw) } catch { /* original remains untouched */ }
@@ -303,7 +303,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     removeStair: (id) => patch('', (c) => ({ ...c, building: { ...levelsOf(c), stairs: levelsOf(c).stairs?.filter((s) => s.id !== id) } })),
     config: loadPersistedProject(),
     recoveryRequired,
-    addFloor: (duplicate = false) => commit(addFloor(get().config, duplicate), '', { selection: null }),
+    // The supported editor scope is one floor; keep the legacy domain operation for migrations only.
+    addFloor: () => {},
     removeFloor: (id) => commit(removeFloor(get().config, id), '', { selection: null }),
     switchFloor: (id) => {
       lastKey = ''
@@ -466,7 +467,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       if (sel?.kind === 'extension') set({ selection: null })
     },
     reset: () => commit(createDefaultConfig(), '', { selection: null, notice: null, recoveryRequired: false }),
-    load: (config) => commit(projectFloor(normalizeExtension(config)), '', { selection: null, notice: null, recoveryRequired: false }),
+    load: (config) => commit(singleFloor(normalizeExtension(config)), '', { selection: null, notice: null, recoveryRequired: false }),
     select: (selection) => set({ selection }),
     dismissNotice: () => set({ notice: null }),
   }

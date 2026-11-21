@@ -60,6 +60,17 @@ export function ExtensionModel({ config, extension: ext }: Props) {
   const postTop = roofStartY - (gable ? roofWidth / 2 : postZ) * tan - 0.1
   const postH = Math.max(POST, postTop - deckTop)
 
+  // Stepped wall corbels echo the layered timber brackets on the reference veranda.
+  // Each lower course starts farther out while keeping a shared outer edge.
+  const corbelSteps = Array.from({ length: 4 }, (_, i) => {
+    const depth = Math.max(0.14, 0.44 - i * 0.09)
+    const startZ = 0.06 + i * 0.09
+    return {
+      depth,
+      position: [0, roofStartY - 0.09 - i * 0.045, startZ + depth / 2] as [number, number, number],
+    }
+  })
+
   // Railing segments along the front, split by the centred entry gap.
   const inner0 = u0 + INSET
   const inner1 = u1 - INSET
@@ -133,6 +144,21 @@ export function ExtensionModel({ config, extension: ext }: Props) {
             <mesh key={`post-${i}`} position={[u, deckTop + postH / 2, postZ]} material={beam} castShadow>
               <boxGeometry args={[POST, postH, POST]} />
             </mesh>
+          ))}
+          {!gable && supportUs.map((u, supportIndex) => (
+            <group key={`wall-corbel-${supportIndex}`}>
+              {corbelSteps.map((step, stepIndex) => (
+                <mesh
+                  key={`wall-corbel-${supportIndex}-${stepIndex}`}
+                  position={[u, step.position[1], step.position[2]]}
+                  material={beam}
+                  castShadow
+                  receiveShadow
+                >
+                  <boxGeometry args={[0.13, 0.055, step.depth]} />
+                </mesh>
+              ))}
+            </group>
           ))}
           {!gable && postUs.map((u, i) => (
             <mesh
