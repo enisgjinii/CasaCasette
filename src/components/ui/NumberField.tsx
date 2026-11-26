@@ -56,8 +56,8 @@ export function NumberField({ label, unit, value, min, max, step, decimals = 2, 
       </label>
       <div
         className={cn(
-          'flex h-9 items-center rounded-[10px] px-3 transition-shadow',
-          error ? 'bg-danger-soft ring-1 ring-danger' : 'bg-field focus-within:bg-white focus-within:ring-2 focus-within:ring-primary',
+          'flex h-9 items-center rounded-[8px] px-2.5 ring-1 ring-inset transition-shadow',
+          error ? 'bg-danger-soft ring-danger' : 'bg-field ring-black/[0.035] focus-within:bg-paper focus-within:ring-2 focus-within:ring-secondary',
           disabled && 'opacity-60',
         )}
       >
@@ -86,9 +86,9 @@ export function NumberField({ label, unit, value, min, max, step, decimals = 2, 
               nudge(e.key === 'ArrowUp' ? 1 : -1)
             } else if (e.key === 'Enter') e.currentTarget.blur()
           }}
-          className="tnum w-full min-w-0 bg-transparent text-right text-sm font-bold text-ink outline-none"
+          className="tnum w-full min-w-0 bg-transparent text-right font-mono text-[13px] font-bold text-ink outline-none"
         />
-        <span aria-hidden="true" className="ml-1.5 shrink-0 text-[13px] text-faint">
+        <span aria-hidden="true" className="ml-1.5 shrink-0 font-mono text-[11px] text-faint">
           {unit}
         </span>
       </div>

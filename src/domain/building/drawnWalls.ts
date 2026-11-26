@@ -1,7 +1,6 @@
 import { offsetPolygon, polygonContainsRect, resolveFootprint, type FootprintSpec } from '@/domain/footprint/footprint'
 import { newId } from '@/lib/id'
 import type { BuildingFloor, DrawnWall, WallOpening } from '@/domain/cabin/types'
-import { footprintHalf } from '@/domain/furniture/furniture'
 import type { CabinConfiguration } from '@/domain/cabin/types'
 import { levelsOf } from './levels'
 import { overlaps, stairGeometry, type Rect } from './stairs'
@@ -12,7 +11,7 @@ export const WALL_MIN_LENGTH_M = 0.4
 export const WALL_MAX_COUNT = 40
 export const DEFAULT_WALL_THICKNESS_M = 0.1
 
-type FloorShape = Pick<BuildingFloor, 'dimensions' | 'wallThicknessMm' | 'partitions' | 'furniture'> & { walls?: DrawnWall[]; footprint?: FootprintSpec }
+type FloorShape = Pick<BuildingFloor, 'dimensions' | 'wallThicknessMm' | 'partitions'> & { walls?: DrawnWall[]; footprint?: FootprintSpec }
 
 export interface Point { x: number; z: number }
 export type WallError = 'length' | 'diagonal' | 'bounds' | 'overlap' | 'stair' | 'thickness' | 'opening'
@@ -235,15 +234,6 @@ export function translateWall(floor: FloorShape, config: CabinConfiguration | un
   const snap = (v: number) => Math.round(v / WALL_GRID_M) * WALL_GRID_M
   const next = { ...wall, x0: round(wall.x0 + snap(dx)), x1: round(wall.x1 + snap(dx)), z0: round(wall.z0 + snap(dz)), z1: round(wall.z1 + snap(dz)) }
   return wallErrors(config, floor, next).length ? null : next
-}
-
-/** Furniture sitting inside a wall footprint is reported (never silently moved). */
-export function furnitureBlockedBy(floor: FloorShape, wall: DrawnWall): string[] {
-  const r = wallRect(wall)
-  return (floor.furniture ?? []).filter((f) => {
-    const [hx, hz] = footprintHalf(f)
-    return overlaps(r, { x0: f.xM - hx, x1: f.xM + hx, z0: f.zM - hz, z1: f.zM + hz })
-  }).map((f) => f.id)
 }
 
 export const cloneWalls = (walls: readonly DrawnWall[] | undefined): DrawnWall[] =>

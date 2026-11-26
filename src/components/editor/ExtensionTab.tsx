@@ -1,6 +1,7 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { SliderRow } from '@/components/ui/SliderRow'
 import { Segmented } from '@/components/ui/Segmented'
+import { Toggle } from '@/components/ui/Toggle'
 import { EXTENSION_LIMITS } from '@/data/limits'
 import { EXTENSION_TYPES, type ExtensionConfig } from '@/domain/cabin/types'
 import type { WallId } from '@/domain/cabin/types'
@@ -69,10 +70,7 @@ export function ExtensionTab() {
 
       <Group title={t('ext.cover')}>
         <Row>
-          <label className="flex items-center justify-between gap-3 text-sm">
-            <span>{t('ext.covered')}</span>
-            <input type="checkbox" checked={ext.covered} onChange={(e) => updateExtension({ covered: e.target.checked })} />
-          </label>
+          <Toggle label={t('ext.covered')} checked={ext.covered} onChange={(covered) => updateExtension({ covered })} />
         </Row>
         {ext.covered && (
           <>
@@ -89,13 +87,10 @@ export function ExtensionTab() {
               <SliderRow label={t('row.pitch')} unit="°" min={EXTENSION_LIMITS.roofPitchDeg.min} max={EXTENSION_LIMITS.roofPitchDeg.max} step={1} value={ext.roofPitchDeg} onChange={(v) => updateExtension({ roofPitchDeg: v })} />
             )}
             <Row>
-              <label className="flex items-center justify-between gap-3 text-sm">
-                <span>{t('ext.roofIndependent')}</span>
-                <input type="checkbox" checked={ext.roofIndependent} onChange={(e) => updateExtension({ roofIndependent: e.target.checked })} />
-              </label>
+              <Toggle label={t('ext.roofIndependent')} checked={ext.roofIndependent} onChange={(roofIndependent) => updateExtension({ roofIndependent })} />
             </Row>
             {!ext.roofIndependent && (
-              <p className="px-2 text-xs text-muted">
+              <p className="-mt-1 px-1 pb-2 text-[11px] leading-relaxed text-muted">
                 {t('ext.roofConnectedHint')}
                 {ext.roofStyle !== 'flat' ? ` · ${ext.roofPitchDeg}°` : ''}
               </p>
@@ -116,10 +111,7 @@ export function ExtensionTab() {
       <Group title={t('ext.structure')}>
         <SliderRow label={t('ext.posts')} unit="pz" min={EXTENSION_LIMITS.postCount.min} max={EXTENSION_LIMITS.postCount.max} step={1} value={ext.postCount} onChange={(v) => updateExtension({ postCount: v })} />
         <Row>
-          <label className="flex items-center justify-between gap-3 text-sm">
-            <span>{t('ext.railing')}</span>
-            <input type="checkbox" checked={ext.railing.enabled} onChange={(e) => updateExtension({ railing: { ...ext.railing, enabled: e.target.checked } })} />
-          </label>
+          <Toggle label={t('ext.railing')} checked={ext.railing.enabled} onChange={(enabled) => updateExtension({ railing: { ...ext.railing, enabled } })} />
         </Row>
         {ext.railing.enabled && (
           <>

@@ -33,7 +33,7 @@ class Boundary extends Component<{ children: ReactNode; onRetry(): void }, { fai
       <Fallback message={t('view.error')}>
         <button
           type="button"
-          className="mt-3 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium"
+          className="mt-3 rounded-[8px] border border-line bg-paper px-3 py-1.5 text-sm font-medium"
           onClick={() => {
             this.setState({ failed: false })
             this.props.onRetry()

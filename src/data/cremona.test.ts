@@ -28,7 +28,6 @@ it('keeps drawing clearance and foundation measurements separate from nominal si
   expect(Math.hypot(drawing.foundationWidthMm, drawing.foundationDepthMm)).toBeCloseTo(2220.36, 2)
 })
 
-
 it('builds the deeper front canopy and includes it in the roof area', () => {
   const config = createCremonaConfig()
   const slabs = buildRoofSlabs(config)
@@ -39,13 +38,12 @@ it('builds the deeper front canopy and includes it in the roof area', () => {
   expect(roofSurfaceArea(config)).toBeCloseTo(1.9 * 2.6 * Math.hypot(1, 0.4))
 })
 
-
 it('hangs stepped log-end brackets from the front wall under the canopy', () => {
   const config = createCremonaConfig()
   const timbers = gableTimbers(config)
   const wallFace = config.dimensions.depthM / 2
   const roofFront = wallFace + 0.4
-  expect(timbers).toHaveLength(5)
+  expect(timbers).toHaveLength(7)
   for (const { center: [x, y, z], size: [width, height, length] } of timbers) {
     expect(z - length / 2).toBeLessThan(wallFace) // anchored in the front wall
     expect(z + length / 2).toBeLessThan(roofFront) // stops short of the fascia

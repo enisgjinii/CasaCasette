@@ -20,6 +20,7 @@ export function clampDimension(field: keyof Dimensions, value: number): number {
 }
 
 export const clampPitch = (v: number): number => Math.round(clamp(v, ROOF_LIMITS.pitchDeg.min, ROOF_LIMITS.pitchDeg.max))
+export const clampFrontOverhang = (v: number): number => roundTo(clamp(v, ROOF_LIMITS.overhangM.min, ROOF_LIMITS.frontOverhang.maxM), 2)
 export const clampOverhang = (v: number): number => roundTo(clamp(v, ROOF_LIMITS.overhangM.min, ROOF_LIMITS.overhangM.max), 2)
 
 /** Pitch (degrees, clamped to the limits) that makes the highest point of the roof reach `totalHeightM`. */
@@ -229,6 +230,26 @@ export function createDefaultExtension(cfg: CabinConfiguration, type: ExtensionC
   }
 }
 
+/** Slope of the ready-made front canopy: shallow, but visibly a single pitch. */
+export const CANOPY_PITCH_DEG = 8
+
+/** A lean-to canopy across the whole front wall: posts, no railing, adjustable afterwards like any extension. */
+export function createCanopyExtension(cfg: CabinConfiguration): ExtensionConfig {
+  const width = wallLength(cfg, 'front')
+  return {
+    ...createDefaultExtension(cfg, 'veranda', 'front'),
+    offsetM: 0,
+    widthM: width,
+    depthM: 1.2,
+    roofStyle: 'lean-to',
+    roofIndependent: true,
+    roofPitchDeg: CANOPY_PITCH_DEG,
+    roofCovering: cfg.roof.covering,
+    postCount: width > 3 ? 3 : 2,
+    railing: { enabled: false, heightM: 1, entryGapM: 0 },
+  }
+}
+
 /** Headroom kept under the far edge of a covered extension (m). */
 export const EXTENSION_HEADROOM_M = 2.05
 
@@ -278,6 +299,7 @@ export function clampExtension(cfg: CabinConfiguration, ext: ExtensionConfig): E
     roofIndependent,
     postCount: clamp(Math.round(ext.postCount), lim.postCount.min, lim.postCount.max),
     railing: {
+      ...(ext.railing.style ? { style: ext.railing.style } : {}),
       enabled: ext.railing.enabled,
       heightM: roundTo(clamp(ext.railing.heightM, lim.railingHeightM.min, lim.railingHeightM.max), 2),
       entryGapM: roundTo(clamp(ext.railing.entryGapM, 0, Math.max(0, widthM)), 2),

@@ -11,9 +11,9 @@ export function ModelStatusPill() {
     <div
       role="status"
       title={failed ? t('model.failed') : undefined}
-      className="glass pointer-events-auto absolute bottom-20 left-1/2 z-10 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2 rounded-full px-3.5 py-1.5 text-[12.5px] font-bold lg:bottom-4"
+      className="pointer-events-auto absolute bottom-20 left-1/2 z-10 flex max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2 rounded-full border border-line bg-paper/92 px-3.5 py-1.5 font-mono text-[9.5px] font-bold uppercase tracking-[0.08em] text-muted shadow-soft backdrop-blur-md lg:bottom-4"
     >
-      {pending ? <Loader2 size={14} className="animate-spin text-secondary" aria-hidden /> : <AlertTriangle size={14} className="text-warn" aria-hidden />}
+      {pending ? <Loader2 size={13} className="animate-spin text-secondary" aria-hidden /> : <AlertTriangle size={13} className="text-warn" aria-hidden />}
       <span>{pending ? t('model.loading') : t('model.failed')}</span>
     </div>
   )

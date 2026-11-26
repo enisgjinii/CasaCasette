@@ -19,10 +19,10 @@ export function ConfirmDialog({ open, onOpenChange, title, description, confirmL
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="anim-fade fixed inset-0 z-50 bg-black/30" />
-        <RadixDialog.Content className="anim-sheet fixed left-1/2 top-1/2 z-50 w-[calc(100vw-32px)] max-w-sm -translate-x-1/2 -translate-y-1/2 glass rounded-[20px] p-6">
-          <RadixDialog.Title className="text-base font-semibold">{title}</RadixDialog.Title>
-          <RadixDialog.Description className="mt-2 text-sm text-muted">{description}</RadixDialog.Description>
+        <RadixDialog.Overlay className="anim-fade fixed inset-0 z-50 bg-deep/35 backdrop-blur-[2px]" />
+        <RadixDialog.Content className="anim-sheet fixed left-1/2 top-1/2 z-50 w-[calc(100vw-32px)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-[18px] border border-line bg-paper p-6 shadow-lift">
+          <RadixDialog.Title className="font-display text-[17px] font-bold tracking-[-0.02em]">{title}</RadixDialog.Title>
+          <RadixDialog.Description className="mt-2 text-sm leading-relaxed text-muted">{description}</RadixDialog.Description>
           <div className="mt-6 flex justify-end gap-2">
             <RadixDialog.Close asChild>
               <Button variant="secondary">{t('toolbar.cancel')}</Button>
@@ -56,17 +56,18 @@ export function Sheet({ open, onOpenChange, title, children, className }: SheetP
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
-        <RadixDialog.Overlay className="anim-fade fixed inset-0 z-40 bg-black/30" />
+        <RadixDialog.Overlay className="anim-fade fixed inset-0 z-40 bg-deep/35 backdrop-blur-[2px]" />
         <RadixDialog.Content
           aria-describedby={undefined}
           className={cn(
-            'anim-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[86dvh] w-full max-w-xl flex-col glass rounded-t-[20px]',
+            'anim-sheet anim-dialog fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88dvh] w-full flex-col rounded-t-[24px] border border-b-0 border-line bg-paper shadow-lift sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[18px] sm:border-b',
             className,
           )}
         >
-          <div className="flex items-center justify-between border-b border-line px-5 py-3">
-            <RadixDialog.Title className="text-sm font-semibold">{title}</RadixDialog.Title>
-            <RadixDialog.Close aria-label={t('common.close')} className="grid size-9 place-items-center rounded-full text-muted hover:bg-black/5 hover:text-ink">
+          <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-ink/15 sm:hidden" />
+          <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">
+            <RadixDialog.Title className="font-display text-[15px] font-bold tracking-[-0.02em]">{title}</RadixDialog.Title>
+            <RadixDialog.Close aria-label={t('common.close')} className="grid size-9 place-items-center rounded-full text-muted transition-colors hover:bg-black/5 hover:text-ink">
               <X size={18} />
             </RadixDialog.Close>
           </div>

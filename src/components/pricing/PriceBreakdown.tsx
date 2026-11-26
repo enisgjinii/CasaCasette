@@ -13,12 +13,12 @@ interface Props {
 
 function Row({ label, value, strong, muted, hint }: { label: string; value: string; strong?: boolean; muted?: boolean; hint?: string }) {
   return (
-    <div className={cn('flex items-baseline justify-between gap-3 py-[5px] text-sm', strong && 'font-semibold', muted && 'text-muted')}>
+    <div className={cn('flex items-baseline justify-between gap-3 py-[5px] text-[12.5px]', strong && 'font-semibold', muted && 'text-muted')}>
       <dt className="min-w-0">
         {label}
-        {hint && <span className="ml-1.5 text-xs font-normal text-muted">{hint}</span>}
+        {hint && <span className="ml-1.5 text-[11px] font-normal text-muted">{hint}</span>}
       </dt>
-      <dd className="tnum shrink-0">{value}</dd>
+      <dd className="tnum shrink-0 font-mono text-[11.5px]">{value}</dd>
     </div>
   )
 }
@@ -48,10 +48,10 @@ export function PriceBreakdown({ breakdown: b, internal, className }: Props) {
         {internal && <Row label={t('price.effectiveMargin')} value={`${formatNumber(b.effectiveMarginPercent, 1)}%`} muted />}
       </dl>
       <div className="mt-2 flex items-baseline justify-between gap-3 border-t border-ink/80 pt-3">
-        <span className="text-sm font-semibold">{t('price.total')}</span>
-        <AnimatedNumber value={b.totalCents} format={formatEUR} className="tnum font-display text-[26px] font-bold leading-none tracking-tight" />
+        <span className="text-[13px] font-bold">{t('price.total')}</span>
+        <AnimatedNumber value={b.totalCents} format={formatEUR} className="tnum font-display text-[26px] font-bold leading-none tracking-[-0.04em]" />
       </div>
-      <p className="mt-0.5 text-right text-xs text-muted">{b.vatEnabled ? t('sum.priceIncl') : t('sum.priceExcl')}</p>
+      <p className="mt-1 text-right font-mono text-[9px] uppercase tracking-[0.1em] text-faint">{b.vatEnabled ? t('sum.priceIncl') : t('sum.priceExcl')}</p>
     </div>
   )
 }

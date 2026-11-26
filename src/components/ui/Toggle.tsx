@@ -15,18 +15,18 @@ export function Toggle({ label, checked, onChange, hint, disabled }: Props) {
   const id = useId()
   return (
     <div className={cn('flex min-h-11 items-center justify-between gap-3 py-1.5', disabled && 'opacity-55')}>
-      <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer text-sm text-ink">
+      <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer text-[13px] text-ink">
         {label}
-        {hint && <span className="block text-xs text-muted">{hint}</span>}
+        {hint && <span className="mt-0.5 block text-[11px] leading-snug text-muted">{hint}</span>}
       </label>
       <Switch.Root
         id={id}
         checked={checked}
         disabled={disabled}
         onCheckedChange={onChange}
-        className="relative h-[26px] w-[44px] shrink-0 rounded-full bg-[#d9d9d9] transition-colors data-[state=checked]:bg-primary"
+        className="relative h-[26px] w-[44px] shrink-0 rounded-full bg-[#d8d2c2] transition-colors data-[state=checked]:bg-forest"
       >
-        <Switch.Thumb className="block size-[22px] translate-x-[2px] rounded-full bg-white shadow-[0_1px_3px_rgb(0_0_0/0.3)] transition-transform data-[state=checked]:translate-x-[20px]" />
+        <Switch.Thumb className="block size-[22px] translate-x-[2px] rounded-full bg-paper shadow-[0_1px_3px_rgb(25_28_20/0.3)] transition-transform data-[state=checked]:translate-x-[20px]" />
       </Switch.Root>
     </div>
   )

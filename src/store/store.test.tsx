@@ -125,7 +125,7 @@ describe('UI wiring', () => {
     const input = screen.getByRole('textbox', { name: 'Altezza pareti' })
     await user.clear(input)
     await user.type(input, '50')
-    expect(screen.getByRole('alert')).toHaveTextContent('tra 200 e 350 cm')
+    expect(screen.getByRole('alert')).toHaveTextContent('tra 150 e 350 cm')
     expect(useProjectStore.getState().config.dimensions.wallHeightM).toBe(2.4)
     await user.tab()
     expect(input).toHaveValue('240')

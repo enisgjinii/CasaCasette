@@ -28,11 +28,11 @@ import { OpeningSymbol } from './planSymbols'
 export const VARIANT_DRAG_TYPE = 'application/x-casacasette-variant'
 
 const CM = 100
-const WALL = '#e6c58f'
-const WALL_EDGE = '#302d27'
-const SELECT = '#6f8700'
-const INVALID = '#fa1776'
-const ROOF = '#8c8c86'
+const WALL = '#e7d2a8'
+const WALL_EDGE = '#2c2f25'
+const SELECT = '#3f5c08'
+const INVALID = '#bc2d4d'
+const ROOF = '#9b9687'
 const MIN_SCALE = 0.05
 const MAX_SCALE = 6
 
@@ -458,7 +458,7 @@ export function PlanView() {
   const gridStyle: React.CSSProperties =
     showGrid && vp.s * 10 > 4
       ? {
-          backgroundImage: 'radial-gradient(circle, #c8c8c8 0.9px, transparent 1.1px)',
+          backgroundImage: 'radial-gradient(circle, #cec8b7 0.9px, transparent 1.1px)',
           backgroundSize: `${vp.s * 10}px ${vp.s * 10}px`,
           backgroundPosition: `${vp.x}px ${vp.y}px`,
         }
@@ -489,8 +489,8 @@ export function PlanView() {
       >
         <defs>
           <pattern id="void" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="8" height="8" fill="#f4f4f2" />
-            <line x1="0" x2="0" y1="0" y2="8" stroke="#cfcfca" strokeWidth="1" />
+            <rect width="8" height="8" fill="#f6f2e7" />
+            <line x1="0" x2="0" y1="0" y2="8" stroke="#d8d1bf" strokeWidth="1" />
           </pattern>
         </defs>
         <g transform={`translate(${vp.x} ${vp.y}) scale(${vp.s})`}>
@@ -499,7 +499,7 @@ export function PlanView() {
             ? <polygon points={offsetPolygon(footprint.polygon, footprintOverhang(config, footprint)).map((p) => `${(p.x + W / 200) * CM},${(p.z + D / 200) * CM}`).join(' ')} fill="none" stroke={ROOF}  {...stroke} strokeWidth={0.7} />
             : <rect x={-o} y={-o} width={W + 2 * o} height={D + o + frontOverhang} fill="none" stroke={ROOF}  {...stroke} strokeWidth={0.7} />}
           {/* Technical plan: an untextured floor keeps openings and joinery readable. */}
-          <rect x={vt} y={vt} width={W - 2 * vt} height={D - 2 * vt} fill="#fff" />
+          <rect x={vt} y={vt} width={W - 2 * vt} height={D - 2 * vt} fill="#fdfbf4" />
           <g textAnchor="middle" pointerEvents="none">
             <text x={W / 2} y={D / 2 - px(8)} fontSize={px(16)} fontWeight={700} fill="#222">
               {formatNumber(areaM2)} m²
@@ -533,7 +533,7 @@ export function PlanView() {
               return <g key={item.id} transform={`translate(${item.xM} ${item.zM}) rotate(${item.rotation})`}
                 onPointerDown={(e) => { if (planTool !== 'select') return; e.stopPropagation(); capture(e); select({ kind: 'furniture', id: item.id }); const [x, z] = toPlan(e.clientX, e.clientY); drag.current = { type: 'furniture', id: item.id, dx: x - W / 200 - item.xM, dz: z - D / 200 - item.zM } }}>
                 <rect x={-def.widthM / 2} y={-def.depthM / 2} width={def.widthM} height={def.depthM} rx={0.03} fill={def.color} fillOpacity={0.9} stroke={on ? SELECT : '#555'} strokeWidth={on ? 0.04 : 0.012} />
-                <text y={0.04} fontSize={0.12} textAnchor="middle" fill="#222" pointerEvents="none" transform={`rotate(${-item.rotation})`}>{t(`furniture.${item.kind}` as never)}</text>
+                <text y={0.025} fontSize={Math.min(0.07, def.widthM / 6)} textAnchor="middle" fill="#222" pointerEvents="none" transform={`rotate(${-item.rotation})`}>{t(`furniture.${item.kind}` as never)}</text>
               </g>
             })}
             {(config.walls ?? []).map((w) => {
@@ -600,7 +600,7 @@ export function PlanView() {
                 y={r.y}
                 width={r.w}
                 height={r.h}
-                fill={on ? '#cfe07a' : WALL}
+                fill={on ? '#dde7b2' : WALL}
                 stroke={on ? SELECT : WALL_EDGE}
                 {...stroke}
                 strokeWidth={on ? 1.6 : 0.8}
@@ -838,14 +838,14 @@ export function PlanView() {
         </g>
       </svg>
 
-      {planTool !== 'select' && <p role="status" className="glass pointer-events-none absolute left-3 top-3 rounded-xl px-3 py-2 text-xs">{planTool === 'wall' ? t(wallStart ? 'arch.wallNext' : 'arch.wallFirst') : planTool === 'wall-door' || planTool === 'wall-window' ? t('arch.wallOpeningTool') : t('arch.planTool')}
+      {planTool !== 'select' && <p role="status" className="glass pointer-events-none absolute bottom-3 left-3 max-w-[calc(100%-1.5rem)] rounded-[9px] px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.06em] text-ink lg:bottom-auto lg:top-3">{planTool === 'wall' ? t(wallStart ? 'arch.wallNext' : 'arch.wallFirst') : planTool === 'wall-door' || planTool === 'wall-window' ? t('arch.wallOpeningTool') : t('arch.planTool')}
         {planTool === 'wall' && wallHover?.errors.map((code) => <span key={code} className="ml-2 font-semibold text-danger">{t(`arch.wallError.${code}` as never)}</span>)}</p>}
-      <p className="pointer-events-none absolute bottom-6 right-[76px] text-[11px] text-faint">{t('plan.unit')}</p>
+      <p className="pointer-events-none absolute bottom-6 right-[76px] font-mono text-[9px] font-bold uppercase tracking-[0.12em] text-faint">{t('plan.unit')}</p>
 
       {feedback?.kind === 'reject' && (
         <p
           role="status"
-          className="pointer-events-none fixed z-30 rounded-full bg-danger px-3 py-1 text-xs font-bold text-white shadow-lift"
+          className="pointer-events-none fixed z-30 rounded-[6px] bg-danger px-2.5 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.06em] text-white shadow-lift"
           style={{ left: feedback.x + 14, top: feedback.y + 14 }}
         >
           {t('plan.noSpace')}
@@ -864,7 +864,7 @@ export function PlanView() {
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === 'Escape') setEditing(null)
             }}
-            className={`h-7 w-16 rounded-[8px] border-2 bg-white px-1 text-center text-[13px] font-bold outline-none ${editing.error ? 'border-danger' : 'border-primary'}`}
+            className={`h-7 w-16 rounded-[7px] border-2 bg-paper px-1 text-center font-mono text-[11.5px] font-bold outline-none ${editing.error ? 'border-danger' : 'border-secondary'}`}
           />
           {editing.error && (
             <p role="alert" className="absolute left-0 top-8 z-30 w-52 rounded-[8px] bg-danger px-2 py-1 text-[11px] leading-snug text-white">

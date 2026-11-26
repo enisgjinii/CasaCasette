@@ -8,11 +8,11 @@ export function SceneReadiness({ revision, onReady }: { revision: unknown; onRea
   const invalidate = useThree((s) => s.invalidate)
   const progress = useRef({ last: '', stable: 0, done: false })
   useEffect(() => { progress.current = { last: '', stable: 0, done: false }; invalidate() }, [revision, onReady, invalidate])
-  useFrame(({ camera }) => {
+  useFrame(({ camera, scene }) => {
     if (!onReady || progress.current.done) return
     const state = progress.current
     const key = [...camera.position.toArray(), ...camera.quaternion.toArray()].map((n) => n.toFixed(5)).join(',')
-    if (useProgress.getState().active || useModelStatus.getState().pending > 0 || key !== state.last) state.stable = 0
+    if (useProgress.getState().active || useModelStatus.getState().pending > 0 || scene.userData.assembling || key !== state.last) state.stable = 0
     else state.stable++
     state.last = key
     if (state.stable >= 3) { state.done = true; onReady() }

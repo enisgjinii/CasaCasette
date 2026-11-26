@@ -23,7 +23,7 @@ const emissive = (m: THREE.MeshStandardMaterial, h: Highlight) => {
 export const wallMaterial = (tone: WoodTone, h: Highlight) =>
   get(`wall:${tone}:${h}`, () => {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0 })
-    const tint = { natural: '#ffffff', honey: '#f0b565', walnut: '#a0724a', grey: '#c4c2bc' }[tone]
+    const tint = { natural: '#cfc3b2', honey: '#dcae74', walnut: '#8a5f3d', grey: '#aeaca6' }[tone]
     const fallback = () => {
       m.map = woodTexture(tone)
       m.color.set('#ffffff')
@@ -32,6 +32,8 @@ export const wallMaterial = (tone: WoodTone, h: Highlight) =>
     const real = plankTexture(fallback)
     if (real) {
       m.map = real
+      m.bumpMap = real
+      m.bumpScale = 0.012
       m.color.set(tint)
     } else fallback()
     emissive(m, h)
@@ -47,6 +49,9 @@ export const roofMaterial = (covering: RoofCovering) =>
         m.needsUpdate = true
       }
       m.map = roofTimberTexture(fallback)
+      m.bumpMap = m.map
+      m.bumpScale = 1.2
+      m.color.set('#a8998a')
       return m
     }
     return new THREE.MeshStandardMaterial({ map: roofTexture(covering), roughness: covering === 'steel-moro' ? 0.5 : 0.9, metalness: covering === 'steel-moro' ? 0.35 : 0 })
@@ -54,12 +59,20 @@ export const roofMaterial = (covering: RoofCovering) =>
 
 export const roofEdgeMaterial = (covering: RoofCovering) =>
   get(`roofedge:${covering}`, () => {
-    const color = { timber: '#d9aa72', 'steel-moro': '#4a392d', 'shingles-red': '#6e2f23', 'shingles-green': '#33493a' }[covering]
-    return new THREE.MeshStandardMaterial({ color, roughness: 0.85 })
+    // Whatever the covering, the roof is boarded: timber shows on the underside and edges of the overhang.
+    return new THREE.MeshStandardMaterial({ map: woodTexture('natural'), color: '#f0dcc0', roughness: 0.7 })
   })
 
 /** Rafter / purlin ends under the roof edge. */
-export const beamMaterial = () => get('beam', () => new THREE.MeshStandardMaterial({ color: '#c99358', roughness: 0.85 }))
+export const beamMaterial = () =>
+  get('beam', () => {
+    const m = new THREE.MeshStandardMaterial({ color: '#cdb595', roughness: 0.65 })
+    m.map = jointTimberTexture(() => {
+      m.map = woodTexture('natural')
+      m.needsUpdate = true
+    })
+    return m
+  })
 
 export const FRAME_COLORS: Record<FrameFinish, string> = {
   natural: '#8f6b45',
@@ -107,21 +120,11 @@ export const floorMaterial = (tone: WoodTone) =>
     })
     return m
   })
-export const platformMaterial = () =>
-  get('platform', () => {
-    const m = new THREE.MeshStandardMaterial({ color: '#e2cfae', roughness: 0.9 })
-    m.map = floorBoardsTexture(() => {
-      m.map = woodTexture('natural')
-      m.needsUpdate = true
-    })
-    return m
-  })
-
 /** Sawn end of a protruding log: end grain with the notch pattern. */
 export const endGrainMaterial = (tone: WoodTone) =>
   get(`endgrain:${tone}`, () => {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 })
-    m.color.set({ natural: '#ffffff', honey: '#f0b565', walnut: '#a0724a', grey: '#c4c2bc' }[tone])
+    m.color.set({ natural: '#cfc3b2', honey: '#dcae74', walnut: '#8a5f3d', grey: '#aeaca6' }[tone])
     m.map = endGrainTexture(() => {
       m.map = woodTexture(tone)
       m.needsUpdate = true
@@ -132,13 +135,16 @@ export const endGrainMaterial = (tone: WoodTone) =>
 /** Quiet longitudinal grain without painted screw heads or oversized black grooves. */
 export const timberWallMaterial = (tone: WoodTone, highlight: Highlight) =>
   get(`jointwall:${tone}:${highlight}`, () => {
-    const m = new THREE.MeshStandardMaterial({ roughness: 0.83, metalness: 0 })
-    m.color.set({ natural: '#ffffff', honey: '#f0b565', walnut: '#a0724a', grey: '#c4c2bc' }[tone])
+    const m = new THREE.MeshStandardMaterial({ roughness: 0.68, metalness: 0 })
+    m.color.set({ natural: '#cfc3b2', honey: '#dcae74', walnut: '#8a5f3d', grey: '#aeaca6' }[tone])
     m.map = jointTimberTexture(() => {
       m.map = woodTexture(tone)
+      m.bumpMap = null
       m.color.set('#ffffff')
       m.needsUpdate = true
     })
+    m.bumpMap = m.map
+    m.bumpScale = 1.4
     emissive(m, highlight)
     return m
   })

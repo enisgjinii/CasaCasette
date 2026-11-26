@@ -3,35 +3,41 @@
 @custom-variant short (@media (max-height: 520px) and (orientation: landscape));
 
 @theme {
-  /* Palette and type from casacasette.it (style.min.css): primary #9ebc05, secondary #3c5e00, Montserrat + Lato. */
+  /*
+   * CasaCasette "drafting studio" palette.
+   * Brand green stays the accent; warm paper and forest ink carry the surfaces.
+   */
   --font-sans: 'Lato', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Montserrat Variable', 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'SFMono-Regular', ui-monospace, 'Cascadia Mono', 'Roboto Mono', Menlo, monospace;
   --font-apple: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', sans-serif;
   --color-primary: #9ebc05;
-  --color-primary-soft: rgb(158 188 5 / 0.16);
+  --color-primary-soft: rgb(158 188 5 / 0.14);
   --color-secondary: #3c5e00;
   --color-forest: #2f4901;
-  --color-deep: #134001;
-  --color-ink: #090a09;
-  --color-muted: #6b6b6b;
-  --color-faint: #949494;
-  --color-line: #e5e5e5;
-  --color-canvas: #f5f5f5;
+  --color-deep: #192b08;
+  --color-ink: #191c14;
+  --color-muted: #5b5f52;
+  --color-faint: #6f7266;
+  --color-line: #dedfd5;
+  --color-canvas: #f6f6f3;
+  --color-paper: #fffefa;
   --color-panel: #ffffff;
-  --color-wash: #f5f5f5;
-  --color-field: #efefef;
-  --color-input: #bcbccd;
-  --color-warn: #fa8817;
-  --color-warn-soft: #fff9f3;
-  --color-danger: #fa1776;
-  --color-danger-soft: #ffeff6;
+  --color-wash: #efefe9;
+  --color-field: #eeeee8;
+  --color-input: #b9b5a7;
+  --color-warn: #a8640e;
+  --color-warn-soft: #fdf3e4;
+  --color-danger: #bc2d4d;
+  --color-danger-soft: #fbedf0;
   --radius-md: 8px;
   --radius-lg: 10px;
   --radius-xl: 14px;
-  --radius-2xl: 20px;
-  --radius-3xl: 28px;
-  --shadow-soft: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 2px 8px rgb(0 0 0 / 0.06);
-  --shadow-float: 0 0 0 0.5px rgb(0 0 0 / 0.07), 0 10px 40px -8px rgb(0 0 0 / 0.18);
+  --radius-2xl: 18px;
+  --radius-3xl: 26px;
+  --shadow-soft: 0 1px 2px rgb(25 28 20 / 0.04), 0 10px 30px -18px rgb(25 28 20 / 0.18);
+  --shadow-float: 0 1px 2px rgb(25 28 20 / 0.05), 0 22px 60px -24px rgb(25 28 20 / 0.32);
+  --shadow-lift: 0 2px 6px rgb(25 28 20 / 0.06), 0 30px 80px -30px rgb(25 28 20 / 0.4);
   --breakpoint-xs: 26rem;
 }
 
@@ -46,70 +52,129 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink);
   font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
+  -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 
+::selection {
+  background: var(--color-primary);
+  color: var(--color-deep);
+}
+
 :where(button, [role='button'], a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-secondary);
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 
+/* Small technical label used above titles and section headers. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.sheet {
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-soft);
+}
+
+/* Faint architectural grid for the welcome stage and other showcase surfaces. */
+.draft-grid {
+  background-image:
+    linear-gradient(to right, rgb(25 28 20 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(25 28 20 / 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center;
+}
+
 .dim-label {
   display: inline-block;
   padding: 3px 8px;
-  border: 1px solid rgb(0 0 0 / 0.09);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.94);
-  color: #262723;
-  font: 700 12px/1.1 var(--font-sans);
+  border: 1px solid rgb(25 28 20 / 0.1);
+  border-radius: 6px;
+  background: rgb(251 249 242 / 0.96);
+  color: #2c2f25;
+  font: 700 11px/1.1 var(--font-mono);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  box-shadow: 0 1px 2px rgb(25 28 20 / 0.06);
 }
+
+.dim-name {
+  margin-right: 6px;
+  color: #6f7266;
+  font-weight: 400;
+  font-family: var(--font-sans);
+}
+
+.dim-callout {
+  border-color: rgb(47 49 40 / 0.55);
+  box-shadow: 0 6px 16px -8px rgb(25 28 20 / 0.45);
+}
+
+.callout-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+.callout-layer svg { width: 100%; height: 100%; fill: none; stroke: #2f3128; stroke-width: 1.2; }
+.callout-layer circle { fill: #fffefa; stroke-width: 2; }
+.callout-layer .dim-label { position: absolute; top: 0; left: 0; }
 
 .viewer-bg {
-  background: radial-gradient(120% 100% at 50% 0%, #ffffff 0%, #f7f7f7 55%, #eeeeee 100%);
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(110% 90% at 50% 0%, #fffdf7 0%, rgb(255 253 247 / 0) 62%),
+    radial-gradient(90% 70% at 80% 100%, #f0eddf 0%, rgb(240 237 223 / 0) 70%);
 }
 
-/* Frosted surface used by the floating panels (Apple-style vibrancy). */
+/* Frosted paper surface used by floating controls. */
 .glass {
-  background: rgb(255 255 255 / 0.78);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
+  background: rgb(251 249 242 / 0.86);
+  -webkit-backdrop-filter: saturate(160%) blur(20px);
+  backdrop-filter: saturate(160%) blur(20px);
   box-shadow: var(--shadow-float);
+  border: 1px solid rgb(25 28 20 / 0.06);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
-    background: rgb(255 255 255 / 0.96);
+    background: rgb(251 249 242 / 0.98);
   }
 }
 
-/* Settings panel: slightly grey frosted surface so white groups stand out. */
+/* Settings panel: slightly deeper paper so white groups stand out. */
 .glass-panel {
-  background: rgb(245 245 245 / 0.84);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  backdrop-filter: saturate(180%) blur(24px);
+  background: rgb(243 240 230 / 0.92);
+  -webkit-backdrop-filter: saturate(160%) blur(20px);
+  backdrop-filter: saturate(160%) blur(20px);
   box-shadow: var(--shadow-float);
 }
 
-h1,
-h2,
-h3,
-.font-display {
-  font-family: var(--font-display);
+@layer base {
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
 }
 
 .thin-scroll {
   position: relative; /* contains sr-only (absolute) descendants so they never extend the document */
   scrollbar-width: thin;
-  scrollbar-color: #d4d2c9 transparent;
+  scrollbar-color: #c9c4b4 transparent;
 }
 
 @keyframes sheet-in {
@@ -135,6 +200,23 @@ h3,
 }
 .anim-fade {
   animation: fade-in 160ms ease-out;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@media (min-width: 40rem) {
+  .anim-dialog {
+    animation: dialog-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

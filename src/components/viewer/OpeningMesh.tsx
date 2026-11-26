@@ -7,6 +7,7 @@ import { presetOf } from '@/data/openingCatalog'
 import { useModel } from '@/hooks/useModel'
 import type { FrameFinish, GlassTint, Opening, WoodTone } from '@/domain/cabin/types'
 import type { ResolvedHole } from '@/domain/geometry/openings'
+import { CottageOpening } from './CottageOpening'
 import { INVALID, SELECTION, doorLeafMaterial, frameMaterial, glassMaterial, handleMaterial } from './materials'
 import { finishedClones } from './modelLoader'
 
@@ -46,7 +47,7 @@ export function OpeningMesh({ opening, hole, thicknessM: t, tone, selected, inva
   const fb = Math.min(0.06, w / 4, h / 4)
   const state = invalid ? 'invalid' : selected ? 'selected' : hover && interactive ? 'hover' : 'normal'
   const frame = frameMaterial(frameFinish, state)
-  const panes = presetOf(opening.variant).panes
+  const { panes, grid } = presetOf(opening.variant)
   const isDoor = opening.kind === 'door'
   const innerW = w - 2 * fb
   const innerH = h - fb * (isDoor ? 1 : 2)
@@ -118,7 +119,10 @@ export function OpeningMesh({ opening, hole, thicknessM: t, tone, selected, inva
 
   return (
     <group ref={root} {...handlers}>
-      {model && modelClones.length && spec?.fit ? (
+      {grid ? (
+        <CottageOpening isDoor={opening.kind === 'door'} grid={grid} u0={hole.u0} u1={hole.u1} v0={hole.v0} v1={hole.v1}
+          thicknessM={t} tone={tone} finish={frameFinish} glassTint={glassTint} />
+      ) : model && modelClones.length && spec?.fit ? (
         <group
           position={[cx, cy, 0]}
           rotation={[0, spec.rotate180 ? Math.PI : 0, 0]}

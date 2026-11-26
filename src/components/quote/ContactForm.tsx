@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn'
 import { EMPTY_CONTACT, contactErrors, loadContact, saveContact, type Contact } from '@/lib/contact'
 import { t } from '@/lib/i18n'
 
-const input = 'h-10 w-full rounded-[10px] bg-field px-3 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-primary aria-[invalid=true]:bg-danger-soft aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-danger'
+const input = 'h-10 w-full rounded-[9px] bg-field px-3 text-sm ring-1 ring-inset ring-black/[0.035] outline-none transition-shadow placeholder:text-faint focus:bg-paper focus:ring-2 focus:ring-secondary aria-[invalid=true]:bg-danger-soft aria-[invalid=true]:ring-1 aria-[invalid=true]:ring-danger'
 
 /** Optional contact details for the printed quotation. Demo-local only: nothing is submitted anywhere. */
 export function ContactForm({ onChange }: { onChange(c: Contact): void }) {

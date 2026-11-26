@@ -13,7 +13,8 @@ import { useViewerStore } from '@/store/viewerStore'
 import { Segmented } from '@/components/ui/Segmented'
 import { Group, Row } from './inspectorParts'
 
-const button = 'rounded-lg bg-field px-3 py-2 text-xs font-semibold disabled:opacity-30'
+const button = 'inline-flex min-h-8 items-center rounded-[7px] border border-line bg-paper px-2.5 text-[11px] font-bold text-muted transition-colors hover:border-secondary/40 hover:text-ink aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-paper disabled:cursor-not-allowed disabled:opacity-30'
+const check = 'size-3.5 accent-[#22380d]'
 
 export function InteriorTab() {
   const s = useProjectStore()
@@ -36,7 +37,7 @@ export function InteriorTab() {
   const stairs = (building.stairs ?? []).filter((stair) => stair.fromFloorId === building.activeFloorId || stair.toFloorId === building.activeFloorId)
   const field = (label: string, value: number, min: number, max: number, onCommit: (v: number) => void, decimals = 2) => <NumberField label={label} value={value} min={min} max={max} step={decimals ? 0.05 : 1} decimals={decimals} onCommit={onCommit} unit={decimals ? 'm' : ''} />
   return <>
-    {s.notice && <p role="status" className="mb-3 rounded-xl bg-warn-soft px-3 py-2 text-xs text-warn">{t(s.notice.key)}</p>}
+    {s.notice && <p role="status" className="mb-3.5 rounded-[9px] bg-warn-soft px-3 py-2 text-xs text-warn ring-1 ring-warn/20">{t(s.notice.key)}</p>}
     <Group title={t('fin.interiorWalls')}>
       <Row>
         <Segmented<WallId | 'all'>
@@ -77,7 +78,7 @@ export function InteriorTab() {
           {field(t('arch.position'), wall.positionM, -(wall.axis === 'x' ? s.config.dimensions.widthM : s.config.dimensions.depthM) / 2 + 0.4, (wall.axis === 'x' ? s.config.dimensions.widthM : s.config.dimensions.depthM) / 2 - 0.4, (v) => s.updatePartition(wall.id, { positionM: v }))}
           {field(t('arch.thickness'), wall.thicknessM, 0.04, 0.3, (v) => s.updatePartition(wall.id, { thicknessM: v }))}
         </div>
-        <label className="mt-2 block text-xs"><input type="checkbox" checked={!!wall.door} onChange={(e) => s.updatePartition(wall.id, { door: e.target.checked ? { id: newId('interior-door'), positionM: 0, widthM: 0.85, heightM: Math.min(2.05, s.config.dimensions.wallHeightM - 0.1) } : undefined })} /> {t('arch.door')}</label>
+        <label className="mt-2 flex items-center gap-2 text-xs"><input type="checkbox" className={check} checked={!!wall.door} onChange={(e) => s.updatePartition(wall.id, { door: e.target.checked ? { id: newId('interior-door'), positionM: 0, widthM: 0.85, heightM: Math.min(2.05, s.config.dimensions.wallHeightM - 0.1) } : undefined })} /> {t('arch.door')}</label>
         {wall.door && <div className="mt-2 grid grid-cols-2 gap-2">
           {field(t('arch.doorPosition'), wall.door.positionM, -(wall.axis === 'x' ? s.config.dimensions.depthM : s.config.dimensions.widthM) / 2 + 0.8, (wall.axis === 'x' ? s.config.dimensions.depthM : s.config.dimensions.widthM) / 2 - 0.8, (v) => s.updatePartition(wall.id, { door: { ...wall.door!, positionM: v } }))}
           {field(t('arch.doorWidth'), wall.door.widthM, 0.6, 1.2, (v) => s.updatePartition(wall.id, { door: { ...wall.door!, widthM: v } }))}
@@ -100,7 +101,7 @@ export function InteriorTab() {
         <div className="mt-2 flex flex-wrap gap-2">
           {(['door', 'window'] as const).map((kind) => <button key={kind} className={button} disabled={(wall.openings?.length ?? 0) >= WALL_OPENING_LIMITS.maxPerWall} onClick={() => { if (!s.addWallOpening(wall.id, kind)) viewer.setToast(t('wallop.noRoom')) }}>{t(kind === 'door' ? 'wallop.addDoor' : 'wallop.addWindow')}</button>)}
         </div>
-        {(wall.openings ?? []).map((o) => <div key={o.id} className="mt-3 rounded-xl bg-field/60 p-2">
+        {(wall.openings ?? []).map((o) => <div key={o.id} className="mt-3 rounded-[9px] border border-line bg-field/50 p-2">
           <div className="mb-2 flex items-center justify-between text-xs font-semibold"><button aria-pressed={s.selection?.kind === 'wallOpening' && s.selection.id === o.id} onClick={() => s.select({ kind: 'wallOpening', id: o.id })}>{t(o.kind === 'door' ? 'wallop.door' : 'wallop.window')}</button><button className={button} onClick={() => s.removeWallOpening(o.id)}>{t('arch.remove')}</button></div>
           <div className="grid grid-cols-2 gap-2">
             {field(t('wallop.offset'), o.offsetM, 0.1, wallLength(wall) - 0.1, (v) => s.updateWallOpening(o.id, { offsetM: v }))}
@@ -117,8 +118,8 @@ export function InteriorTab() {
     <Group title={t('arch.rooms')}>
       {!(s.config.rooms?.length) && <Row><p className="text-xs text-muted">{t('arch.roomsHelp')}</p></Row>}
       {(s.config.rooms ?? []).map((room, i) => <Row key={room.id}>
-        <label className="flex items-center gap-2 text-sm"><input aria-label={`${t('arch.roomName')} ${i + 1}`} placeholder={`${t('arch.room')} ${i + 1}`} className="h-9 min-w-0 flex-1 rounded-lg bg-field px-2" value={room.name} maxLength={80} onChange={(e) => s.updateRoom(room.id, { name: e.target.value })} /><span>{roomDeckArea(s.config, building.activeFloorId, room).toFixed(2)} m²</span></label>
-        <label className="mt-2 flex items-center justify-between text-xs">{t('arch.material')}<select className="rounded-lg bg-field p-2" value={room.material} onChange={(e) => s.updateRoom(room.id, { material: e.target.value as typeof room.material })}>
+        <label className="flex items-center gap-2 text-sm"><input aria-label={`${t('arch.roomName')} ${i + 1}`} placeholder={`${t('arch.room')} ${i + 1}`} className="h-9 min-w-0 flex-1 rounded-[8px] bg-field px-2.5 ring-1 ring-inset ring-black/[0.035] outline-none focus:bg-paper focus:ring-2 focus:ring-secondary" value={room.name} maxLength={80} onChange={(e) => s.updateRoom(room.id, { name: e.target.value })} /><span className="tnum font-mono text-[10.5px] text-muted">{roomDeckArea(s.config, building.activeFloorId, room).toFixed(2)} m²</span></label>
+        <label className="mt-2 flex items-center justify-between text-xs">{t('arch.material')}<select className="rounded-[7px] border border-line bg-paper p-1.5 text-xs outline-none focus:ring-2 focus:ring-secondary" value={room.material} onChange={(e) => s.updateRoom(room.id, { material: e.target.value as typeof room.material })}>
           {(['wood', 'tile', 'concrete'] as const).map((v) => <option key={v} value={v}>{t(`arch.${v}`)}</option>)}
         </select></label>
       </Row>)}
@@ -167,7 +168,7 @@ export function InteriorTab() {
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button className={button} onClick={() => update({ rotation: ((stair.rotation + 90) % 360) as Staircase['rotation'] })}>{t('arch.rotate')} {stair.rotation}°</button>
-            <label className="text-xs"><input type="checkbox" checked={stair.railing} onChange={(e) => update({ railing: e.target.checked })} /> {t('arch.railing')}</label>
+            <label className="text-xs"><input type="checkbox" className={check} checked={stair.railing} onChange={(e) => update({ railing: e.target.checked })} /> {t('arch.railing')}</label>
             <select aria-label={t('arch.material')} className={button} value={stair.material} onChange={(e) => update({ material: e.target.value as Staircase['material'] })}>{(['wood', 'steel'] as const).map((v) => <option key={v} value={v}>{t(`arch.${v}`)}</option>)}</select>
           </div>
           <p className="mt-2 text-xs">{t('arch.riser')}: {(geometry.riserM * 100).toFixed(1)} cm · {t('arch.rise')}: {geometry.riseM.toFixed(2)} m</p>

@@ -48,7 +48,7 @@ describe('starting templates', () => {
       const cfg = instantiateOfficialProduct(product.id)
       expect(cfg.dimensions.widthM, product.id).toBeGreaterThanOrEqual(DIMENSION_LIMITS.widthM.min)
       expect(cfg.dimensions.widthM, product.id).toBeLessThanOrEqual(10)
-      expect(cfg.dimensions.depthM, product.id).toBeGreaterThanOrEqual(2)
+      expect(cfg.dimensions.depthM, product.id).toBeGreaterThanOrEqual(DIMENSION_LIMITS.depthM.min)
       expect(cfg.dimensions.depthM, product.id).toBeLessThanOrEqual(10)
       expect(validateConfiguration(cfg).issues.filter((i) => i.severity === 'error'), product.id).toEqual([])
     }

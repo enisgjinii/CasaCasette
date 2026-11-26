@@ -61,6 +61,7 @@ const extensionSchema = z.object({
     enabled: z.boolean(),
     heightM: finite(0.6, 1.3),
     entryGapM: finite(0, 6),
+    style: z.literal('logs').optional(),
   }),
   finishId: z.string().max(64).optional(),
 })
@@ -113,7 +114,7 @@ const cabinConfigBaseSchema = z.object({
     type: z.enum(ROOF_TYPES),
     pitchDeg: finite(1, 60),
     overhangM: finite(0, 3),
-    frontOverhangM: finite(0, 1).optional(),
+    frontOverhangM: finite(0, 2).optional(),
     boardThicknessM: finite(0.01, 0.1).optional(),
     covering: z.enum(ROOF_COVERINGS),
     highSide: z.enum(WALL_IDS),

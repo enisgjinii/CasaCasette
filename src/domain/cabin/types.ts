@@ -52,6 +52,8 @@ export const EXTENSION_ROOF_STYLES = ['none', 'flat', 'lean-to', 'gable'] as con
 export type ExtensionRoofStyle = (typeof EXTENSION_ROOF_STYLES)[number]
 
 export interface ExtensionRailing {
+  /** 'logs' stacks horizontal blockhouse courses instead of slim balusters. */
+  style?: 'logs'
   enabled: boolean
   heightM: number
   entryGapM: number

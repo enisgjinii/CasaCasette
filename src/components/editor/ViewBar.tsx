@@ -1,0 +1,87 @@
+import { ChevronDown, Footprints, Maximize, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { MenuContent, MenuItem, MenuRadio, MenuRoot, MenuSeparator, MenuTrigger } from '@/components/ui/Menu'
+import { cn } from '@/lib/cn'
+import { t } from '@/lib/i18n'
+import { useViewerStore, type ViewPreset } from '@/store/viewerStore'
+
+type Measures = 'off' | 'main' | 'all'
+
+const button = 'flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[12.5px] font-bold text-ink transition-colors hover:bg-black/5 aria-pressed:bg-deep aria-pressed:text-paper'
+const Divider = () => <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line" />
+
+function IconButton({ label, onClick, pressed, children }: { label: string; onClick(): void; pressed?: boolean; children: ReactNode }) {
+  return (
+    <button type="button" aria-label={label} title={label} aria-pressed={pressed} onClick={onClick} className={cn(button, 'w-9 px-0')}>
+      {children}
+    </button>
+  )
+}
+
+/** Every control that changes how the model is looked at, in one labelled bar. */
+export function ViewBar({ onReplay }: { onReplay?(): void }) {
+  const viewer = useViewerStore()
+  const three = viewer.mode === '3d'
+  const views: { value: ViewPreset; label: string }[] = [
+    { value: 'iso', label: t('cam.iso') },
+    { value: 'top', label: t('arch.top') },
+    { value: 'front', label: t('cam.front') },
+    { value: 'back', label: t('cam.back') },
+    { value: 'left', label: t('cam.left') },
+    { value: 'right', label: t('cam.right') },
+    { value: 'interior', label: t('cam.interior') },
+  ]
+  const measures: Measures = !viewer.showDimensions ? 'off' : viewer.detailedDimensions ? 'all' : 'main'
+  const setMeasures = (value: Measures) =>
+    useViewerStore.setState({ showDimensions: value !== 'off', detailedDimensions: value === 'all' })
+
+  return (
+    <div role="toolbar" aria-label={t('cam.label')} className="studio-glass pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full p-1 [scrollbar-width:none]">
+      {three && (
+        <>
+          <MenuRoot>
+            <MenuTrigger label={t('cam.label')} className="h-9 shrink-0 gap-1.5 rounded-full px-3 text-[12.5px]">
+              <span className="text-muted">{t('viewbar.view')}</span>
+              {views.find((v) => v.value === viewer.view)?.label}
+              <ChevronDown size={14} aria-hidden />
+            </MenuTrigger>
+            <MenuContent>
+              <MenuRadio<ViewPreset> value={viewer.view} onChange={viewer.setView} options={views} />
+              <MenuSeparator />
+              <MenuItem icon={<RotateCcw size={15} />} onSelect={() => viewer.setView(viewer.view)}>{t('viewbar.recentre')}</MenuItem>
+              {onReplay && <MenuItem icon={<Sparkles size={15} />} onSelect={onReplay}>{t('welcome.build.replay')}</MenuItem>}
+            </MenuContent>
+          </MenuRoot>
+          <button type="button" aria-pressed={viewer.walkthrough} onClick={() => viewer.setWalkthrough(true)} className={button}>
+            <Footprints size={15} aria-hidden />
+            {t('walk.start')}
+          </button>
+          <Divider />
+        </>
+      )}
+
+      <IconButton label={t('bar.zoomOut')} onClick={() => viewer.requestZoom('out')}><ZoomOut size={17} aria-hidden /></IconButton>
+      <IconButton label={t('bar.fit')} onClick={() => viewer.requestZoom('fit')}><Maximize size={15} aria-hidden /></IconButton>
+      <IconButton label={t('bar.zoomIn')} onClick={() => viewer.requestZoom('in')}><ZoomIn size={17} aria-hidden /></IconButton>
+
+      {three && (
+        <>
+          <Divider />
+          <span className="hidden shrink-0 px-1 text-[12px] text-muted xl:inline">{t('viewbar.sizes')}</span>
+          <div role="radiogroup" aria-label={t('viewbar.sizes')} className="flex shrink-0 rounded-full bg-field p-0.5">
+            {(['off', 'main', 'all'] as const).map((value) => (
+              <button key={value} type="button" role="radio" aria-checked={measures === value} onClick={() => setMeasures(value)}
+                className="h-8 rounded-full px-3 text-[12px] font-bold text-muted aria-checked:bg-paper aria-checked:text-ink aria-checked:shadow-soft">
+                {t(`viewbar.${value}`)}
+              </button>
+            ))}
+          </div>
+          <Divider />
+          <IconButton label={t(viewer.animations ? 'motion.off' : 'motion.on')} pressed={viewer.animations} onClick={viewer.toggleAnimations}>
+            <Sparkles size={15} aria-hidden />
+          </IconButton>
+        </>
+      )}
+    </div>
+  )
+}

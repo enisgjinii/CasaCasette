@@ -46,7 +46,7 @@ function Preview({ id }: { id: string }) {
   return (
     <group scale={k}>
       <primitive object={clone} position={[-model.center.x, -model.center.y, -model.center.z]} />
-      <boxHelper args={[clone, '#9ebc05']} />
+      <boxHelper args={[clone, '#a6c40d']} />
     </group>
   )
 }
@@ -65,10 +65,10 @@ export default function ModelDebugPage() {
 
   return (
     <div className="grid h-dvh grid-cols-[260px_1fr_340px] bg-canvas text-[13px] max-lg:grid-cols-1 max-lg:overflow-auto">
-      <nav className="thin-scroll overflow-y-auto border-r border-line bg-white p-2" aria-label="Models">
-        <Link to="/configurator" className="mb-2 block px-2 py-1 text-xs font-bold text-secondary">← Configuratore</Link>
+      <nav className="thin-scroll overflow-y-auto border-r border-line bg-paper p-2" aria-label="Models">
+        <Link to="/configurator" className="mb-2 block px-2 py-1 font-mono text-[9.5px] font-bold uppercase tracking-[0.1em] text-secondary">← Configuratore</Link>
         {library.map((m) => (
-          <button key={m.id} type="button" onClick={() => setId(m.id)} className={`block w-full truncate rounded-[8px] px-2 py-1.5 text-left ${m.id === id ? 'bg-primary-soft font-bold' : 'hover:bg-wash'}`}>
+          <button key={m.id} type="button" onClick={() => setId(m.id)} className={`block w-full truncate rounded-[6px] px-2 py-1.5 text-left font-mono text-[10.5px] ${m.id === id ? 'bg-primary-soft font-bold text-ink' : 'text-muted hover:bg-wash hover:text-ink'}`}>
             {m.id}
           </button>
         ))}
@@ -82,12 +82,12 @@ export default function ModelDebugPage() {
           <Preview id={id} key={id} />
           <OrbitControls />
         </Canvas>
-        <p className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs">{pending ? 'loading…' : model ? 'loaded' : 'not loaded (fallback in app)'}</p>
+        <p className="pointer-events-none absolute left-3 top-3 rounded-[6px] border border-line bg-paper/95 px-3 py-1 font-mono text-[9.5px] uppercase tracking-[0.08em]">{pending ? 'loading…' : model ? 'loaded' : 'not loaded (fallback in app)'}</p>
       </div>
-      <aside className="thin-scroll overflow-y-auto border-l border-line bg-white p-4">
-        <h1 className="text-base font-bold">{entry.id}</h1>
-        <p className="text-muted">source: {entry.source}</p>
-        <dl className="mt-3 grid grid-cols-[110px_1fr] gap-y-1">
+      <aside className="thin-scroll overflow-y-auto border-l border-line bg-paper p-4">
+        <h1 className="font-display text-[17px] font-bold tracking-[-0.03em]">{entry.id}</h1>
+        <p className="font-mono text-[10px] text-muted">source: {entry.source}</p>
+        <dl className="mt-3 grid grid-cols-[110px_1fr] gap-y-1 font-mono text-[10.5px]">
           <dt className="text-muted">bbox (cm)</dt><dd className="tnum">{entry.widthCm} × {entry.heightCm} × {entry.depthCm}</dd>
           <dt className="text-muted">faces</dt><dd>{entry.faces}</dd>
           <dt className="text-muted">flipDepth</dt><dd>{String(entry.flipDepth)}</dd>
@@ -101,7 +101,7 @@ export default function ModelDebugPage() {
         <h2 className="mb-1 mt-4 font-bold">Materials ({rows.length})</h2>
         <ul className="grid gap-1.5">
           {rows.map((r, i) => (
-            <li key={i} className="rounded-[8px] bg-field p-2">
+            <li key={i} className="rounded-[7px] border border-line bg-wash/50 p-2">
               <p className="flex items-center gap-2 font-bold"><span className="size-3 rounded-full ring-1 ring-black/20" style={{ background: r.color }} />{r.name}</p>
               <p className="text-muted">role {r.role} · opacity {r.opacity.toFixed(2)}</p>
               <p className="break-all text-muted">map {r.map}</p>

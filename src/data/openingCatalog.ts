@@ -30,6 +30,8 @@ export interface OpeningPreset {
   sillHeightM: number
   /** Number of glazed panes / door leaves, used only by the built-in procedural meshes. */
   panes: number
+  /** Glazing bars of the built-in cottage door and window: panes across and down. */
+  grid?: { cols: number; rows: number }
   group: RateGroup
   plan: PlanSymbol
   model?: ModelSpec
@@ -108,6 +110,10 @@ const BUILT_IN: OpeningPreset[] = [
     model: { ...lib('24'), wood: { url: '/models/textures/bump_tex_wall.png', rotate: false, tint: '#6e4f3c' } },
     ...metaFor('24'),
   },
+  { variant: 'door-panelled', kind: 'door', widthM: 0.77, heightM: 1.77, sillHeightM: 0, panes: 1, grid: { cols: 2, rows: 4 }, group: 'door-single', plan: 'single', builtIn: true, ...metaFor(undefined) },
+  { variant: 'door-playhouse', kind: 'door', widthM: 0.6, heightM: 1.24, sillHeightM: 0, panes: 1, grid: { cols: 2, rows: 2 }, group: 'door-single', plan: 'single', builtIn: true, ...metaFor(undefined) },
+  { variant: 'window-playhouse', kind: 'window', widthM: 0.48, heightM: 0.48, sillHeightM: 0.7, panes: 1, grid: { cols: 2, rows: 2 }, group: 'window-standard', plan: 'window', builtIn: true, ...metaFor(undefined) },
+  { variant: 'window-grid', kind: 'window', widthM: 0.6, heightM: 0.8, sillHeightM: 0.95, panes: 1, grid: { cols: 2, rows: 3 }, group: 'window-standard', plan: 'window', builtIn: true, ...metaFor(undefined) },
   { variant: 'window-standard', kind: 'window', widthM: 0.9, heightM: 1, sillHeightM: 0.9, panes: 2, group: 'window-standard', plan: 'window', builtIn: true, ...metaFor(undefined) },
   { variant: 'window-large', kind: 'window', widthM: 1.5, heightM: 1.2, sillHeightM: 0.8, panes: 3, group: 'window-large', plan: 'window', builtIn: true, ...metaFor(undefined) },
 ]

@@ -28,11 +28,11 @@ function QuickCard({ variant }: { variant: OpeningVariant }) {
       }}
       onClick={() => addOpening(variant)}
       title={`${openingLabel(variant)} — ${t('items.hint')}`}
-      className="flex flex-col items-center gap-1 rounded-[12px] bg-field p-1.5 text-center text-[12px] font-bold leading-tight transition-colors hover:bg-primary-soft active:scale-[0.97]"
+      className="flex flex-col items-center gap-1 rounded-[9px] border border-line bg-field/60 p-1.5 text-center text-[11.5px] font-bold leading-tight transition-colors hover:border-secondary/40 hover:bg-paper active:scale-[0.98]"
     >
-      <ModelThumb preset={p} className="aspect-[4/5] w-full !bg-white" />
+      <ModelThumb preset={p} className="aspect-[4/5] w-full !bg-paper" />
       <span className="max-w-full truncate">{p.builtIn ? openingLabel(variant) : t(`grp.${p.group}`)}</span>
-      <span className="tnum text-[11px] font-normal text-muted">{Math.round(p.widthM * 100)} × {Math.round(p.heightM * 100)}</span>
+      <span className="tnum font-mono text-[10px] font-normal text-muted">{Math.round(p.widthM * 100)} × {Math.round(p.heightM * 100)}</span>
     </button>
   )
 }
@@ -57,14 +57,14 @@ export function ElementsTab() {
           </div>
         </Group>
       )}
-      {notice && <p role="status" className="mb-4 rounded-[12px] bg-warn-soft px-3 py-2.5 text-xs leading-relaxed text-warn ring-1 ring-warn/30">{t(notice.key)}</p>}
+      {notice && <p role="status" className="mb-3.5 rounded-[9px] bg-warn-soft px-3 py-2.5 text-xs leading-relaxed text-warn ring-1 ring-warn/25">{t(notice.key)}</p>}
 
       <Group title={t('group.catalog')}>
         <div className="py-3">
           <Button variant="primary" className="w-full" onClick={() => setCatalogOpen(true)}>
             {t('cat.open')} · {SELECTABLE_PRESETS.length}
           </Button>
-          <p className="mb-2 mt-4 text-[12px] font-bold text-muted">{t('cat.quick')}</p>
+          <p className="mb-2 mt-4 font-mono text-[9px] font-bold uppercase tracking-[0.13em] text-muted">{t('cat.quick')}</p>
           <div className="grid grid-cols-3 gap-2">
             {QUICK.map((v) => (
               <QuickCard key={v} variant={v} />

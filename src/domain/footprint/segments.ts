@@ -3,15 +3,11 @@ import { WALL_IDS } from '@/domain/cabin/types'
 import type { WallSegment } from '@/domain/geometry/wallModel'
 import { wallFrame, wallLength, wallSpan, wallThicknessM } from '@/domain/geometry/walls'
 import { cutSlab, type Rect } from '@/domain/building/stairs'
-import { polygonContains, rectPolygon, resolveFootprint, type Footprint, type Pt } from './footprint'
+import { resolveFootprint, type Footprint } from './footprint'
 
 /** Resolved non-rectangular footprint of a (floor) configuration, or null for a rectangle or an invalid spec. */
 export const cabinFootprint = (cfg: Pick<CabinConfiguration, 'footprint' | 'dimensions'>): Footprint | null =>
   resolveFootprint(cfg.footprint, cfg.dimensions.widthM, cfg.dimensions.depthM)
-
-/** The floor outline as a polygon (a rectangle when there is no footprint). */
-export const floorPolygon = (cfg: Pick<CabinConfiguration, 'footprint' | 'dimensions'>): Pt[] =>
-  cabinFootprint(cfg)?.polygon ?? rectPolygon(cfg.dimensions.widthM, cfg.dimensions.depthM)
 
 const BOX_WALL_OF_NORMAL: Record<string, WallId> = { '0,1': 'front', '0,-1': 'back', '1,0': 'right', '-1,0': 'left' }
 
@@ -44,9 +40,6 @@ export function wallSegments(cfg: CabinConfiguration): WallSegment[] {
     }
   })
 }
-
-/** Whether a plan point lies inside the floor outline. */
-export const insideFloor = (cfg: Pick<CabinConfiguration, 'footprint' | 'dimensions'>, x: number, z: number) => polygonContains(floorPolygon(cfg), x, z)
 
 /** Rectangles of the floor slab: the footprint's rectangles (or the bounding box) with stair openings cut out. */
 export function slabRects(cfg: Pick<CabinConfiguration, 'footprint' | 'dimensions'>, holes: Rect[]): Rect[] {

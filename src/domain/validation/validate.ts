@@ -3,8 +3,7 @@ import { wallErrors } from '@/domain/building/drawnWalls'
 import { stairGeometry } from '@/domain/building/stairs'
 import { roomArea } from '@/domain/building/rooms'
 import { DIMENSION_LIMITS, EXTENSION_LIMITS, OPENING_LIMITS, OPENING_RULES, ROOF_LIMITS, TECHNICAL_REVIEW_THRESHOLDS } from '@/data/limits'
-import type { CabinConfiguration, ExtensionConfig, Opening, WallId } from '@/domain/cabin/types'
-import { WALL_IDS } from '@/domain/cabin/types'
+import type { CabinConfiguration, ExtensionConfig, Opening } from '@/domain/cabin/types'
 import { footprintErrors, polygonContainsRect } from '@/domain/footprint/footprint'
 import { cabinFootprint, wallSegments } from '@/domain/footprint/segments'
 import { footprintHalf } from '@/domain/furniture/furniture'
@@ -255,12 +254,3 @@ export function validateConfiguration(cfg: CabinConfiguration): ValidationReport
 }
 
 export const invalidOpeningCount = (report: ValidationReport): number => Object.keys(report.openingIssues).length
-
-/** Walls that currently carry at least one invalid opening. */
-export function wallsWithIssues(cfg: CabinConfiguration, report: ValidationReport): Set<WallId> {
-  const set = new Set<WallId>()
-  for (const w of WALL_IDS) {
-    if (cfg.openings.some((o) => o.wall === w && report.openingIssues[o.id])) set.add(w)
-  }
-  return set
-}

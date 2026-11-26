@@ -1,128 +1,124 @@
+import { ArrowRight, ArrowUpRight, Check, RotateCcw } from 'lucide-react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { ArrowRight } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { DemoBadge, Wordmark } from '@/components/layout/Wordmark'
+import * as ToggleGroup from '@radix-ui/react-toggle-group'
+import { Wordmark } from '@/components/layout/Wordmark'
 import { Viewer3D } from '@/components/viewer/Viewer3D'
 import { createDefaultConfig } from '@/data/defaults'
-import { t } from '@/lib/i18n'
-import { cn } from '@/lib/cn'
+import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
+import { formatM, formatM2 } from '@/lib/format'
+import { t, useLocaleStore } from '@/lib/i18n'
+import './welcome.css'
 
-const STATEMENTS = [
-  { title: 'welcome.f1.title', body: 'welcome.f1.body' },
-  { title: 'welcome.f2.title', body: 'welcome.f2.body' },
-  { title: 'welcome.f3.title', body: 'welcome.f3.body' },
-] as const
-
-const CYCLE_MS = 5000
+const BUILD_STEPS = ['welcome.build.base', 'welcome.build.walls', 'welcome.build.openings', 'welcome.build.roof'] as const
 
 export default function WelcomePage() {
-  const config = useMemo(() => ({ ...createDefaultConfig(), name: 'Anteprima' }), [])
-  const root = useRef<HTMLDivElement>(null)
-  const reduced = useReducedMotion()
-  const [active, setActive] = useState(0)
-  const [paused, setPaused] = useState(false)
+  const locale = useLocaleStore((s) => s.locale)
+  const setLocale = useLocaleStore((s) => s.setLocale)
+  const config = useMemo(createDefaultConfig, [])
+  const page = useRef<HTMLElement>(null)
+  const { widthM, depthM } = config.dimensions
+  const roofName = t(`roof.${config.roof.type}`)
+  const reduced = usePrefersReducedMotion()
+  const [replay, setReplay] = useState(0)
+  const [stage, setStage] = useState(0)
+  const current = reduced ? BUILD_STEPS.length : stage
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (reduced) return
-    const ctx = gsap.context(() => {
-      gsap
-        .timeline({ defaults: { ease: 'power3.out' } })
-        .from('[data-hero]', { y: 24, opacity: 0, duration: 0.8, stagger: 0.1 })
-        .from('[data-stage]', { scale: 0.94, opacity: 0, duration: 1 }, 0.15)
-    }, root)
-    return () => ctx.revert()
-  }, [reduced])
-
-  useEffect(() => {
-    if (reduced || paused) return
-    const id = setInterval(() => setActive((i) => (i + 1) % STATEMENTS.length), CYCLE_MS)
-    return () => clearInterval(id)
-  }, [reduced, paused, active])
+    const context = gsap.context(() => {
+      const intro = gsap.timeline({ defaults: { ease: 'power4.out' } })
+      intro
+        .from('.welcome-nav', { y: -24, autoAlpha: 0, duration: 0.7 })
+        .from('.welcome-letter', { yPercent: 110, autoAlpha: 0, duration: 1.1, stagger: 0.08 }, 0.1)
+        .from('.welcome-word', { yPercent: 110, duration: 0.8, stagger: 0.07 }, 0.35)
+        .from('.welcome-kicker, .welcome-lead, .welcome-actions > *', { y: 18, autoAlpha: 0, duration: 0.7, stagger: 0.08 }, 0.6)
+        .from('.welcome-card', { y: 30, scale: 0.92, autoAlpha: 0, duration: 0.8, stagger: 0.12, ease: 'back.out(1.5)' }, 0.8)
+        .from('.welcome-build, .welcome-footer', { y: 16, autoAlpha: 0, duration: 0.6, stagger: 0.1 }, 1)
+      gsap.to('.welcome-card', { y: '-=8', duration: 2.4, delay: 2.2, ease: 'sine.inOut', repeat: -1, yoyo: true, stagger: 0.6 })
+      gsap.to('.welcome-sun', { scale: 1.08, duration: 5, ease: 'sine.inOut', repeat: -1, yoyo: true })
+    }, page)
+    return () => context.revert()
+  }, [reduced, locale])
 
   return (
-    <div ref={root} className="viewer-bg flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
-      <header className="glass z-20 shrink-0 rounded-none shadow-[0_0.5px_0_rgb(0_0_0/0.1)]">
-        <div className="mx-auto flex h-[52px] w-full max-w-[1394px] items-center justify-between px-5 sm:px-10">
-          <Wordmark />
-          <DemoBadge />
-        </div>
+    <main ref={page} className="welcome-page">
+      <header className="welcome-nav">
+        <Link to="/" aria-label={t('toolbar.home')} className="welcome-brand"><Wordmark /></Link>
+        <nav className="welcome-navigation" aria-label={t('app.name')}>
+          <Link to="/configurator">{t('welcome.cta')}</Link>
+          <Link to="/configurator?hub=templates">{t('hub.templates')}</Link>
+          <Link to="/admin/pricing">{t('welcome.admin')}</Link>
+        </nav>
+        <ToggleGroup.Root
+          type="single"
+          aria-label={t('welcome.lang')}
+          value={locale}
+          onValueChange={(value) => { if (value === 'it' || value === 'en') setLocale(value) }}
+          className="welcome-locale"
+        >
+          <ToggleGroup.Item value="it" aria-label={t('loc.it')} title={t('loc.it')}>
+            <img aria-hidden="true" className="welcome-flag" src="/flags/it.svg" alt="" />
+            <span className="sr-only">IT</span>
+          </ToggleGroup.Item>
+          <ToggleGroup.Item value="en" aria-label={t('loc.en')} title={t('loc.en')}>
+            <img aria-hidden="true" className="welcome-flag" src="/flags/gb.svg" alt="" />
+            <span className="sr-only">EN</span>
+          </ToggleGroup.Item>
+        </ToggleGroup.Root>
       </header>
 
-      <main className="mx-auto grid w-full max-w-[1394px] flex-1 items-center gap-8 px-5 py-8 sm:px-10 lg:min-h-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-[52px] lg:py-7">
-        <section className="flex min-w-0 flex-col justify-center lg:py-8">
-          <p data-hero className="text-xs font-bold uppercase tracking-[0.14em] text-secondary">{t('welcome.kicker')}</p>
-          <h1 data-hero className="mt-5 max-w-[18ch] font-apple text-[clamp(2.7rem,3.8vw,4rem)] font-semibold leading-[1.02] tracking-[-0.05em] text-balance">
-            {t('welcome.title')}
+      <section className="welcome-stage" aria-label={t('welcome.preview')}>
+        <div className="welcome-sun" aria-hidden="true" />
+        <p className="welcome-backdrop-type" aria-hidden="true">
+          {Array.from('CASA', (letter, i) => <span key={i} className="welcome-letter">{letter}</span>)}
+        </p>
+        <div className="welcome-viewer">
+          <Viewer3D config={config} showDimensions={false} autoRotate showcase assembly={{ replay, onStage: setStage }} />
+        </div>
+
+        <div className="welcome-copy">
+          <p className="welcome-kicker">{t('welcome.kicker')}</p>
+          <h1 id="welcome-title" aria-label={t('welcome.title')}>
+            {t('welcome.title').split(' ').map((word, i) => (
+              <span key={`${locale}-${i}`} aria-hidden="true" className="welcome-mask"><span className="welcome-word">{word}</span>{' '}</span>
+            ))}
           </h1>
-          <p data-hero className="mt-6 max-w-xl font-apple text-[clamp(1rem,1.2vw,1.125rem)] leading-[1.55] text-muted text-pretty">{t('welcome.lead')}</p>
-          <div data-hero className="mt-7 flex flex-wrap items-center gap-3">
-            <motion.div whileHover={reduced ? undefined : { scale: 1.03 }} whileTap={reduced ? undefined : { scale: 0.97 }}>
-              <Link
-                to="/configurator"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-secondary px-6 text-sm font-bold text-white transition-colors hover:bg-forest"
-              >
-                {t('welcome.cta')}
-                <ArrowRight size={17} aria-hidden />
-              </Link>
-            </motion.div>
-            <Link to="/configurator?hub=templates" className="inline-flex h-12 items-center rounded-full px-3 text-sm font-bold text-secondary transition-colors hover:bg-primary-soft">
-              {t('hub.templates')}
-            </Link>
-            <Link to="/admin/pricing" className="inline-flex h-12 items-center rounded-full px-3 text-sm font-bold text-muted transition-colors hover:bg-primary-soft">
-              {t('welcome.admin')}
-            </Link>
+          <p className="welcome-lead">{t('welcome.lead')}</p>
+          <div className="welcome-actions">
+            <Link className="welcome-action" to="/configurator">{t('welcome.cta')} <ArrowUpRight size={17} aria-hidden /></Link>
+            <Link className="welcome-template" to="/configurator?hub=templates">{t('hub.templates')} <ArrowRight size={15} aria-hidden /></Link>
           </div>
+        </div>
 
-          <div id="features" data-hero className="mt-10 border-t border-line/80 pt-5" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-            <div role="tablist" aria-label={t('welcome.features.label')} className="flex min-w-0 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-5 xl:gap-8">
-              {STATEMENTS.map(({ title }, i) => (
-                <button
-                  key={title}
-                  role="tab"
-                  type="button"
-                  id={`welcome-tab-${i}`}
-                  aria-controls="welcome-panel"
-                  aria-selected={i === active}
-                  onClick={() => setActive(i)}
-                  className={cn(
-                    'relative shrink-0 whitespace-nowrap pb-2 text-[12px] font-bold transition-colors sm:text-[14px]',
-                    i === active ? 'text-ink' : 'text-faint hover:text-muted',
-                  )}
-                >
-                  {t(title)}
-                  {i === active && <motion.span layoutId="welcome-tab" className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-secondary" />}
-                </button>
-              ))}
-            </div>
-            <div id="welcome-panel" aria-labelledby={`welcome-tab-${active}`} className="relative mt-3 min-h-[3.5rem]" role="tabpanel">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.p
-                  key={active}
-                  initial={reduced ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduced ? undefined : { opacity: 0, y: -8 }}
-                  transition={{ duration: 0.25 }}
-                  className="max-w-lg text-[14px] leading-relaxed text-muted"
-                >
-                  {t(STATEMENTS[active]!.body)}
-                </motion.p>
-              </AnimatePresence>
-            </div>
-          </div>
-        </section>
+        <dl className="welcome-cards">
+          <div className="welcome-card"><dt>{t('sum.size')}</dt><dd>{formatM(widthM, 1)} × {formatM(depthM, 1)}</dd></div>
+          <div className="welcome-card"><dt>{t('sum.floorArea')}</dt><dd>{formatM2(widthM * depthM)}</dd></div>
+          <div className="welcome-card"><dt>{t('sum.roof')}</dt><dd>{roofName} · {config.roof.pitchDeg}°</dd></div>
+        </dl>
+      </section>
 
-        <section
-          data-stage
-          aria-label={t('view.label')}
-          className="relative isolate h-[44vh] min-h-[300px] w-full min-w-0 overflow-hidden rounded-[28px] border border-black/[0.06] bg-white shadow-[0_16px_44px_-38px_rgb(0_0_0/0.28)] lg:h-[82vh] lg:min-h-[500px] lg:max-h-[714px]"
-        >
-          <Viewer3D config={config} interactive showDimensions={false} />
-        </section>
-      </main>
+      <section className="welcome-build" aria-label={t('welcome.build.label')}>
+        <ol>
+          {BUILD_STEPS.map((key, i) => (
+            <li key={key} data-state={i < current ? 'done' : i === current ? 'active' : 'waiting'} aria-current={i === current ? 'step' : undefined}>
+              <span className="welcome-step-mark">{i < current ? <Check size={13} aria-hidden /> : i + 1}</span>
+              {t(key)}
+            </li>
+          ))}
+        </ol>
+        {!reduced && (
+          <button type="button" onClick={() => { setStage(0); setReplay((n) => n + 1) }}>
+            <RotateCcw size={14} aria-hidden /> {t('welcome.build.replay')}
+          </button>
+        )}
+      </section>
 
-      <footer className="mx-auto w-full max-w-[1394px] shrink-0 px-5 pb-4 text-xs leading-relaxed text-faint sm:px-10">{t('welcome.disclaimer')}</footer>
-    </div>
+      <footer className="welcome-footer">
+        <p>{t('welcome.disclaimer')}</p>
+        <span>{t('app.demoBadge')} · ANEN Builds × CasaCasette</span>
+      </footer>
+    </main>
   )
 }

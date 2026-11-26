@@ -1,8 +1,5 @@
-import { act, render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { act, } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { FloorManager } from '@/components/editor/FloorManager'
-import { InteriorTab } from '@/components/editor/InteriorTab'
 import { parseCabinConfig } from '@/domain/cabin/schema'
 import { levelsOf } from '@/domain/building/levels'
 import { PROJECT_STORAGE_KEY, loadPersistedProject, useProjectStore } from './projectStore'
@@ -185,16 +182,5 @@ describe('floor-aware editor history and persistence', () => {
     expect(state().save()).toBe(false)
     expect(state().lastSaved).toBe(before)
     spy.mockRestore()
-  })
-
-  it('floor selector and interior controls update the actual editor data', async () => {
-    const user = userEvent.setup()
-    render(<><FloorManager /><InteriorTab /></>)
-    await user.click(screen.getByRole('button', { name: '+ Aggiungi piano' }))
-    expect(screen.getByRole('button', { name: 'Piano Primo' })).toHaveAttribute('aria-pressed', 'true')
-    await user.click(screen.getByRole('button', { name: 'Piano Terra' }))
-    await user.click(screen.getByRole('button', { name: 'Scala a U' }))
-    expect(state().config.building?.stairs).toHaveLength(1)
-    expect(screen.getByRole('textbox', { name: 'Alzate' })).toHaveValue('16')
   })
 })

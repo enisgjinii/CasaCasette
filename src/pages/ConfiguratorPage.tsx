@@ -1,26 +1,30 @@
-import { FloorManager } from '@/components/editor/FloorManager'
-import { SlidersHorizontal } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ChevronUp, SlidersHorizontal } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { gsap } from 'gsap'
+import { ASSEMBLY_STAGES } from '@/components/viewer/assembly'
+import { ViewBar } from '@/components/editor/ViewBar'
+import { SelectionCard, ViewerHint } from '@/components/editor/ViewerHud'
+import { BuildSteps } from '@/components/editor/BuildSteps'
 import { CatalogDialog } from '@/components/catalog/CatalogDialog'
 import { WalkthroughHud } from '@/components/editor/WalkthroughHud'
-import { CameraPresets } from '@/components/editor/CameraPresets'
 import { Inspector } from '@/components/editor/Inspector'
 import { PlanView } from '@/components/editor/PlanView'
 import { SummaryCard } from '@/components/editor/SummaryCard'
 import { TopBar } from '@/components/editor/TopBar'
 import { ProjectHub } from '@/components/projects/ProjectHub'
-import { ZoomControls } from '@/components/editor/ZoomControls'
 import { ModelStatusPill } from '@/components/viewer/ModelStatusPill'
 import { Viewer3D, preloadScene } from '@/components/viewer/Viewer3D'
 import { ConfirmDialog } from '@/components/ui/Dialog'
 import { useEstimate } from '@/hooks/useEstimate'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useMotion } from '@/hooks/useMotion'
 import { cn } from '@/lib/cn'
 import { summaryText } from '@/lib/summary'
 import { t } from '@/lib/i18n'
 import { decodeShareHash } from '@/lib/share'
 import { useProjectStore } from '@/store/projectStore'
 import { useViewerStore } from '@/store/viewerStore'
+import './configurator.css'
 
 function isTyping(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null
@@ -36,6 +40,25 @@ export default function ConfiguratorPage() {
   const toast = viewer.toast
   const setToast = viewer.setToast
   const [confirmNew, setConfirmNew] = useState(false)
+  const motion = useMotion()
+  const [skipped, setSkipped] = useState(false)
+  const [replay, setReplay] = useState(0)
+  const [stage, setStage] = useState(0)
+  const root = useRef<HTMLDivElement>(null)
+
+  // One-time entrance. Props are cleared afterwards so layout and positioning stay CSS-owned.
+  useLayoutEffect(() => {
+    // Read once: switching animations on later must not replay the page entrance.
+    if (!useViewerStore.getState().animations || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const context = gsap.context(() => {
+      const clearProps = 'transform,opacity,visibility'
+      gsap.timeline({ defaults: { duration: 0.7, ease: 'power3.out', clearProps } })
+        .from('.studio > header, .studio > .studio-actions', { y: -28, autoAlpha: 0 })
+        .from('.studio-aside', { x: 48, autoAlpha: 0 }, 0.18)
+        .from('.studio-float', { y: 22, scale: 0.94, autoAlpha: 0, stagger: 0.1, ease: 'back.out(1.5)' }, 0.32)
+    }, root)
+    return () => context.revert()
+  }, [])
   const [hubOpen, setHubOpen] = useState(false)
   const [hubTab, setHubTab] = useState<'projects' | 'templates'>('projects')
 
@@ -102,19 +125,33 @@ export default function ConfiguratorPage() {
   }, [undo, redo, removeOpening, removeExtension, removePartition, removeStair, select, selection])
 
   const recoveryRequired = useProjectStore((s) => s.recoveryRequired)
-  const panelOpen = viewer.inspectorOpen
+  const walking = viewer.mode === '3d' && viewer.walkthrough
+  // Walk mode is full screen: settings, price and camera controls step out of the way.
+  const panelOpen = viewer.inspectorOpen && !walking
+  /** Width in px covered by the floating settings panel, including its margins. */
+  const panelInset = wide && panelOpen ? 336 : 0
+  /** The cabin and plan are centred in what the panel and the dock leave free. */
+  const viewInset = walking ? 0 : panelInset
+  const replayBuild = () => { setSkipped(false); setStage(0); setReplay((n) => n + 1) }
 
   return (
-    <div className="viewer-bg flex h-dvh flex-col overflow-hidden">
-      <TopBar onMessage={setToast} onNew={() => setConfirmNew(true)} onOpenHub={(tab) => { setHubTab(tab); setHubOpen(true) }} />
-      {recoveryRequired && <p role="alert" className="bg-warn-soft px-4 py-2 text-sm text-warn">{t('floors.recovery')}</p>}
-      <FloorManager />
-      <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
+    <div ref={root} className="studio relative flex h-dvh flex-col overflow-hidden">
+      <TopBar
+        onMessage={setToast}
+        onNew={() => setConfirmNew(true)}
+        onOpenHub={(tab) => { setHubTab(tab); setHubOpen(true) }}
+        hidden={walking}
+        panelOpen={panelOpen}
+        onTogglePanel={wide ? () => viewer.toggle('inspectorOpen') : undefined}
+      />
+      <div className="relative flex min-h-0 flex-1 flex-col">
         <main className="relative min-h-0 min-w-0 flex-1" aria-label={viewer.mode === 'plan' ? t('plan.label') : t('view.label')}>
-          <div className="absolute inset-0">
-            {viewer.mode === 'plan' ? (
+          {viewer.mode === 'plan' ? (
+            <div className="absolute bottom-0 left-0 top-[3.9rem]" style={{ right: viewInset }}>
               <PlanView />
-            ) : (
+            </div>
+          ) : (
+            <div className="absolute inset-0">
               <Viewer3D
                 onReady={() => window.dispatchEvent(new Event('casa-scene-ready'))}
                 config={est.config}
@@ -128,65 +165,88 @@ export default function ConfiguratorPage() {
                 view={viewer.view}
                 viewNonce={viewer.viewNonce}
                 showDimensions={viewer.showDimensions}
-                measurementDetail={viewer.measurementDetail}
+                detailedDimensions={viewer.detailedDimensions}
                 showRoof={viewer.showRoof}
+                insetRight={viewInset}
+                assembly={motion && !skipped ? { replay, onStage: setStage } : undefined}
               />
+            </div>
+          )}
+          <p className="sr-only">{summaryText(est.config, est.quantities)}</p>
+
+          {/* Floating controls live in the area left uncovered by the header and the settings panel. */}
+          <div className="pointer-events-none absolute bottom-0 left-0 top-[3.9rem] z-10" style={{ right: panelInset }}>
+            {recoveryRequired && <p role="alert" className="pointer-events-auto absolute inset-x-3 top-14 rounded-xl bg-warn-soft px-4 py-2 text-sm text-warn">{t('floors.recovery')}</p>}
+            <ModelStatusPill />
+            {walking && <WalkthroughHud />}
+            {!walking && (
+              <>
+                <div className="absolute left-3 top-1 max-lg:top-[7.5rem] lg:bottom-3 lg:top-auto">
+                  <div className="studio-float">
+                    <SummaryCard compact={!wide} />
+                  </div>
+                </div>
+                <div className="absolute bottom-3 left-3 right-3 flex flex-col items-center gap-2 lg:left-[18rem]">
+                  {viewer.mode === '3d' && (motion && !skipped && stage < ASSEMBLY_STAGES ? (
+                    <BuildSteps stage={stage} onSkip={() => setSkipped(true)} />
+                  ) : selection ? (
+                    <SelectionCard />
+                  ) : (
+                    wide && <ViewerHint />
+                  ))}
+                  <ViewBar onReplay={motion ? replayBuild : undefined} />
+                </div>
+              </>
+            )}
+            {toast && (
+              <div role="status" className="anim-fade absolute left-1/2 top-1 z-20 flex -translate-x-1/2 items-center gap-2 rounded-full bg-forest px-4 py-2 text-xs font-bold text-paper shadow-float">
+                <span aria-hidden className="size-1.5 rounded-full bg-primary" />
+                {toast}
+              </div>
             )}
           </div>
-          <p className="sr-only">{summaryText(est.config, est.quantities)}</p>
-          <ModelStatusPill />
-
-          <div className="pointer-events-none absolute left-3 top-3 z-10 lg:bottom-4 lg:left-4 lg:top-auto">
-            <SummaryCard compact={!wide} />
-          </div>
-          {viewer.mode === '3d' && viewer.walkthrough && <WalkthroughHud />}
-          {viewer.mode === '3d' && (
-            <div className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 max-lg:max-w-[calc(100%-1.5rem)] lg:bottom-auto lg:top-4">
-              <CameraPresets />
-            </div>
-          )}
-          {wide && (
-            <div className="pointer-events-none absolute bottom-4 right-4 z-10">
-              <ZoomControls />
-            </div>
-          )}
-          {wide && !panelOpen && (
-            <button
-              type="button"
-              aria-label={t('insp.open')}
-              title={t('insp.open')}
-              onClick={() => viewer.toggle('inspectorOpen')}
-              className="glass absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full"
-            >
-              <SlidersHorizontal size={17} />
-            </button>
-          )}
-          {toast && (
-            <div role="status" className="glass anim-fade absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-full px-4 py-2 text-sm font-bold">
-              {toast}
-            </div>
-          )}
         </main>
 
-        {wide ? (
+        {walking ? null : wide ? (
           panelOpen && (
-            <aside className="w-[384px] shrink-0 p-3 pl-0">
-              <div className="h-full overflow-hidden rounded-[18px] border border-black/[0.06] bg-white shadow-[0_2px_12px_rgb(0_0_0/0.04)]">
+            <aside className="studio-aside absolute bottom-3 right-3 top-[7.4rem] z-20 w-[312px]">
+              <div className="studio-panel studio-glass h-full overflow-hidden rounded-2xl">
                 <Inspector onClose={() => viewer.toggle('inspectorOpen')} />
               </div>
             </aside>
           )
         ) : (
-          <aside className={cn('relative z-20 shrink-0 rounded-t-[20px] border-t border-black/[0.08] bg-white shadow-[0_-4px_20px_rgb(0_0_0/0.06)]', panelOpen ? 'h-[clamp(240px,46dvh,460px)]' : 'h-[64px]')}>
-            <button
-              type="button"
-              aria-label={panelOpen ? t('insp.close') : t('insp.open')}
-              onClick={() => viewer.toggle('inspectorOpen')}
-              className="absolute inset-x-0 top-0 z-10 mx-auto h-3 w-24 rounded-full"
-            >
-              <span className="mx-auto mt-1 block h-1 w-9 rounded-full bg-black/20" />
-            </button>
-            <Inspector compact />
+          <aside className={cn('studio-aside studio-panel studio-glass relative z-20 mx-2 mb-2 shrink-0 overflow-hidden rounded-2xl', panelOpen ? 'h-[clamp(300px,50dvh,520px)]' : 'h-[60px]')}>
+            {panelOpen ? (
+              <>
+                <button
+                  type="button"
+                  aria-label={t('insp.close')}
+                  onClick={() => viewer.toggle('inspectorOpen')}
+                  className="absolute inset-x-0 top-0 z-10 mx-auto h-4 w-24 rounded-full"
+                >
+                  <span className="mx-auto mt-1.5 block h-1 w-9 rounded-full bg-ink/20" />
+                </button>
+                <div className="h-full pt-2">
+                  <Inspector compact onClose={() => viewer.toggle('inspectorOpen')} />
+                </div>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => viewer.toggle('inspectorOpen')}
+                className="flex h-full w-full items-center gap-3 px-4 text-left"
+              >
+                <span className="grid size-8 shrink-0 place-items-center rounded-[8px] bg-forest text-paper">
+                  <SlidersHorizontal size={15} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-mono text-[8.5px] font-bold uppercase tracking-[0.14em] text-faint">{t('insp.label')}</span>
+                  <span className="block truncate text-[13px] font-bold tracking-[-0.01em]">{t('insp.title')}</span>
+                </span>
+                <ChevronUp size={18} className="shrink-0 text-muted" aria-hidden />
+              </button>
+            )}
           </aside>
         )}
       </div>
@@ -198,7 +258,14 @@ export default function ConfiguratorPage() {
         title={t('toolbar.resetTitle')}
         description={t('toolbar.resetBody')}
         confirmLabel={t('toolbar.resetConfirm')}
-        onConfirm={reset}
+        onConfirm={() => {
+          reset()
+          // Also drop temporary view states so the restored project is shown as it first appears.
+          viewer.setCutaway(false)
+          viewer.setExploded(false)
+          viewer.setPlanTool('select')
+          if (viewer.mode === '3d') viewer.setView('iso')
+        }}
         danger
       />
     </div>

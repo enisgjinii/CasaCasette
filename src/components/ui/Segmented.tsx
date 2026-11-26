@@ -20,7 +20,7 @@ interface Props<T extends string | number> {
   size?: 'sm' | 'md'
 }
 
-/** iOS-style segmented control. Single choice, never empty. */
+/** Compact segmented control. Single choice, never empty. */
 export function Segmented<T extends string | number>({ label, value, options, onChange, columns, className, hideLabel, size = 'md' }: Props<T>) {
   const id = useId()
   return (
@@ -36,7 +36,7 @@ export function Segmented<T extends string | number>({ label, value, options, on
           const opt = options.find((o) => String(o.value) === v)
           if (opt) onChange(opt.value)
         }}
-        className="grid gap-0.5 rounded-[10px] bg-field p-[3px]"
+        className="grid gap-0.5 rounded-[10px] bg-field p-[3px] ring-1 ring-inset ring-black/[0.045]"
         style={{ gridTemplateColumns: `repeat(${columns ?? options.length}, minmax(0, 1fr))` }}
       >
         {options.map((o) => (
@@ -45,9 +45,9 @@ export function Segmented<T extends string | number>({ label, value, options, on
             value={String(o.value)}
             aria-label={o.ariaLabel}
             className={cn(
-              'flex flex-col items-center justify-center rounded-[8px] px-2 text-center font-bold leading-tight text-muted transition-all duration-150',
-              size === 'sm' ? 'min-h-7 text-[12px]' : 'min-h-8 text-[13px]',
-              'hover:text-ink data-[state=on]:bg-white data-[state=on]:text-ink data-[state=on]:shadow-[0_1px_3px_rgb(0_0_0/0.14),0_0_0_0.5px_rgb(0_0_0/0.06)]',
+              'flex flex-col items-center justify-center rounded-[7px] px-2 text-center font-bold leading-tight text-muted transition-all duration-150',
+              size === 'sm' ? 'min-h-7 text-[11.5px]' : 'min-h-8 text-[12.5px]',
+              'hover:text-ink data-[state=on]:bg-paper data-[state=on]:text-ink data-[state=on]:shadow-[0_1px_2px_rgb(25_28_20/0.12),0_0_0_0.5px_rgb(25_28_20/0.05)]',
             )}
           >
             <span>{o.label}</span>

@@ -15,7 +15,9 @@ import {
   resetOpeningToModel,
   clampDimension,
   clampOpening,
+  clampFrontOverhang,
   clampOverhang,
+  createCanopyExtension,
   createDefaultExtension,
   clampExtension,
   clampPitch,
@@ -103,6 +105,7 @@ interface ProjectState {
   setFinishes(patch: Partial<Finishes>): void
   setAccessories(patch: Partial<Accessories>): void
   addExtension(type?: ExtensionConfig['type']): void
+  addCanopy(): void
   updateExtension(patch: Partial<ExtensionConfig>): void
   removeExtension(): void
   addOpening(variant: OpeningVariant): void
@@ -379,7 +382,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
         const roof = { ...c.roof, ...p }
         roof.pitchDeg = clampPitch(roof.pitchDeg)
         roof.overhangM = clampOverhang(roof.overhangM)
-        if (roof.frontOverhangM !== undefined) roof.frontOverhangM = clampOverhang(roof.frontOverhangM)
+        if (roof.frontOverhangM !== undefined) roof.frontOverhangM = clampFrontOverhang(roof.frontOverhangM)
         return { ...c, roof }
       }),
     setRidgeHeight: (totalHeightM) =>
@@ -457,6 +460,10 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       const { config } = get()
       const ext = clampExtension(config, createDefaultExtension(config, type, 'front'))
       commit({ ...config, extension: ext }, '', { selection: { kind: 'extension' }, notice: null })
+    },
+    addCanopy: () => {
+      const { config } = get()
+      commit({ ...config, extension: clampExtension(config, createCanopyExtension(config)) }, '', { notice: null })
     },
     updateExtension: (p) => patch('extension', (c) => {
       if (!c.extension) return c

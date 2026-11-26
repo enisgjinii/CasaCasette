@@ -17,3 +17,7 @@ coverage/
 npm-debug.log*
 pnpm-debug.log*
 yarn-debug.log*
+
+# The project installs with npm; ignore stray lockfiles from other package managers
+pnpm-lock.yaml
+yarn.lock

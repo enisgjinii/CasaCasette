@@ -11,8 +11,8 @@ export interface FurnitureDefinition {
 }
 
 /**
- * Procedural placeholder blocks, sized after common real-world furniture.
- * They are clearly simplified boxes, not licensed 3D models; swap in optimized assets later.
+ * Plan footprints sized after common real-world furniture. The 3D viewer uses CC0 models where one
+ * exists (see ./models.ts) and simple blocks otherwise.
  */
 export const FURNITURE_CATALOG = [
   { kind: 'sofa', category: 'living', widthM: 2.0, depthM: 0.9, heightM: 0.85, color: '#8a8f94' },
@@ -29,6 +29,8 @@ export const FURNITURE_CATALOG = [
   { kind: 'chair', category: 'kitchen', widthM: 0.45, depthM: 0.45, heightM: 0.9, color: '#8a6f4d' },
   { kind: 'sink', category: 'bathroom', widthM: 0.6, depthM: 0.45, heightM: 0.85, color: '#f1f1ee' },
   { kind: 'toilet', category: 'bathroom', widthM: 0.4, depthM: 0.7, heightM: 0.75, color: '#f1f1ee' },
+  { kind: 'basket', category: 'bathroom', widthM: 0.34, depthM: 0.26, heightM: 0.2, color: '#a9814f' },
+  { kind: 'plant', category: 'living', widthM: 0.25, depthM: 0.25, heightM: 0.34, color: '#5d7a3a' },
   { kind: 'shower', category: 'bathroom', widthM: 0.9, depthM: 0.9, heightM: 2.0, color: '#cfe3ea' },
 ] as const satisfies readonly FurnitureDefinition[]
 

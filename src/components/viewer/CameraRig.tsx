@@ -21,6 +21,7 @@ interface Props {
   nonce: number
   animate: boolean
   autoRotate?: boolean
+  framingScale?: number
   enabled?: boolean
   bounds?: FramingBounds
   /** Eye-level pose inside the active floor, used by the interior view. */
@@ -39,11 +40,11 @@ const DIRS: Record<Exclude<ViewPreset, 'interior'>, THREE.Vector3> = {
 const FOV_DEG = 32
 
 /** Camera pose that fits a footprint (overhang included) in a viewport of the given aspect ratio. */
-export function framing(view: Exclude<ViewPreset, 'interior'>, W: number, D: number, H: number, aspect: number, overhang = 0.4, centre?: { x: number; z: number }) {
+export function framing(view: Exclude<ViewPreset, 'interior'>, W: number, D: number, H: number, aspect: number, overhang = 0.4, centre?: { x: number; z: number }, framingScale = 1) {
   const half = (FOV_DEG * Math.PI) / 360
   const halfMin = Math.atan(Math.tan(half) * Math.min(1, aspect))
   const radius = Math.hypot(W + 2 * overhang, D + 2 * overhang, H) / 2
-  const dist = (radius * 1.2) / Math.sin(halfMin)
+  const dist = (radius * 1.2 * framingScale) / Math.sin(halfMin)
   const target = new THREE.Vector3(centre?.x ?? 0, H * 0.42, centre?.z ?? 0)
   return { position: target.clone().addScaledVector(DIRS[view], dist), target }
 }
@@ -60,12 +61,19 @@ function framingSize(widthM: number, depthM: number, bounds?: FramingBounds) {
 const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)
 
 /** Orbit controls with sensible limits and eased transitions between view presets. */
-export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, autoRotate, enabled = true, bounds, interior }: Props) {
+export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, autoRotate, framingScale = 1, enabled = true, bounds, interior }: Props) {
   const camera = useThree((s) => s.camera)
   const invalidate = useThree((s) => s.invalidate)
   const controls = useRef<OrbitControlsImpl>(null)
   const goal = useRef<{ fromPos: THREE.Vector3; fromTarget: THREE.Vector3; toPos: THREE.Vector3; toTarget: THREE.Vector3; t: number } | null>(null)
   const first = useRef(true)
+  // Indoors a wide lens is needed to take in a small room; the orbit presets keep the long one.
+  useEffect(() => {
+    const lens = camera as THREE.PerspectiveCamera
+    lens.fov = view === 'interior' ? 76 : FOV_DEG
+    lens.updateProjectionMatrix()
+    invalidate()
+  }, [view, camera, invalidate])
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height))
   const dims = useRef({ widthM, depthM, totalHeightM, aspect, bounds })
   dims.current = { widthM, depthM, totalHeightM, aspect, bounds }
@@ -77,7 +85,7 @@ export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, 
     const i = interiorRef.current
     if (view === 'interior' && i) return { position: new THREE.Vector3(...i.position), target: new THREE.Vector3(...i.target) }
     const { W, D, centre } = framingSize(dims.current.widthM, dims.current.depthM, dims.current.bounds)
-    return framing(view === 'interior' ? 'iso' : view, W, D, dims.current.totalHeightM, dims.current.aspect, 0.4, centre)
+    return framing(view === 'interior' ? 'iso' : view, W, D, dims.current.totalHeightM, dims.current.aspect, 0.4, centre, framingScale)
   }
 
   useEffect(() => {
@@ -163,7 +171,7 @@ export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, 
       enablePan={false}
       enableDamping
       dampingFactor={0.1}
-      minDistance={view === 'interior' ? 0.5 : 2.5}
+      minDistance={view === 'interior' ? 0.3 : 2.5}
       maxDistance={Math.max(24, span * 4)}
       minPolarAngle={0}
       maxPolarAngle={Math.PI / 2 - 0.03}

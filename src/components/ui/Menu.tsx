@@ -9,24 +9,24 @@ export function MenuTrigger({ children, label, className }: { children: ReactNod
   return (
     <DM.Trigger
       aria-label={label}
-      className={cn('flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold text-ink outline-none transition-colors hover:bg-black/5 data-[state=open]:bg-black/8', className)}
+      className={cn('flex h-9 items-center gap-1.5 rounded-[9px] px-3 text-[13px] font-bold text-ink outline-none transition-colors hover:bg-black/5 data-[state=open]:bg-black/8', className)}
     >
       {children}
     </DM.Trigger>
   )
 }
 
-export function MenuContent({ children, align = 'start' }: { children: ReactNode; align?: 'start' | 'end' }) {
+export function MenuContent({ children, align = 'start', side }: { children: ReactNode; align?: 'start' | 'end'; side?: 'left' | 'bottom' }) {
   return (
     <DM.Portal>
-      <DM.Content align={align} sideOffset={8} className="glass anim-fade z-[60] min-w-[230px] rounded-[14px] p-1.5 text-[14px] text-ink">
+      <DM.Content align={align} side={side} sideOffset={8} collisionPadding={10} className="anim-fade thin-scroll z-[60] max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[236px] overflow-y-auto overscroll-contain rounded-[14px] border border-line bg-paper p-1.5 text-[13px] text-ink shadow-float">
         {children}
       </DM.Content>
     </DM.Portal>
   )
 }
 
-const item = 'flex cursor-pointer select-none items-center gap-2.5 rounded-[8px] px-3 py-2 outline-none data-[highlighted]:bg-primary-soft'
+const item = 'flex cursor-pointer select-none items-center gap-2.5 rounded-[8px] px-3 py-1.5 outline-none data-[highlighted]:bg-primary-soft'
 
 export function MenuItem({ children, onSelect, icon }: { children: ReactNode; onSelect(): void; icon?: ReactNode }) {
   return (
@@ -67,4 +67,4 @@ export function MenuRadio<T extends string>({ value, options, onChange }: { valu
   )
 }
 
-export const MenuSeparator = () => <DM.Separator className="my-1.5 h-px bg-black/8" />
+export const MenuSeparator = () => <DM.Separator className="my-1.5 h-px bg-line" />

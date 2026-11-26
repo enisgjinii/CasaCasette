@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn'
 export function ModelThumb({ preset, className, large }: { preset: OpeningPreset; className?: string; large?: boolean }) {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>(preset.thumb ? 'loading' : 'error')
   return (
-    <div className={cn('relative grid place-items-center overflow-hidden rounded-[12px] bg-[#f3f3f1]', className)}>
+    <div className={cn('relative grid place-items-center overflow-hidden rounded-[10px] bg-[#f0ece0]', className)}>
       {preset.thumb && state !== 'error' && (
         <img
           src={preset.thumb}
@@ -17,12 +17,12 @@ export function ModelThumb({ preset, className, large }: { preset: OpeningPreset
           draggable={false}
           onLoad={() => setState('ready')}
           onError={() => setState('error')}
-          className={cn('h-full w-full object-contain p-2 transition-opacity duration-200', state === 'ready' ? 'opacity-100' : 'opacity-0')}
+          className={cn('h-full w-full object-contain p-2.5 transition-opacity duration-200', state === 'ready' ? 'opacity-100' : 'opacity-0')}
         />
       )}
       {state === 'loading' && <span aria-hidden className="absolute inset-3 animate-pulse rounded-[8px] bg-black/5" />}
       {state === 'error' && (
-        <span className={cn('grid place-items-center text-muted', large ? 'scale-[2.4]' : 'scale-110')}>
+        <span className={cn('grid place-items-center text-muted', large ? 'scale-[2.6]' : 'scale-[2.2]')}>
           <OpeningThumb variant={preset.variant} />
         </span>
       )}

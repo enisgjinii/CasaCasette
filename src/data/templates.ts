@@ -1,4 +1,7 @@
+import { BAMBINI_PRODUCT_ID, createBambiniConfig } from '@/data/bambini'
 import { CREMONA_PRODUCT_ID, createCremonaConfig } from '@/data/cremona'
+import { NOVARA_PRODUCT_ID, createNovaraConfig } from '@/data/novara'
+import { configFromSite } from '@/data/siteProduct'
 import { createDefaultConfig } from '@/data/defaults'
 import { presetOf } from '@/data/openingCatalog'
 import { clampExtension, createDefaultExtension } from '@/domain/cabin/operations'
@@ -195,6 +198,11 @@ export function instantiateOfficialProduct(id: string): CabinConfiguration {
   const product = SITE_CATALOG.find((item) => item.id === id)
   if (!product) throw new Error(`Unknown official product: ${id}`)
   if (id === CREMONA_PRODUCT_ID) return { ...createCremonaConfig(), id: newId('prj') }
+  if (id === BAMBINI_PRODUCT_ID) return { ...createBambiniConfig(), id: newId('prj') }
+  if (id === NOVARA_PRODUCT_ID) return { ...createNovaraConfig(), id: newId('prj') }
+  // Everything else is built from the figures on its product page.
+  const published = configFromSite(id, product.name)
+  if (published) return { ...published, id: newId('prj') }
   const featured = OFFICIAL_PRODUCTS.find((item) => item.sourceUrl === product.sourceUrl)
   const match = featured ?? OFFICIAL_PRODUCTS.reduce((best, item) => {
     const w = product.widthM ?? 4, d = product.depthM ?? 3

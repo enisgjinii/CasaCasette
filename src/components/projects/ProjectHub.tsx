@@ -1,8 +1,9 @@
-import { Copy, FolderOpen, Pencil, Plus, Save, Trash2 } from 'lucide-react'
+import { Copy, FolderOpen, Pencil, Plus, Save, Search, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog, Sheet } from '@/components/ui/Dialog'
 import { Segmented } from '@/components/ui/Segmented'
+import { ProductCard } from './ProductCard'
 import { SITE_CATALOG, instantiateOfficialProduct } from '@/data/templates'
 import { createDefaultConfig } from '@/data/defaults'
 import { newId } from '@/lib/id'
@@ -19,6 +20,8 @@ interface Props {
   initialTab?: HubTab
   onMessage?(text: string): void
 }
+
+const ghostAction = 'flex h-8 items-center gap-1.5 rounded-[7px] px-2 text-[11.5px] font-bold text-muted transition-colors hover:bg-black/5 hover:text-ink'
 
 export function ProjectHub({ open, onOpenChange, initialTab = 'projects', onMessage }: Props) {
   const config = useProjectStore((s) => s.config)
@@ -66,11 +69,19 @@ export function ProjectHub({ open, onOpenChange, initialTab = 'projects', onMess
     onMessage?.(t('proj.created'))
   }
 
+  const filteredProducts = SITE_CATALOG.filter(
+    (product) =>
+      (catalogCategory === 'all' || product.category === catalogCategory) &&
+      product.name.toLocaleLowerCase().includes(catalogSearch.trim().toLocaleLowerCase()),
+  )
+
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange} title={t('hub.title')} className="max-w-3xl">
-        <div className="px-5 pb-6 pt-4">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="px-5 pb-6 pt-5">
+          <p className="eyebrow">{t('hub.kicker')}</p>
+
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             <Segmented<HubTab>
               label={t('hub.title')}
               hideLabel
@@ -83,12 +94,12 @@ export function ProjectHub({ open, onOpenChange, initialTab = 'projects', onMess
               ]}
             />
             <div className="flex-1" />
-            <Button size="sm" variant="secondary" icon={<Plus size={15} />} onClick={newProject}>{t('proj.new')}</Button>
-            <Button size="sm" variant="primary" icon={<Save size={15} />} onClick={saveCurrent}>{t('proj.saveCurrent')}</Button>
+            <Button size="sm" variant="secondary" icon={<Plus size={14} />} onClick={newProject}>{t('proj.new')}</Button>
+            <Button size="sm" variant="primary" icon={<Save size={14} />} onClick={saveCurrent}>{t('proj.saveCurrent')}</Button>
           </div>
 
           {error && (
-            <p role="alert" className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-danger-soft px-3 py-2 text-xs text-danger">
+            <p role="alert" className="mt-4 flex items-center justify-between gap-3 rounded-[10px] bg-danger-soft px-3 py-2 text-xs text-danger ring-1 ring-danger/20">
               <span>{t('proj.storageError')}</span>
               <button type="button" onClick={dismissError} className="font-bold underline">{t('common.close')}</button>
             </p>
@@ -97,23 +108,23 @@ export function ProjectHub({ open, onOpenChange, initialTab = 'projects', onMess
           {tab === 'projects' ? (
             <section className="mt-5" aria-label={t('hub.projects')}>
               {projects.length === 0 ? (
-                <div className="rounded-2xl bg-white p-8 text-center text-sm text-muted">
-                  <FolderOpen size={22} className="mx-auto mb-2 text-faint" aria-hidden />
-                  {t('proj.empty')}
+                <div className="grid place-items-center rounded-[14px] border border-dashed border-line bg-paper px-6 py-12 text-center">
+                  <FolderOpen size={24} className="mb-3 text-faint" aria-hidden />
+                  <p className="max-w-xs text-sm leading-relaxed text-muted">{t('proj.empty')}</p>
                 </div>
               ) : (
                 <ul className="grid gap-3 sm:grid-cols-2">
                   {projects.map((p) => (
-                    <li key={p.id} className="rounded-2xl bg-white p-3 shadow-[0_0_0_0.5px_rgb(0_0_0/0.06)]">
+                    <li key={p.id} className="rounded-[14px] border border-line bg-paper p-3 shadow-soft transition-shadow hover:shadow-float">
                       <button type="button" onClick={() => openProject(p.id)} className="flex w-full gap-3 text-left">
-                        <ProjectThumb config={p.config} className="h-[74px] w-[100px] shrink-0 rounded-xl" />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-bold">{p.name}</span>
-                          <span className="mt-0.5 block text-xs text-muted">{p.config.dimensions.widthM} × {p.config.dimensions.depthM} m</span>
-                          <span className="mt-0.5 block text-[11px] text-faint">{new Date(p.updatedAt).toLocaleString()}</span>
+                        <ProjectThumb config={p.config} className="h-[78px] w-[106px] shrink-0 rounded-[9px]" />
+                        <span className="min-w-0 flex-1 py-0.5">
+                          <span className="block truncate font-display text-[13.5px] font-bold tracking-[-0.01em]">{p.name}</span>
+                          <span className="mt-1 block font-mono text-[9px] uppercase tracking-[0.08em] text-muted">{p.config.dimensions.widthM} × {p.config.dimensions.depthM} m</span>
+                          <span className="mt-2 block text-[10.5px] text-faint">{new Date(p.updatedAt).toLocaleString()}</span>
                         </span>
                       </button>
-                      <div className="mt-3 flex items-center gap-1 border-t border-line pt-2">
+                      <div className="mt-2.5 flex items-center gap-0.5 border-t border-line pt-2">
                         {renaming === p.id ? (
                           <form
                             className="flex flex-1 gap-1"
@@ -123,19 +134,19 @@ export function ProjectHub({ open, onOpenChange, initialTab = 'projects', onMess
                               else onMessage?.(t('proj.storageError'))
                             }}
                           >
-                            <input autoFocus value={renameValue} onChange={(e) => setRenameValue(e.target.value)} aria-label={t('proj.rename')} className="h-8 min-w-0 flex-1 rounded-lg bg-field px-2 text-xs outline-none focus:bg-white focus:ring-2 focus:ring-primary" />
+                            <input autoFocus value={renameValue} onChange={(e) => setRenameValue(e.target.value)} aria-label={t('proj.rename')} className="h-8 min-w-0 flex-1 rounded-[7px] bg-field px-2 text-xs outline-none focus:bg-paper focus:ring-2 focus:ring-secondary" />
                             <Button size="sm" variant="primary" type="submit">{t('common.save')}</Button>
                           </form>
                         ) : (
-                          <button type="button" className="flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-bold text-muted hover:bg-black/5" onClick={() => { setRenaming(p.id); setRenameValue(p.name) }}>
-                            <Pencil size={13} aria-hidden /> {t('proj.rename')}
+                          <button type="button" className={ghostAction} onClick={() => { setRenaming(p.id); setRenameValue(p.name) }}>
+                            <Pencil size={12} aria-hidden /> {t('proj.rename')}
                           </button>
                         )}
-                        <button type="button" className="flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-bold text-muted hover:bg-black/5" onClick={() => { const c = duplicate(p.id); if (c) onMessage?.(t('proj.duplicated')); else onMessage?.(t('proj.storageError')) }}>
-                          <Copy size={13} aria-hidden /> {t('proj.duplicate')}
+                        <button type="button" className={ghostAction} onClick={() => { const c = duplicate(p.id); if (c) onMessage?.(t('proj.duplicated')); else onMessage?.(t('proj.storageError')) }}>
+                          <Copy size={12} aria-hidden /> {t('proj.duplicate')}
                         </button>
-                        <button type="button" className="ml-auto flex h-8 items-center gap-1 rounded-lg px-2 text-xs font-bold text-danger hover:bg-danger-soft" onClick={() => setConfirmDelete(p.id)}>
-                          <Trash2 size={13} aria-hidden /> {t('proj.delete')}
+                        <button type="button" className={`${ghostAction} ml-auto text-danger hover:bg-danger-soft hover:text-danger`} onClick={() => setConfirmDelete(p.id)}>
+                          <Trash2 size={12} aria-hidden /> {t('proj.delete')}
                         </button>
                       </div>
                     </li>
@@ -146,38 +157,26 @@ export function ProjectHub({ open, onOpenChange, initialTab = 'projects', onMess
           ) : (
             <section className="mt-5" aria-label={t('hub.templates')}>
               <div className="mb-4 flex flex-wrap gap-2">
-                <input value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)} placeholder={t('tpl.search')} aria-label={t('tpl.search')} className="h-10 min-w-48 flex-1 rounded-xl bg-field px-3 text-sm" />
-                <select value={catalogCategory} onChange={(e) => setCatalogCategory(e.target.value)} aria-label={t('tpl.category')} className="h-10 rounded-xl bg-field px-3 text-sm">
-                  {['all','cabin','garage','carport','kiosk','woodshed','accessory'].map((key) => <option key={key} value={key}>{t(`tpl.filter.${key}` as TranslationKey)}</option>)}
+                <label className="relative min-w-48 flex-1">
+                  <span className="sr-only">{t('tpl.search')}</span>
+                  <Search size={14} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+                  <input value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)} placeholder={t('tpl.search')} className="h-10 w-full rounded-[9px] bg-field pl-9 pr-3 text-sm ring-1 ring-inset ring-black/[0.035] outline-none placeholder:text-faint focus:bg-paper focus:ring-2 focus:ring-secondary" />
+                </label>
+                <select value={catalogCategory} onChange={(e) => setCatalogCategory(e.target.value)} aria-label={t('tpl.category')} className="h-10 rounded-[9px] bg-field px-3 text-sm font-semibold ring-1 ring-inset ring-black/[0.035] outline-none focus:ring-2 focus:ring-secondary">
+                  {['all', 'cabin', 'garage', 'carport', 'kiosk', 'woodshed', 'accessory'].map((key) => <option key={key} value={key}>{t(`tpl.filter.${key}` as TranslationKey)}</option>)}
                 </select>
               </div>
               <ul className="grid gap-4 sm:grid-cols-2">
-                {SITE_CATALOG.filter((product) => (catalogCategory === 'all' || product.category === catalogCategory) && product.name.toLocaleLowerCase().includes(catalogSearch.trim().toLocaleLowerCase())).map((product) => {
-                  const cfg = instantiateOfficialProduct(product.id)
-                  return (
-                    <li key={product.id}>
-                      <article className="overflow-hidden rounded-2xl bg-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.08)]">
-                        <img src={product.image} alt={product.name} loading="lazy" className="h-40 w-full bg-field object-cover" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-                        <div className="p-3">
-                          <span className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-muted">{t(`tpl.filter.${product.category}` as TranslationKey)}</span>
-                          <h3 className="text-sm font-bold">{product.name}</h3>
-                          <p className="mt-1 text-xs leading-snug text-muted">{product.category === 'accessory' || product.category === 'woodshed' || product.category === 'kiosk' || product.category === 'carport' ? t('tpl.categoryApprox') : product.id.includes('siena-12x7') ? t('tpl.sienaLimit') : t('tpl.modelApprox')}</p>
-                          {product.widthM !== null && product.depthM !== null && <p className="mt-2 text-[11px] text-faint">{t('tpl.officialSize')}: {product.widthM} × {product.depthM} m{product.wallThicknessSourceMm ? ` · ${product.wallThicknessSourceMm} mm` : ''}</p>}
-                          <p className="mt-1 text-[11px] text-faint">{t('tpl.loadedSize')}: {cfg.dimensions.widthM} × {cfg.dimensions.depthM} m · {cfg.wallThicknessMm} mm</p>
-                          <div className="mt-3 flex items-center justify-between gap-2">
-                            <a href={product.sourceUrl} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="text-[11px] font-semibold text-muted underline">{t('tpl.source')}</a>
-                            <Button size="sm" variant="primary" onClick={() => loadOfficialProduct(product.id)}>{t('tpl.customize')}</Button>
-                          </div>
-                        </div>
-                      </article>
-                    </li>
-                  )
-                })}
+                {filteredProducts.map((product) => (
+                  <li key={product.id}>
+                    <ProductCard product={product} onCustomize={() => loadOfficialProduct(product.id)} />
+                  </li>
+                ))}
               </ul>
             </section>
           )}
 
-          <div className="mt-5 flex justify-end">
+          <div className="mt-5 flex justify-end border-t border-line pt-4">
             <Button size="sm" variant="secondary" onClick={() => { reset(); onOpenChange(false); onMessage?.(t('proj.created')) }}>{t('proj.resetDefault')}</Button>
           </div>
         </div>

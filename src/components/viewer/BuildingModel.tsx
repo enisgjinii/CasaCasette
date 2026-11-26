@@ -8,6 +8,8 @@ import { floorConfig, floorPlacements, levelsOf } from '@/domain/building/levels
 import { validateConfiguration } from '@/domain/validation/validate'
 import { wallHorizontal, wallOrigin, wallSections } from '@/domain/building/drawnWalls'
 import { furnitureDefinition } from '@/domain/furniture/catalog'
+import { Toilet, Washbasin } from './Fixtures'
+import { FurnitureModel } from './FurnitureModel'
 import { floorMaterial } from './materials'
 import { CabinModel } from './CabinModel'
 import type { Props } from './sceneProps'
@@ -97,10 +99,20 @@ export function BuildingModel({ exploded = false, isolatedFloorId, cutaway, conf
       {(floor.furniture ?? []).map((item) => {
         const def = furnitureDefinition(item.kind)
         if (!def) return null
-        return <mesh key={item.id} position={[item.xM, def.heightM / 2, item.zM]} rotation={[0, -item.rotation * Math.PI / 180, 0]} material={furnitureMaterial(def.color)} castShadow receiveShadow
+        const Fixture = item.kind === 'toilet' ? Toilet : item.kind === 'sink' ? Washbasin : null
+        if (Fixture) {
+          return <group key={item.id} position={[item.xM, 0, item.zM]} rotation={[0, -item.rotation * Math.PI / 180, 0]}
+            onClick={active && interactive ? (e) => { e.stopPropagation(); onSelect({ kind: 'furniture', id: item.id }) } : undefined}>
+            <Fixture />
+          </group>
+        }
+        return <group key={item.id} position={[item.xM, 0, item.zM]} rotation={[0, -item.rotation * Math.PI / 180, 0]}
           onClick={active && interactive ? (e) => { e.stopPropagation(); onSelect({ kind: 'furniture', id: item.id }) } : undefined}>
-          <boxGeometry args={[def.widthM, def.heightM, def.depthM]} />
-        </mesh>
+          <FurnitureModel def={def} fallback={
+            <mesh position={[0, def.heightM / 2, 0]} material={furnitureMaterial(def.color)} castShadow receiveShadow>
+              <boxGeometry args={[def.widthM, def.heightM, def.depthM]} />
+            </mesh>} />
+        </group>
       })}
       {stairs.filter(({ stair, geometry }) => stair.fromFloorId === floor.id && !geometry.errors.length).map(({ stair, geometry }) =>
         <group key={stair.id} onClick={active && interactive ? (e) => { e.stopPropagation(); onSelect({ kind: 'stair', id: stair.id }) } : undefined}>

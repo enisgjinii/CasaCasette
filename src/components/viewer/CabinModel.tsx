@@ -10,9 +10,11 @@ import { wallFrame } from '@/domain/geometry/walls'
 import type { ValidationReport } from '@/domain/validation/validate'
 import { buildSlabGeometry, buildWallGeometry } from './buildGeometry'
 import { CornerPosts, Purlins } from './LogDetails'
+import { assemblyPart } from './assembly'
+import { RoofRelief, RoofTrim } from './RoofDetail'
 import { OpeningMesh } from './OpeningMesh'
 import { ExtensionModel } from './ExtensionModel'
-import { timberWallMaterial, endGrainMaterial, floorMaterial, platformMaterial, roofEdgeMaterial, roofMaterial, wallMaterial } from './materials'
+import { timberWallMaterial, endGrainMaterial, floorMaterial, roofEdgeMaterial, roofMaterial, wallMaterial } from './materials'
 import type { Selection } from '@/store/projectStore'
 
 interface Props {
@@ -64,10 +66,11 @@ function Wall({ config, wall, segment, validation, selection, interactive, onSel
 
   return (
     <group position={frame.origin} rotation={[0, frame.rotationY, 0]}>
+      <group userData={assemblyPart(1, WALL_IDS.indexOf(wall), [0, 2.6, 1.6])}>
       <mesh
         geometry={geometry}
         material={material}
-        castShadow
+        castShadow receiveShadow
         onClick={
           interactive
             ? (e: ThreeEvent<MouseEvent>) => {
@@ -95,12 +98,13 @@ function Wall({ config, wall, segment, validation, selection, interactive, onSel
             : undefined
         }
       />
+      </group>
       {model.holes.map((hole) => {
         const opening = config.openings.find((o) => o.id === hole.id)
         if (!opening) return null
         return (
+          <group key={hole.id} userData={assemblyPart(2, WALL_IDS.indexOf(wall), [0, 0.5, 2.2])}>
           <OpeningMesh
-            key={hole.id}
             opening={opening}
             hole={hole}
             thicknessM={model.thicknessM}
@@ -113,6 +117,7 @@ function Wall({ config, wall, segment, validation, selection, interactive, onSel
             onSelect={(id) => onSelect({ kind: 'opening', id })}
             onDrag={(id, u0, v0) => onMoveOpening?.(id, u0 + (segment?.uOffset ?? 0), opening.kind === 'window' ? v0 : undefined)}
           />
+          </group>
         )
       })}
     </group>
@@ -128,14 +133,14 @@ function Roof({ config }: { config: CabinConfiguration }) {
   return (
     <>
       {geometries.map((g, i) => (
-        <mesh key={i} geometry={g} material={materials} castShadow receiveShadow />
+        <group key={i} userData={assemblyPart(3, i + 1, [0, 3.2, 0])}>
+          <mesh geometry={g} material={materials} castShadow receiveShadow />
+          <RoofRelief slab={slabs[i]!} covering={roof.covering} />
+        </group>
       ))}
     </>
   )
 }
-
-/** The platform reaches down to the ground plane so the cabin never looks like it floats. */
-const GROUND_DROP_M = 0.24
 
 export function CabinModel({ config, validation, selection, showRoof, showBase = true, cutaway = false, interactive, onSelect, onMoveOpening }: Props) {
   const { widthM: W, depthM: D } = config.dimensions
@@ -143,15 +148,13 @@ export function CabinModel({ config, validation, selection, showRoof, showBase =
   const footprint = cabinFootprint(config)
   // A rectangle is a single slab; footprints are tiled by their rectangle decomposition.
   const slabs = footprint?.rects ?? [{ x0: -W / 2, x1: W / 2, z0: -D / 2, z1: D / 2 }]
-  const margin = 0.12
   return (
     <group>
-      {showBase && slabs.map((r, i) => <mesh key={`p${i}`} position={[(r.x0 + r.x1) / 2, -(ft + GROUND_DROP_M) / 2, (r.z0 + r.z1) / 2]} material={platformMaterial()}>
-        <boxGeometry args={[r.x1 - r.x0 + 2 * margin, GROUND_DROP_M - ft, r.z1 - r.z0 + 2 * margin]} />
-      </mesh>)}
+      <group userData={assemblyPart(0, 0, [0, 2, 0])}>
       {showBase && slabs.map((r, i) => <mesh key={`f${i}`} position={[(r.x0 + r.x1) / 2, -ft / 2, (r.z0 + r.z1) / 2]} material={floorMaterial(config.finishes.woodTone)} receiveShadow>
         <boxGeometry args={[r.x1 - r.x0, ft, r.z1 - r.z0]} />
       </mesh>)}
+      </group>
       {!cutaway && (footprint
         ? wallSegments(config).map((segment) => (
           <Wall key={segment.key} wall={segment.wall ?? 'front'} segment={segment} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
@@ -159,12 +162,13 @@ export function CabinModel({ config, validation, selection, showRoof, showBase =
         : WALL_IDS.map((wall) => (
           <Wall key={wall} wall={wall} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
         )))}
-      {!cutaway && !footprint && config.cornerJoint === 'flush' && <CornerPosts config={config} />}
-      {config.extension && !footprint && <ExtensionModel config={config} extension={config.extension} />}
+      {!cutaway && !footprint && config.cornerJoint === 'flush' && <group userData={assemblyPart(1, WALL_IDS.length, [0, 3.5, 0])}><CornerPosts config={config} /></group>}
+      {config.extension && !footprint && <group userData={assemblyPart(3, 10, [0, 2.4, 1])}><ExtensionModel config={config} extension={config.extension} /></group>}
       {showRoof && (
         <>
           <Roof config={config} />
-          {!footprint && <Purlins config={config} />}
+          <group userData={assemblyPart(3, 9, [0, 2.4, 0])}><RoofTrim config={config} /></group>
+          {!footprint && <group userData={assemblyPart(3, 0, [0, 2.4, 0])}><Purlins config={config} /></group>}
         </>
       )}
     </group>

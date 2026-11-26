@@ -14,8 +14,8 @@ export function QuoteSnapshot({ config, onReady }: { config: CabinConfiguration;
   }, [])
   useEffect(() => { if (failed) onReady?.() }, [failed, onReady])
   if (failed) return <p className="text-xs text-muted">{t('view.noWebgl')}</p>
-  return src ? <img src={src} onLoad={onReady} alt={t('quote.snapshotAlt')} className="aspect-video w-full rounded-[14px] bg-[#f4f4f2] object-contain" /> : <>
-    <div aria-hidden className="grid aspect-video w-full animate-pulse place-items-center rounded-[14px] bg-[#f1f1ef] text-sm text-muted">{t('model.loading')}</div>
+  return src ? <img src={src} onLoad={onReady} alt={t('quote.snapshotAlt')} className="aspect-video w-full rounded-[10px] border border-line bg-[#f3f0e6] object-contain" /> : <>
+    <div aria-hidden className="grid aspect-video w-full animate-pulse place-items-center rounded-[10px] border border-line bg-[#efece1] font-mono text-[9.5px] uppercase tracking-[0.1em] text-muted">{t('model.loading')}</div>
     <div aria-hidden className="pointer-events-none fixed -left-[2000px] top-0 h-[540px] w-[960px]">
       <Viewer3D config={config} interactive={false} view="iso" showDimensions={false} onReady={capture} />
     </div>

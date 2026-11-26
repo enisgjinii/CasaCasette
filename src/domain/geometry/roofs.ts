@@ -44,7 +44,8 @@ const MIN_BRACKET_CANOPY = 0.12
 /**
  * Log-end brackets that carry the front canopy of a rectangular gable, in cabin coordinates.
  * They grow out of the front wall like the projecting purlin ends of a log cabin: one beam
- * under the ridge and, on each side, a stepped pair (upper beam under the roof, shorter log below).
+ * under the ridge and, on each side, a three-step corbel (long, medium, short from top to bottom).
+ * Side timbers are as thick as the wall, so they line up with the protruding corner logs.
  * Only the part in front of the wall is modelled, so nothing pokes into the interior.
  */
 export function gableTimbers(cfg: CabinConfiguration): { center: Vec3; size: Vec3 }[] {
@@ -63,22 +64,26 @@ export function gableTimbers(cfg: CabinConfiguration): { center: Vec3; size: Vec
     }
   }
 
-  const sideW = 0.08
+  const sideW = cfg.wallThicknessMm / 1000
   const sideH = 0.1
-  const ridgeW = 0.1
+  const ridgeW = sideW
   const ridgeH = 0.13
   const sideX = widthM / 2 - sideW / 2
   // Beams hang from the roof underside, measured at their outermost edge so the roof never cuts through them.
   const sideTop = roofHeightAt(cfg, sideX + sideW / 2, 0)
   const ridgeTop = roofHeightAt(cfg, ridgeW / 2, 0)
-  const upperReach = Math.max(0.05, front - 0.06)
-  const lowerReach = Math.max(0.05, front * 0.5)
+  // Corbels stay bracket-sized on a deep canopy; posts carry the rest.
+  const span = Math.min(front, 0.7)
+  const upperReach = Math.max(0.05, span - 0.06)
+  const middleReach = Math.max(0.05, span * 0.6)
+  const lowerReach = Math.max(0.05, span * 0.32)
 
   return [
     beam(0, ridgeW, ridgeH, ridgeTop - ridgeH, upperReach),
     ...[-sideX, sideX].flatMap((x) => [
       beam(x, sideW, sideH, sideTop - sideH, upperReach),
-      beam(x, sideW, sideH, sideTop - 2 * sideH, lowerReach),
+      beam(x, sideW, sideH, sideTop - 2 * sideH, middleReach),
+      beam(x, sideW, sideH, sideTop - 3 * sideH, lowerReach),
     ]),
   ]
 }

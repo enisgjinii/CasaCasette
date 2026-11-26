@@ -14,8 +14,8 @@ export function ProjectThumb({ config, className }: { config: CabinConfiguration
   const y = (74 - d) / 2
   return (
     <svg viewBox="0 0 100 74" role="img" aria-label={config.name} className={className}>
-      <rect x="0" y="0" width="100" height="74" rx="10" fill="#f5f5f2" />
-      <rect x={x} y={y} width={w} height={d} fill="#e4e3dc" stroke="#9a9a92" strokeWidth="1" />
+      <rect x="0" y="0" width="100" height="74" rx="8" fill="#f3f0e6" />
+      <rect x={x} y={y} width={w} height={d} fill="#e7d2a8" stroke="#9b9687" strokeWidth="1" />
       {ext && (() => {
         const ex = ext.widthM * s
         const ey = ext.depthM * s
@@ -27,9 +27,9 @@ export function ProjectThumb({ config, className }: { config: CabinConfiguration
         else if (ext.wall === 'back') { rx = x + (W - ext.offsetM - ext.widthM) * s; ry = y - ey }
         else if (ext.wall === 'left') { rx = x - ey; ry = y + (D - ext.offsetM - ext.widthM) * s; rw = ey; rh = ex }
         else { rx = x + w; ry = y + ext.offsetM * s; rw = ey; rh = ex }
-        return <rect x={rx} y={ry} width={rw} height={rh} fill="#dce8b3" stroke="#7f970a" strokeWidth="1" strokeDasharray="3 2" />
+        return <rect x={rx} y={ry} width={rw} height={rh} fill="#e3ecc1" stroke="#5f7a12" strokeWidth="1" strokeDasharray="3 2" />
       })()}
-      <rect x={x} y={y} width={w} height={d} fill="none" stroke="#5d5d57" strokeWidth="1" />
+      <rect x={x} y={y} width={w} height={d} fill="none" stroke="#2c2f25" strokeWidth="1" />
     </svg>
   )
 }
