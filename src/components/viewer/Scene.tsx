@@ -58,12 +58,8 @@ export default function Scene({
   const totalH = top.elevationM + totalHeight(floorConfig(deferred, top.floor, true))
   const floors = levelsOf(deferred).floors
   const activePlacement = placements.find((p) => p.floor.id === levelsOf(deferred).activeFloorId) ?? placements[0]!
-  const interior = (() => {
-    const { depthM: d } = activePlacement.floor.dimensions
-    const e = activePlacement.elevationM
-    // Stand just inside the front wall and look down the cabin, as from the doorway.
-    return { position: [0, e + 1.5, d / 2 - 0.06] as [number, number, number], target: [0, e + 1.2, -d / 2] as [number, number, number] }
-  })()
+  /** Interior view and walkthrough put the camera inside; the orbit camera is removed meanwhile. */
+  const inside = walkthrough || view === 'interior'
   // Frame the camera on everything that is actually visible, extension included.
   useEffect(() => () => registerCapture(null), [])
   const bounds = useMemo(
@@ -137,7 +133,7 @@ export default function Scene({
       <ViewInset right={insetRight} />
 
       <TextureWatcher />
-      {view === 'interior' && <pointLight position={[0, interior.position[1] + 0.25, 0]} color="#ffe6c4" intensity={2.2} distance={8} decay={1.6} />}
+      {inside && <pointLight position={[0, activePlacement.elevationM + 1.8, 0]} color="#ffe6c4" intensity={2.2} distance={8} decay={1.6} />}
       
       <BuildingModel
         isolatedFloorId={isolatedFloorId}
@@ -146,15 +142,15 @@ export default function Scene({
         config={deferred}
         selection={selection}
         showRoof={showRoof}
-        interactive={interactive && !walkthrough}
+        interactive={interactive && !inside}
         onSelect={onSelect}
         onMoveOpening={onMoveOpening}
       />
-      {assembly && !reduced && <AssemblyRig replay={assembly.replay} onStage={assembly.onStage} />}
-      {showDimensions && !walkthrough && floors.length === 1 && (
+      {assembly && !reduced && !inside && <AssemblyRig replay={assembly.replay} onStage={assembly.onStage} />}
+      {showDimensions && !inside && floors.length === 1 && (
         <DimensionOverlay config={deferred} detailed={detailedDimensions} insetRight={insetRight} />
       )}
-      <CameraRig
+      {!inside && <CameraRig
         widthM={Math.max(...floors.map((f) => f.dimensions.widthM))}
         depthM={Math.max(...floors.map((f) => f.dimensions.depthM))}
         totalHeightM={totalH}
@@ -163,11 +159,10 @@ export default function Scene({
         animate={!reduced}
         autoRotate={autoRotate && !reduced}
         framingScale={showcase ? 0.66 : 1}
-        enabled={interactive && !walkthrough}
+        enabled={interactive}
         bounds={bounds}
-        interior={interior}
-      />
-      {walkthrough && <WalkthroughRig config={deferred} />}
+      />}
+      {inside && <WalkthroughRig key={walkthrough ? 'walk' : 'stand'} config={deferred} still={!walkthrough} />}
       <SceneReadiness revision={deferred} onReady={onReady} />
     </Canvas>
   )

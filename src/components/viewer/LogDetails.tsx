@@ -1,4 +1,4 @@
-import { frontRoofOverhang, gableTimbers } from '@/domain/geometry/roofs'
+import { frontRoofOverhang, gableTimbers, rearRoofOverhang } from '@/domain/geometry/roofs'
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import { ROOF_LIMITS } from '@/data/limits'
@@ -127,7 +127,7 @@ export function Purlins({ config }: { config: CabinConfiguration }) {
   const halfSpan = W / 2 + o
   const thickness = config.roof.boardThicknessM ?? ROOF_LIMITS.slabThicknessM
   const front = D / 2 + frontRoofOverhang(config)
-  const back = -(D / 2 + o)
+  const back = -(D / 2 + rearRoofOverhang(config))
   return (
     <>
       {[-1, 1].flatMap((side) => [front + BOARD_T / 2, back - BOARD_T / 2].map((z) => (

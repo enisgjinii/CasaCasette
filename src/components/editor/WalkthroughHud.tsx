@@ -29,7 +29,7 @@ export function WalkthroughHud() {
         <span className="font-bold text-ink">{t('walk.start')}</span>
         <span className="rounded-full bg-warn-soft px-2 py-0.5 text-[11px] font-bold text-warn">{t('walk.experimental')}</span>
         {floors.length > 1 && index >= 0 && <span className="font-bold">{floorLabel(floors[index]!.name, index)}</span>}
-        <span className="hidden truncate text-muted xl:inline [@media(pointer:coarse)]:hidden">{t('walk.help')}</span>
+        <span className="hidden truncate text-muted lg:inline [@media(pointer:coarse)]:hidden">{t('walk.help')}</span>
         <button type="button" className="h-8 shrink-0 rounded-full bg-forest px-4 font-bold text-paper" onClick={() => setWalkthrough(false)}>{t('walk.exit')}</button>
       </div>
       {stair && <button type="button" className="studio-glass pointer-events-auto rounded-full px-4 py-2 text-xs font-bold" onClick={requestStair}>{t(stair === 'up' ? 'walk.up' : 'walk.down')} (E)</button>}

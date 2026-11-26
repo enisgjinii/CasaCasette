@@ -2,6 +2,7 @@ import { ROOF_LIMITS } from '@/data/limits'
 import type { CabinConfiguration } from '@/domain/cabin/types'
 import { cabinFootprint } from '@/domain/footprint/segments'
 import { offsetArea, offsetPolygon, polygonRects, type Footprint } from '@/domain/footprint/footprint'
+import { timberJointParameters } from './timberJoints'
 import { roofHeightAt, type Vec3 } from './walls'
 
 const DEG = Math.PI / 180
@@ -36,6 +37,18 @@ export function frontRoofOverhang(cfg: CabinConfiguration): number {
   return cfg.roof.type === 'gable' && !cfg.footprint
     ? cfg.roof.frontOverhangM ?? cfg.roof.overhangM
     : cfg.roof.overhangM
+}
+
+/**
+ * A rectangular gable only extends at the front. At the back the roof stops just past the wall,
+ * far enough to cover protruding log ends, and never further than the side overhang.
+ */
+export function rearRoofOverhang(cfg: CabinConfiguration): number {
+  if (cfg.roof.type !== 'gable' || cfg.footprint) return cfg.roof.overhangM
+  const { cornerProjection, eaveSteps } = timberJointParameters(cfg)
+  // Independent of the corner joint, so choosing one never changes roof area or price.
+  const logEnds = cornerProjection + (eaveSteps[0] ?? 0)
+  return Math.min(cfg.roof.overhangM, logEnds + 0.01)
 }
 
 /** Smallest front canopy that still gets visible log-end brackets (m). */
@@ -96,6 +109,7 @@ export function buildRoofSlabs(cfg: CabinConfiguration): RoofSlab[] {
   const t = cfg.roof.boardThicknessM ?? ROOF_LIMITS.slabThicknessM
   const xe = W / 2 + o
   const ze = D / 2 + o
+  const zBack = D / 2 + rearRoofOverhang(cfg)
   const zFront = D / 2 + frontRoofOverhang(cfg)
   const p = cfg.roof.pitchDeg * DEG
   const h = (x: number, z: number) => roofHeightAt(cfg, x, z)
@@ -119,8 +133,8 @@ export function buildRoofSlabs(cfg: CabinConfiguration): RoofSlab[] {
     const xr = -s * over
     return {
       corners: [
-        [s * xe, h(s * xe, -ze), -ze],
-        [xr, h(xr, -ze), -ze],
+        [s * xe, h(s * xe, -zBack), -zBack],
+        [xr, h(xr, -zBack), -zBack],
         [xr, h(xr, zFront), zFront],
         [s * xe, h(s * xe, zFront), zFront],
       ],
@@ -135,7 +149,7 @@ export function roofSurfaceArea(cfg: CabinConfiguration): number {
   const o = cfg.roof.overhangM
   const footprint = cabinFootprint(cfg)
   if (footprint) return offsetArea(footprint.polygon, footprintOverhang(cfg, footprint)) / Math.cos(cfg.roof.pitchDeg * DEG)
-  return ((W + 2 * o) * (D + o + frontRoofOverhang(cfg))) / Math.cos(cfg.roof.pitchDeg * DEG)
+  return ((W + 2 * o) * (D + rearRoofOverhang(cfg) + frontRoofOverhang(cfg))) / Math.cos(cfg.roof.pitchDeg * DEG)
 }
 
 /** Vertical rise of the roof above the eave line. */
@@ -158,6 +172,6 @@ export function gutterLength(cfg: CabinConfiguration): number {
     const low = { right: [-1, 0], left: [1, 0], front: [0, -1], back: [0, 1] }[cfg.roof.highSide]
     return footprint.edges.filter((e) => Math.round(e.normal.x) === low[0] && Math.round(e.normal.z) === low[1]).reduce((s, e) => s + e.lengthM + 2 * footprintOverhang(cfg, footprint), 0)
   }
-  if (cfg.roof.type === 'gable') return 2 * (D + o + frontRoofOverhang(cfg))
+  if (cfg.roof.type === 'gable') return 2 * (D + rearRoofOverhang(cfg) + frontRoofOverhang(cfg))
   return cfg.roof.highSide === 'left' || cfg.roof.highSide === 'right' ? D + 2 * o : W + 2 * o
 }

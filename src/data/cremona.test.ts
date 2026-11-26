@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { CREMONA_PRODUCT_ID, CREMONA_REFERENCE, createCremonaConfig } from './cremona'
 import { instantiateOfficialProduct } from './templates'
 import { parseCabinConfig } from '@/domain/cabin/schema'
-import { buildRoofSlabs, gableTimbers, roofSurfaceArea, totalHeight } from '@/domain/geometry/roofs'
+import { buildRoofSlabs, gableTimbers, rearRoofOverhang, roofSurfaceArea, totalHeight } from '@/domain/geometry/roofs'
 import { resolveHoles } from '@/domain/geometry/openings'
 import { roofHeightAt, wallTopProfile } from '@/domain/geometry/walls'
 import { validateConfiguration } from '@/domain/validation/validate'
@@ -34,8 +34,9 @@ it('builds the deeper front canopy and includes it in the roof area', () => {
   const corners = slabs.flatMap((slab) => slab.corners)
   expect(slabs.every((slab) => slab.thicknessM === 0.02)).toBe(true)
   expect(Math.max(...corners.map((corner) => corner[2]))).toBeCloseTo(1.4)
-  expect(Math.min(...corners.map((corner) => corner[2]))).toBeCloseTo(-1.2)
-  expect(roofSurfaceArea(config)).toBeCloseTo(1.9 * 2.6 * Math.hypot(1, 0.4))
+  expect(Math.min(...corners.map((corner) => corner[2]))).toBeCloseTo(-(config.dimensions.depthM / 2 + rearRoofOverhang(config)))
+  expect(rearRoofOverhang(config)).toBeLessThan(0.1)
+  expect(roofSurfaceArea(config)).toBeCloseTo(1.9 * (config.dimensions.depthM + rearRoofOverhang(config) + 0.4) * Math.hypot(1, 0.4))
 })
 
 it('hangs stepped log-end brackets from the front wall under the canopy', () => {

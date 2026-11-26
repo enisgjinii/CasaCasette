@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { CabinConfiguration, RoofCovering } from '@/domain/cabin/types'
 import { ROOF_LIMITS } from '@/data/limits'
-import { frontRoofOverhang, type RoofSlab } from '@/domain/geometry/roofs'
+import { frontRoofOverhang, rearRoofOverhang, type RoofSlab } from '@/domain/geometry/roofs'
 import { roofHeightAt } from '@/domain/geometry/walls'
 
 const COVERING_COLOR: Record<RoofCovering, string> = {
@@ -164,7 +164,7 @@ export function RoofTrim({ config }: { config: CabinConfiguration }) {
   const gable = type === 'gable' && !config.footprint
   const gutters = gable && config.accessories.gutters
   const front = D / 2 + frontRoofOverhang(config) + 0.03
-  const back = -(D / 2 + o) - 0.03
+  const back = -(D / 2 + rearRoofOverhang(config)) - 0.03
   const length = front - back
   const gutterGeometry = useMemo(() => new THREE.CylinderGeometry(0.055, 0.055, 1, 18, 1, true, -Math.PI / 2, Math.PI).rotateX(Math.PI / 2), [])
   useEffect(() => () => gutterGeometry.dispose(), [gutterGeometry])

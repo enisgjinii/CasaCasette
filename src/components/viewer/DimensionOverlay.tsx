@@ -1,6 +1,6 @@
 import { Html, Line } from '@react-three/drei'
 import { useMemo } from 'react'
-import { frontRoofOverhang, roofRise } from '@/domain/geometry/roofs'
+import { frontRoofOverhang, rearRoofOverhang, roofRise } from '@/domain/geometry/roofs'
 import { extensionPlanBounds } from '@/domain/geometry/extension'
 import type { Vec3 } from '@/domain/geometry/walls'
 import type { CabinConfiguration } from '@/domain/cabin/types'
@@ -93,7 +93,7 @@ export function DimensionOverlay({ config, detailed = false, insetRight = 0 }: {
       {/* Height leaders: from the front-left corner and the ridge out to the vertical dimension. */}
       <ExtensionLine from={[-W / 2, 0, D / 2]} to={[xh, 0, zf + 0.14]} />
       <ExtensionLine from={[0, total, D / 2 + front]} to={[xh, total, zf + 0.14]} />
-      {detailed && <CalloutLayer items={items} insetRight={insetRight} box={{ min: [xh - 0.5, 0, -D / 2 - o], max: [W / 2 + o, total, zf] }} />}
+      {detailed && <CalloutLayer items={items} insetRight={insetRight} box={{ min: [xh - 0.5, 0, -D / 2 - rearRoofOverhang(config)], max: [W / 2 + o, total, zf] }} />}
       {!config.extension && (
         <>
           <ExtensionLine from={[-W / 2, 0.02, D / 2 + front]} to={[-W / 2, 0.02, zf]} />

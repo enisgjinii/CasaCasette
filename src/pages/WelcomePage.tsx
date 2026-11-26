@@ -1,124 +1,190 @@
-import { ArrowRight, ArrowUpRight, Check, RotateCcw } from 'lucide-react'
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { ArrowDown, ArrowUpRight } from 'lucide-react'
 import { gsap } from 'gsap'
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import * as ToggleGroup from '@radix-ui/react-toggle-group'
+import type { Pin } from '@/components/landing/BuildStage'
+import type { Story } from '@/components/landing/Scenery'
 import { Wordmark } from '@/components/layout/Wordmark'
-import { Viewer3D } from '@/components/viewer/Viewer3D'
+import { hasWebGL } from '@/components/viewer/Viewer3D'
 import { createDefaultConfig } from '@/data/defaults'
+import { SITE_CATALOG } from '@/data/templates'
+import { totalHeight } from '@/domain/geometry/roofs'
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery'
 import { formatM, formatM2 } from '@/lib/format'
 import { t, useLocaleStore } from '@/lib/i18n'
 import './welcome.css'
 
-const BUILD_STEPS = ['welcome.build.base', 'welcome.build.walls', 'welcome.build.openings', 'welcome.build.roof'] as const
+const BuildStage = lazy(() => import('@/components/landing/BuildStage'))
+
+const FEATURED = ['casetta-vicenza-2-2x2-2', 'casetta-venezia-3x3', 'casetta-trento-2x3', 'casetta-per-bambini-182x254', 'casetta-siracusa-5x4']
+/** Scroll ranges of the chapters, in order. */
+const CHAPTERS = [[0, 0.12], [0.2, 0.32], [0.34, 0.5], [0.52, 0.6], [0.61, 0.69], [0.72, 0.82], [0.88, 1]] as const
+const BUILD_FROM = 0.2
+const BUILD_TO = 0.68
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 
 export default function WelcomePage() {
   const locale = useLocaleStore((s) => s.locale)
   const setLocale = useLocaleStore((s) => s.setLocale)
-  const config = useMemo(createDefaultConfig, [])
-  const page = useRef<HTMLElement>(null)
-  const { widthM, depthM } = config.dimensions
-  const roofName = t(`roof.${config.roof.type}`)
   const reduced = usePrefersReducedMotion()
-  const [replay, setReplay] = useState(0)
-  const [stage, setStage] = useState(0)
-  const current = reduced ? BUILD_STEPS.length : stage
+  const config = useMemo(createDefaultConfig, [])
+  const [webgl] = useState(hasWebGL)
+  const featured = useMemo(() => FEATURED.flatMap((id) => SITE_CATALOG.filter((p) => p.id === id)), [])
+  const { widthM: W, depthM: D, wallHeightM: H } = config.dimensions
 
+  const root = useRef<HTMLElement>(null)
+  const story = useRef<Story>({ build: 0, scroll: 0, night: 0, lift: 0 })
+  const intro = useRef({ v: 0 })
+  const [chapter, setChapter] = useState(0)
+  const [complete, setComplete] = useState(false)
+
+  // Scroll is the timeline: it assembles the cabin, moves the camera and turns day into dusk.
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      const el = root.current
+      if (!el) return
+      const s = clamp01(-el.getBoundingClientRect().top / Math.max(1, el.offsetHeight - window.innerHeight))
+      // Hero: the intro build. Then it comes apart and is rebuilt as you scroll.
+      const build = s < 0.12 ? intro.current.v
+        : s < BUILD_FROM ? 1 - (s - 0.12) / (BUILD_FROM - 0.12)
+        : clamp01((s - BUILD_FROM) / (BUILD_TO - BUILD_FROM))
+      story.current.scroll = s
+      story.current.build = build
+      story.current.night = clamp01((s - 0.72) / 0.2)
+      el.style.setProperty('--scroll', String(s))
+      // The roof rises for the inside chapter, then settles back.
+      story.current.lift = Math.sin(clamp01((s - 0.71) / 0.13) * Math.PI) ** 0.6 || 0
+      setComplete(build >= 1)
+      setChapter(CHAPTERS.findIndex(([from, to]) => s >= from && s <= to))
+    }
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(update)
+    }
+    const tween = gsap.to(intro.current, { v: 1, duration: reduced ? 0 : 4.5, delay: reduced ? 0 : 0.8, ease: 'power1.inOut', onUpdate: update, onComplete: update })
+    update()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      tween.kill()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
+  }, [reduced])
+
+  // Every chapter's words rise out of a mask when it arrives.
   useLayoutEffect(() => {
-    if (reduced) return
+    if (reduced || chapter < 0) return
     const context = gsap.context(() => {
-      const intro = gsap.timeline({ defaults: { ease: 'power4.out' } })
-      intro
-        .from('.welcome-nav', { y: -24, autoAlpha: 0, duration: 0.7 })
-        .from('.welcome-letter', { yPercent: 110, autoAlpha: 0, duration: 1.1, stagger: 0.08 }, 0.1)
-        .from('.welcome-word', { yPercent: 110, duration: 0.8, stagger: 0.07 }, 0.35)
-        .from('.welcome-kicker, .welcome-lead, .welcome-actions > *', { y: 18, autoAlpha: 0, duration: 0.7, stagger: 0.08 }, 0.6)
-        .from('.welcome-card', { y: 30, scale: 0.92, autoAlpha: 0, duration: 0.8, stagger: 0.12, ease: 'back.out(1.5)' }, 0.8)
-        .from('.welcome-build, .welcome-footer', { y: 16, autoAlpha: 0, duration: 0.6, stagger: 0.1 }, 1)
-      gsap.to('.welcome-card', { y: '-=8', duration: 2.4, delay: 2.2, ease: 'sine.inOut', repeat: -1, yoyo: true, stagger: 0.6 })
-      gsap.to('.welcome-sun', { scale: 1.08, duration: 5, ease: 'sine.inOut', repeat: -1, yoyo: true })
-    }, page)
+      const scope = `[data-chapter="${chapter}"]`
+      gsap.fromTo(`${scope} .lp-word > span`, { yPercent: 110, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.07 })
+      gsap.fromTo(`${scope} .lp-fade`, { y: 22, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', stagger: 0.1, delay: 0.25 })
+    }, root)
     return () => context.revert()
-  }, [reduced, locale])
+  }, [chapter, reduced, locale])
+
+  const goTo = (index: number) => {
+    const el = root.current
+    if (!el) return
+    const [from, to] = CHAPTERS[index]!
+    const s = index === 0 ? 0 : index === CHAPTERS.length - 1 ? 1 : (from + to) / 2
+    window.scrollTo({ top: el.offsetTop + s * (el.offsetHeight - window.innerHeight), behavior: reduced ? 'auto' : 'smooth' })
+  }
+
+  const pins: Pin[] = chapter === 0 && complete ? [
+    { id: 'roof', position: [-W * 0.25, totalHeight(config) - 0.2, D / 2], label: `${t(`roof.${config.roof.type}`)} · ${config.roof.pitchDeg}°` },
+    { id: 'wall', position: [W / 2, H * 0.55, D * 0.15], label: `${t('sum.walls')} · ${config.wallThicknessMm} mm` },
+    { id: 'size', position: [-W / 2 + 0.4, 0.25, D / 2 + 0.1], label: `${formatM(W, 1)} × ${formatM(D, 1)}` },
+  ] : []
+
+  const heading = (text: string) => text.split(' ').map((word, i) => (
+    <span key={`${locale}${i}`} className="lp-word" aria-hidden="true"><span>{word}</span></span>
+  ))
+  const chapterText = [
+    { title: t('welcome.title'), body: t('welcome.lead') },
+    { title: t('lp.c.floor'), body: t('lp.c.floorBody') },
+    { title: t('lp.c.walls'), body: t('lp.c.wallsBody') },
+    { title: t('lp.c.openings'), body: t('lp.c.openingsBody') },
+    { title: t('lp.c.roof'), body: t('lp.c.roofBody') },
+    { title: t('lp.c.inside'), body: t('lp.c.insideBody') },
+    { title: t('lp.c.yours'), body: t('lp.c.yoursBody') },
+  ]
+  const figures: [string, string][] = [
+    [`${config.wallThicknessMm} mm`, t('sum.walls')],
+    [formatM2(W * D), t('sum.floorArea')],
+    [String(SITE_CATALOG.length), t('lp.models')],
+  ]
 
   return (
-    <main ref={page} className="welcome-page">
-      <header className="welcome-nav">
-        <Link to="/" aria-label={t('toolbar.home')} className="welcome-brand"><Wordmark /></Link>
-        <nav className="welcome-navigation" aria-label={t('app.name')}>
-          <Link to="/configurator">{t('welcome.cta')}</Link>
-          <Link to="/configurator?hub=templates">{t('hub.templates')}</Link>
-          <Link to="/admin/pricing">{t('welcome.admin')}</Link>
-        </nav>
-        <ToggleGroup.Root
-          type="single"
-          aria-label={t('welcome.lang')}
-          value={locale}
-          onValueChange={(value) => { if (value === 'it' || value === 'en') setLocale(value) }}
-          className="welcome-locale"
-        >
-          <ToggleGroup.Item value="it" aria-label={t('loc.it')} title={t('loc.it')}>
-            <img aria-hidden="true" className="welcome-flag" src="/flags/it.svg" alt="" />
-            <span className="sr-only">IT</span>
-          </ToggleGroup.Item>
-          <ToggleGroup.Item value="en" aria-label={t('loc.en')} title={t('loc.en')}>
-            <img aria-hidden="true" className="welcome-flag" src="/flags/gb.svg" alt="" />
-            <span className="sr-only">EN</span>
-          </ToggleGroup.Item>
-        </ToggleGroup.Root>
-      </header>
-
-      <section className="welcome-stage" aria-label={t('welcome.preview')}>
-        <div className="welcome-sun" aria-hidden="true" />
-        <p className="welcome-backdrop-type" aria-hidden="true">
-          {Array.from('CASA', (letter, i) => <span key={i} className="welcome-letter">{letter}</span>)}
-        </p>
-        <div className="welcome-viewer">
-          <Viewer3D config={config} showDimensions={false} autoRotate showcase assembly={{ replay, onStage: setStage }} />
+    <main ref={root} className="lp" data-night={chapter >= 5 || chapter === -1 ? 'true' : undefined}>
+      <div className="lp-view">
+        <div className="lp-canvas">
+          {webgl ? (
+            <Suspense fallback={<p className="lp-wait">{t('app.loading3d')}</p>}>
+              <BuildStage config={config} story={story} moving={!reduced} pins={pins} />
+            </Suspense>
+          ) : <p className="lp-wait">{t('view.noWebgl')}</p>}
         </div>
+        <div className="lp-shade" aria-hidden="true" />
 
-        <div className="welcome-copy">
-          <p className="welcome-kicker">{t('welcome.kicker')}</p>
-          <h1 id="welcome-title" aria-label={t('welcome.title')}>
-            {t('welcome.title').split(' ').map((word, i) => (
-              <span key={`${locale}-${i}`} aria-hidden="true" className="welcome-mask"><span className="welcome-word">{word}</span>{' '}</span>
-            ))}
-          </h1>
-          <p className="welcome-lead">{t('welcome.lead')}</p>
-          <div className="welcome-actions">
-            <Link className="welcome-action" to="/configurator">{t('welcome.cta')} <ArrowUpRight size={17} aria-hidden /></Link>
-            <Link className="welcome-template" to="/configurator?hub=templates">{t('hub.templates')} <ArrowRight size={15} aria-hidden /></Link>
+        <header className="lp-bar">
+          <nav aria-label={t('app.name')}>
+            <Link to="/configurator?hub=templates">{t('hub.templates')}</Link>
+            <Link to="/admin/pricing">{t('welcome.admin')}</Link>
+          </nav>
+          <Link to="/" aria-label={t('toolbar.home')} className="lp-logo"><Wordmark /></Link>
+          <div className="lp-right">
+            <div role="group" aria-label={t('welcome.lang')} className="lp-lang">
+              {(['it', 'en'] as const).map((code) => (
+                <button key={code} type="button" lang={code} aria-pressed={locale === code} aria-label={t(`loc.${code}`)} onClick={() => setLocale(code)}>{code}</button>
+              ))}
+            </div>
+            <Link to="/configurator" className="lp-cta">{t('welcome.cta')} <ArrowUpRight size={15} aria-hidden /></Link>
           </div>
+        </header>
+
+        {chapterText.map((c, i) => (
+          <section key={i} data-chapter={i} data-active={chapter === i} className={i === 0 || i === 6 ? 'lp-hero' : 'lp-chapter'}>
+            {i > 0 && i < 5 && <p className="lp-step lp-fade">{`0${i}`} / 04</p>}
+            {i === 0 ? <h1 aria-label={c.title}>{heading(c.title)}</h1> : <h2 aria-label={c.title}>{heading(c.title)}</h2>}
+            <p className="lp-fade">{c.body}</p>
+            {i === 6 && (
+              <div className="lp-buttons lp-fade">
+                <Link to="/configurator" className="lp-cta">{t('welcome.cta')} <ArrowUpRight size={15} aria-hidden /></Link>
+                <Link to="/configurator?hub=templates" className="lp-ghost">{t('hub.templates')}</Link>
+              </div>
+            )}
+          </section>
+        ))}
+
+        <div className="lp-figures">
+          {figures.map(([value, label]) => <p key={label}><strong>{value}</strong><span>{label}</span></p>)}
         </div>
 
-        <dl className="welcome-cards">
-          <div className="welcome-card"><dt>{t('sum.size')}</dt><dd>{formatM(widthM, 1)} × {formatM(depthM, 1)}</dd></div>
-          <div className="welcome-card"><dt>{t('sum.floorArea')}</dt><dd>{formatM2(widthM * depthM)}</dd></div>
-          <div className="welcome-card"><dt>{t('sum.roof')}</dt><dd>{roofName} · {config.roof.pitchDeg}°</dd></div>
-        </dl>
-      </section>
-
-      <section className="welcome-build" aria-label={t('welcome.build.label')}>
-        <ol>
-          {BUILD_STEPS.map((key, i) => (
-            <li key={key} data-state={i < current ? 'done' : i === current ? 'active' : 'waiting'} aria-current={i === current ? 'step' : undefined}>
-              <span className="welcome-step-mark">{i < current ? <Check size={13} aria-hidden /> : i + 1}</span>
-              {t(key)}
+        <ul className="lp-strip" aria-label={t('hub.templates')}>
+          {featured.map((p) => (
+            <li key={p.id}>
+              <Link to={`/configurator?product=${p.id}`}>
+                <img src={p.image} alt="" loading="lazy" />
+                <span>{p.name}</span>
+                <ArrowUpRight size={14} aria-hidden />
+              </Link>
             </li>
           ))}
-        </ol>
-        {!reduced && (
-          <button type="button" onClick={() => { setStage(0); setReplay((n) => n + 1) }}>
-            <RotateCcw size={14} aria-hidden /> {t('welcome.build.replay')}
-          </button>
-        )}
-      </section>
+        </ul>
 
-      <footer className="welcome-footer">
-        <p>{t('welcome.disclaimer')}</p>
-        <span>{t('app.demoBadge')} · ANEN Builds × CasaCasette</span>
-      </footer>
+        <nav className="lp-dots" aria-label={t('lp.scrub')}>
+          {chapterText.map((c, i) => (
+            <button key={i} type="button" aria-label={c.title} aria-current={chapter === i ? 'step' : undefined} onClick={() => goTo(i)} />
+          ))}
+        </nav>
+        <button type="button" className="lp-scrollcue" onClick={() => goTo(1)}>{t('lp.scrollCue')} <ArrowDown size={14} aria-hidden /></button>
+        <p className="lp-legal">{t('welcome.disclaimer')}</p>
+        <div className="lp-progress" aria-hidden="true" />
+      </div>
     </main>
   )
 }

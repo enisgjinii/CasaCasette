@@ -24,8 +24,6 @@ interface Props {
   framingScale?: number
   enabled?: boolean
   bounds?: FramingBounds
-  /** Eye-level pose inside the active floor, used by the interior view. */
-  interior?: { position: [number, number, number]; target: [number, number, number] }
 }
 
 const DIRS: Record<Exclude<ViewPreset, 'interior'>, THREE.Vector3> = {
@@ -61,29 +59,23 @@ function framingSize(widthM: number, depthM: number, bounds?: FramingBounds) {
 const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)
 
 /** Orbit controls with sensible limits and eased transitions between view presets. */
-export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, autoRotate, framingScale = 1, enabled = true, bounds, interior }: Props) {
+export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, autoRotate, framingScale = 1, enabled = true, bounds }: Props) {
   const camera = useThree((s) => s.camera)
   const invalidate = useThree((s) => s.invalidate)
   const controls = useRef<OrbitControlsImpl>(null)
   const goal = useRef<{ fromPos: THREE.Vector3; fromTarget: THREE.Vector3; toPos: THREE.Vector3; toTarget: THREE.Vector3; t: number } | null>(null)
   const first = useRef(true)
-  // Indoors a wide lens is needed to take in a small room; the orbit presets keep the long one.
   useEffect(() => {
     const lens = camera as THREE.PerspectiveCamera
-    lens.fov = view === 'interior' ? 76 : FOV_DEG
+    lens.fov = FOV_DEG
     lens.updateProjectionMatrix()
     invalidate()
-  }, [view, camera, invalidate])
+  }, [camera, invalidate])
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height))
   const dims = useRef({ widthM, depthM, totalHeightM, aspect, bounds })
   dims.current = { widthM, depthM, totalHeightM, aspect, bounds }
-  const interiorRef = useRef(interior)
-  interiorRef.current = interior
-  const interiorKey = view === 'interior' && interior ? `${interior.position.join()}|${interior.target.join()}` : ''
-  /** Camera pose for a view: orbit presets fit the whole building, interior stands inside the active floor. */
+  /** Camera pose that fits the whole building for the chosen view. */
   const poseFor = () => {
-    const i = interiorRef.current
-    if (view === 'interior' && i) return { position: new THREE.Vector3(...i.position), target: new THREE.Vector3(...i.target) }
     const { W, D, centre } = framingSize(dims.current.widthM, dims.current.depthM, dims.current.bounds)
     return framing(view === 'interior' ? 'iso' : view, W, D, dims.current.totalHeightM, dims.current.aspect, 0.4, centre, framingScale)
   }
@@ -105,7 +97,7 @@ export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, 
     goal.current = { fromPos: camera.position.clone(), fromTarget: c.target.clone(), toPos: f.position, toTarget: f.target, t: 0 }
     invalidate()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, nonce, animate, interiorKey, camera, invalidate])
+  }, [view, nonce, animate, camera, invalidate])
 
   // When the cabin grows, shrinks or gains an extension, keep the same relative framing instead of
   // letting the model clip or drift off centre.
@@ -153,10 +145,19 @@ export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, 
     const g = goal.current
     const c = controls.current
     if (!g || !c) return
-    g.t = Math.min(1, g.t + dt / 0.7)
+    g.t = Math.min(1, g.t + dt / 1.15)
     const k = ease(g.t)
-    camera.position.lerpVectors(g.fromPos, g.toPos, k)
     c.target.lerpVectors(g.fromTarget, g.toTarget, k)
+    // Travel on an arc around the cabin, rising a little mid-way, rather than cutting straight through.
+    const from = new THREE.Spherical().setFromVector3(g.fromPos.clone().sub(g.fromTarget))
+    const to = new THREE.Spherical().setFromVector3(g.toPos.clone().sub(g.toTarget))
+    const turn = Math.atan2(Math.sin(to.theta - from.theta), Math.cos(to.theta - from.theta))
+    const arc = new THREE.Spherical(
+      THREE.MathUtils.lerp(from.radius, to.radius, k) * (1 + 0.09 * Math.sin(k * Math.PI) * Math.min(1, Math.abs(turn))),
+      THREE.MathUtils.lerp(from.phi, to.phi, k),
+      from.theta + turn * k,
+    )
+    camera.position.setFromSpherical(arc).add(c.target)
     c.update()
     if (g.t >= 1) goal.current = null
     else invalidate()
@@ -171,7 +172,7 @@ export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, 
       enablePan={false}
       enableDamping
       dampingFactor={0.1}
-      minDistance={view === 'interior' ? 0.3 : 2.5}
+      minDistance={2.5}
       maxDistance={Math.max(24, span * 4)}
       minPolarAngle={0}
       maxPolarAngle={Math.PI / 2 - 0.03}

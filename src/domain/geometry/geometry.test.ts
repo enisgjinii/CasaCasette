@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { makeConfig, win, door } from '@/tests/helpers'
 import { WALL_IDS } from '@/domain/cabin/types'
 import { calculateQuantities } from './quantities'
-import { roofRise, roofSurfaceArea, buildRoofSlabs, totalHeight } from './roofs'
+import { roofRise, rearRoofOverhang, roofSurfaceArea, buildRoofSlabs, totalHeight } from './roofs'
 import { polygonArea, roofHeightAt, wallFrame, wallToPlan, wallTopProfile, wallSpan } from './walls'
 import { wallHoles, findFreeOffset } from './openings'
 import { columnPolygon } from './walls'
@@ -44,7 +44,7 @@ describe('roof', () => {
     const steep = roofSurfaceArea(makeConfig({ roof: { pitchDeg: 35, overhangM: 0 } }))
     expect(steep).toBeGreaterThan(flat)
     const cfg = makeConfig({ dimensions: { widthM: 5, depthM: 4 }, roof: { pitchDeg: 30, overhangM: 0.5 } })
-    expect(roofSurfaceArea(cfg)).toBeCloseTo((6 * 5) / Math.cos(deg(30)), 6)
+    expect(roofSurfaceArea(cfg)).toBeCloseTo((6 * (4 + rearRoofOverhang(cfg) + 0.5)) / Math.cos(deg(30)), 6)
   })
 
   it('gable rise is half the span × tan(pitch); mono uses the full span', () => {

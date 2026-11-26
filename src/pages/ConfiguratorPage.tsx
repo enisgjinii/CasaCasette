@@ -15,6 +15,7 @@ import { ProjectHub } from '@/components/projects/ProjectHub'
 import { ModelStatusPill } from '@/components/viewer/ModelStatusPill'
 import { Viewer3D, preloadScene } from '@/components/viewer/Viewer3D'
 import { ConfirmDialog } from '@/components/ui/Dialog'
+import { SITE_CATALOG, instantiateOfficialProduct } from '@/data/templates'
 import { useEstimate } from '@/hooks/useEstimate'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useMotion } from '@/hooks/useMotion'
@@ -72,6 +73,15 @@ export default function ConfiguratorPage() {
   }, [])
 
   useEffect(preloadScene, [])
+
+  // A product picked on the landing page; undo brings the previous project back.
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get('product')
+    if (!id || !SITE_CATALOG.some((p) => p.id === id)) return
+    history.replaceState(null, '', location.pathname)
+    load(instantiateOfficialProduct(id))
+    useViewerStore.getState().setMode('3d')
+  }, [load])
 
   // Shared link (#p=…): validate, then load.
   useEffect(() => {
@@ -132,10 +142,16 @@ export default function ConfiguratorPage() {
   const panelInset = wide && panelOpen ? 336 : 0
   /** The cabin and plan are centred in what the panel and the dock leave free. */
   const viewInset = walking ? 0 : panelInset
+  const standing = viewer.mode === '3d' && !viewer.walkthrough && viewer.view === 'interior'
+  // Going inside ends the build-up, so it neither moves the camera nor replays on the way out.
+  const inside = walking || standing
+  useEffect(() => { if (inside) setSkipped(true) }, [inside])
+  /** The cabin is still assembling, so size lines wait until it stands. */
+  const building = !inside && viewer.mode === '3d' && motion && !skipped && stage < ASSEMBLY_STAGES
   const replayBuild = () => { setSkipped(false); setStage(0); setReplay((n) => n + 1) }
 
   return (
-    <div ref={root} className="studio relative flex h-dvh flex-col overflow-hidden">
+    <div ref={root} className={cn('studio relative flex h-dvh flex-col overflow-hidden', motion && 'studio-motion')}>
       <TopBar
         onMessage={setToast}
         onNew={() => setConfirmNew(true)}
@@ -164,7 +180,7 @@ export default function ConfiguratorPage() {
                 onMoveOpening={moveOpening}
                 view={viewer.view}
                 viewNonce={viewer.viewNonce}
-                showDimensions={viewer.showDimensions}
+                showDimensions={viewer.showDimensions && !building}
                 detailedDimensions={viewer.detailedDimensions}
                 showRoof={viewer.showRoof}
                 insetRight={viewInset}
@@ -187,7 +203,13 @@ export default function ConfiguratorPage() {
                   </div>
                 </div>
                 <div className="absolute bottom-3 left-3 right-3 flex flex-col items-center gap-2 lg:left-[18rem]">
-                  {viewer.mode === '3d' && (motion && !skipped && stage < ASSEMBLY_STAGES ? (
+                  {standing && (
+                    <div className="studio-glass pointer-events-auto flex items-center gap-3 rounded-full py-1 pl-4 pr-1 text-[12px]">
+                      <span className="text-ink">{t('interior.hint')}</span>
+                      <button type="button" className="h-8 shrink-0 rounded-full bg-forest px-4 font-bold text-paper" onClick={() => viewer.setView('iso')}>{t('interior.exit')}</button>
+                    </div>
+                  )}
+                  {viewer.mode === '3d' && !standing && (motion && !skipped && stage < ASSEMBLY_STAGES ? (
                     <BuildSteps stage={stage} onSkip={() => setSkipped(true)} />
                   ) : selection ? (
                     <SelectionCard />
