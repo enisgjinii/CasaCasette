@@ -23,7 +23,7 @@ export function footprintOverhang(cfg: CabinConfiguration, footprint: Footprint)
 
 /** Roof of a non-rectangular footprint: one mono-pitch plane over the mitred-offset outline, as coplanar slabs. */
 function footprintRoofSlabs(cfg: CabinConfiguration, footprint: Footprint): RoofSlab[] {
-  const t = ROOF_LIMITS.slabThicknessM
+  const t = cfg.roof.boardThicknessM ?? ROOF_LIMITS.slabThicknessM
   const h = (x: number, z: number) => roofHeightAt(cfg, x, z)
   return polygonRects(offsetPolygon(footprint.polygon, footprintOverhang(cfg, footprint))).map((r) => ({
     corners: [[r.x0, h(r.x0, r.z0), r.z0], [r.x1, h(r.x1, r.z0), r.z0], [r.x1, h(r.x1, r.z1), r.z1], [r.x0, h(r.x0, r.z1), r.z1]],
@@ -31,14 +31,67 @@ function footprintRoofSlabs(cfg: CabinConfiguration, footprint: Footprint): Roof
   }) satisfies RoofSlab)
 }
 
+/** The front canopy applies to rectangular gable roofs. */
+export function frontRoofOverhang(cfg: CabinConfiguration): number {
+  return cfg.roof.type === 'gable' && !cfg.footprint
+    ? cfg.roof.frontOverhangM ?? cfg.roof.overhangM
+    : cfg.roof.overhangM
+}
+
+/** Smallest front canopy that still gets visible log-end brackets (m). */
+const MIN_BRACKET_CANOPY = 0.12
+
+/**
+ * Log-end brackets that carry the front canopy of a rectangular gable, in cabin coordinates.
+ * They grow out of the front wall like the projecting purlin ends of a log cabin: one beam
+ * under the ridge and, on each side, a stepped pair (upper beam under the roof, shorter log below).
+ * Only the part in front of the wall is modelled, so nothing pokes into the interior.
+ */
+export function gableTimbers(cfg: CabinConfiguration): { center: Vec3; size: Vec3 }[] {
+  if (cfg.roof.type !== 'gable' || cfg.footprint) return []
+  const { widthM, depthM } = cfg.dimensions
+  const front = frontRoofOverhang(cfg)
+  if (front < MIN_BRACKET_CANOPY) return []
+
+  const embed = cfg.wallThicknessMm / 2000 // start inside the wall so there is no gap
+  const wallFace = depthM / 2
+  const beam = (x: number, width: number, height: number, bottomOfStack: number, reach: number) => {
+    const length = reach + embed
+    return {
+      center: [x, bottomOfStack + height / 2, wallFace - embed + length / 2] as Vec3,
+      size: [width, height, length] as Vec3,
+    }
+  }
+
+  const sideW = 0.08
+  const sideH = 0.1
+  const ridgeW = 0.1
+  const ridgeH = 0.13
+  const sideX = widthM / 2 - sideW / 2
+  // Beams hang from the roof underside, measured at their outermost edge so the roof never cuts through them.
+  const sideTop = roofHeightAt(cfg, sideX + sideW / 2, 0)
+  const ridgeTop = roofHeightAt(cfg, ridgeW / 2, 0)
+  const upperReach = Math.max(0.05, front - 0.06)
+  const lowerReach = Math.max(0.05, front * 0.5)
+
+  return [
+    beam(0, ridgeW, ridgeH, ridgeTop - ridgeH, upperReach),
+    ...[-sideX, sideX].flatMap((x) => [
+      beam(x, sideW, sideH, sideTop - sideH, upperReach),
+      beam(x, sideW, sideH, sideTop - 2 * sideH, lowerReach),
+    ]),
+  ]
+}
+
 export function buildRoofSlabs(cfg: CabinConfiguration): RoofSlab[] {
   const footprint = cabinFootprint(cfg)
   if (footprint) return footprintRoofSlabs(cfg, footprint)
   const { widthM: W, depthM: D } = cfg.dimensions
   const o = cfg.roof.overhangM
-  const t = ROOF_LIMITS.slabThicknessM
+  const t = cfg.roof.boardThicknessM ?? ROOF_LIMITS.slabThicknessM
   const xe = W / 2 + o
   const ze = D / 2 + o
+  const zFront = D / 2 + frontRoofOverhang(cfg)
   const p = cfg.roof.pitchDeg * DEG
   const h = (x: number, z: number) => roofHeightAt(cfg, x, z)
 
@@ -63,8 +116,8 @@ export function buildRoofSlabs(cfg: CabinConfiguration): RoofSlab[] {
       corners: [
         [s * xe, h(s * xe, -ze), -ze],
         [xr, h(xr, -ze), -ze],
-        [xr, h(xr, ze), ze],
-        [s * xe, h(s * xe, ze), ze],
+        [xr, h(xr, zFront), zFront],
+        [s * xe, h(s * xe, zFront), zFront],
       ],
       thicknessM: t,
     } satisfies RoofSlab
@@ -77,7 +130,7 @@ export function roofSurfaceArea(cfg: CabinConfiguration): number {
   const o = cfg.roof.overhangM
   const footprint = cabinFootprint(cfg)
   if (footprint) return offsetArea(footprint.polygon, footprintOverhang(cfg, footprint)) / Math.cos(cfg.roof.pitchDeg * DEG)
-  return ((W + 2 * o) * (D + 2 * o)) / Math.cos(cfg.roof.pitchDeg * DEG)
+  return ((W + 2 * o) * (D + o + frontRoofOverhang(cfg))) / Math.cos(cfg.roof.pitchDeg * DEG)
 }
 
 /** Vertical rise of the roof above the eave line. */
@@ -100,6 +153,6 @@ export function gutterLength(cfg: CabinConfiguration): number {
     const low = { right: [-1, 0], left: [1, 0], front: [0, -1], back: [0, 1] }[cfg.roof.highSide]
     return footprint.edges.filter((e) => Math.round(e.normal.x) === low[0] && Math.round(e.normal.z) === low[1]).reduce((s, e) => s + e.lengthM + 2 * footprintOverhang(cfg, footprint), 0)
   }
-  if (cfg.roof.type === 'gable') return 2 * (D + 2 * o)
+  if (cfg.roof.type === 'gable') return 2 * (D + o + frontRoofOverhang(cfg))
   return cfg.roof.highSide === 'left' || cfg.roof.highSide === 'right' ? D + 2 * o : W + 2 * o
 }

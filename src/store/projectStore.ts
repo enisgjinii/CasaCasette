@@ -379,6 +379,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
         const roof = { ...c.roof, ...p }
         roof.pitchDeg = clampPitch(roof.pitchDeg)
         roof.overhangM = clampOverhang(roof.overhangM)
+        if (roof.frontOverhangM !== undefined) roof.frontOverhangM = clampOverhang(roof.frontOverhangM)
         return { ...c, roof }
       }),
     setRidgeHeight: (totalHeightM) =>

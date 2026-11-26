@@ -113,6 +113,8 @@ const cabinConfigBaseSchema = z.object({
     type: z.enum(ROOF_TYPES),
     pitchDeg: finite(1, 60),
     overhangM: finite(0, 3),
+    frontOverhangM: finite(0, 1).optional(),
+    boardThicknessM: finite(0.01, 0.1).optional(),
     covering: z.enum(ROOF_COVERINGS),
     highSide: z.enum(WALL_IDS),
   }),

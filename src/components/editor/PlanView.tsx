@@ -1,3 +1,4 @@
+import { frontRoofOverhang } from '@/domain/geometry/roofs'
 import { furnitureDefinition } from '@/domain/furniture/catalog'
 import { asFloor, createWall, snapPoint, wallHorizontal, wallOrigin, wallLength as drawnLength, type Point, type Snap as WallSnap, type WallError } from '@/domain/building/drawnWalls'
 import { cabinFootprint } from '@/domain/footprint/segments'
@@ -93,7 +94,8 @@ export function PlanView() {
   const vt = wallCm // true wall thickness, shared with the domain and 3D model
   const o = config.roof.overhangM * CM
   const projCm = cornerProjectionM(config) * CM
-  const ext = Math.max(o, projCm)
+  const frontOverhang = frontRoofOverhang(config) * CM
+  const ext = Math.max(o, frontOverhang, projCm)
 
   /** Everything that must stay in view: cabin, roof outline and the optional extension. */
   const planBounds = useMemo(() => {
@@ -495,7 +497,7 @@ export function PlanView() {
           {/* roof outline with overhang */}
           {footprint
             ? <polygon points={offsetPolygon(footprint.polygon, footprintOverhang(config, footprint)).map((p) => `${(p.x + W / 200) * CM},${(p.z + D / 200) * CM}`).join(' ')} fill="none" stroke={ROOF}  {...stroke} strokeWidth={0.7} />
-            : <rect x={-o} y={-o} width={W + 2 * o} height={D + 2 * o} fill="none" stroke={ROOF}  {...stroke} strokeWidth={0.7} />}
+            : <rect x={-o} y={-o} width={W + 2 * o} height={D + o + frontOverhang} fill="none" stroke={ROOF}  {...stroke} strokeWidth={0.7} />}
           {/* Technical plan: an untextured floor keeps openings and joinery readable. */}
           <rect x={vt} y={vt} width={W - 2 * vt} height={D - 2 * vt} fill="#fff" />
           <g textAnchor="middle" pointerEvents="none">

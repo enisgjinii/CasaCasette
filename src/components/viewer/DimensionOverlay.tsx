@@ -1,5 +1,5 @@
 import { Html, Line } from '@react-three/drei'
-import { roofRise } from '@/domain/geometry/roofs'
+import { frontRoofOverhang, roofRise } from '@/domain/geometry/roofs'
 import { extensionPlanBounds } from '@/domain/geometry/extension'
 import type { Vec3 } from '@/domain/geometry/walls'
 import type { CabinConfiguration } from '@/domain/cabin/types'
@@ -47,7 +47,8 @@ export function DimensionOverlay({ config, detail = 'essential' }: { config: Cab
   const { widthM: W, depthM: D, wallHeightM: H } = config.dimensions
   const { overhangM: o, pitchDeg, type } = config.roof
   const rise = roofRise(config)
-  const off = o + 0.5
+  const front = frontRoofOverhang(config)
+  const off = Math.max(o, front) + 0.5
   // Keep dimensions outside the extension so they never sit on the deck or its roof.
   const bounds = config.extension ? extensionPlanBounds(config, config.extension) : null
   const minX = bounds ? Math.min(-W / 2, bounds.minX) : -W / 2
@@ -66,8 +67,8 @@ export function DimensionOverlay({ config, detail = 'essential' }: { config: Cab
       <Dim from={[xf, 0.02, D / 2]} to={[xf, 0.02, -D / 2]} label={cm(D)} title={`Depth ${cm(D)}`} />
       {!config.extension && (
         <>
-          <ExtensionLine from={[-W / 2, 0.02, D / 2 + o]} to={[-W / 2, 0.02, zf]} />
-          <ExtensionLine from={[W / 2, 0.02, D / 2 + o]} to={[W / 2, 0.02, zf]} />
+          <ExtensionLine from={[-W / 2, 0.02, D / 2 + front]} to={[-W / 2, 0.02, zf]} />
+          <ExtensionLine from={[W / 2, 0.02, D / 2 + front]} to={[W / 2, 0.02, zf]} />
           <ExtensionLine from={[W / 2 + o, 0.02, D / 2]} to={[xf, 0.02, D / 2]} />
           <ExtensionLine from={[W / 2 + o, 0.02, -D / 2]} to={[xf, 0.02, -D / 2]} />
         </>
@@ -82,7 +83,7 @@ export function DimensionOverlay({ config, detail = 'essential' }: { config: Cab
               <Dim from={[0, total + 0.1, zf + 0.3]} to={[W / 2 + o, H - o * Math.tan((pitchDeg * Math.PI) / 180) + 0.1, zf + 0.3]} label={cm((W / 2 + o) / slope)} title={`Roof slope ${cm((W / 2 + o) / slope)}`} />
             </>
           )}
-          <Html position={[0, total + 0.45, D / 2 + o]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
+          <Html position={[0, total + 0.45, D / 2 + front]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
             <span className="dim-label" title={`Roof pitch ${pitchDeg}°`}>{pitchDeg}°</span>
           </Html>
         </>

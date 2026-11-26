@@ -1,3 +1,5 @@
+import { DIMENSION_LIMITS } from '@/data/limits'
+
 import { describe, expect, it } from 'vitest'
 import { validateConfiguration } from '@/domain/validation/validate'
 import { OFFICIAL_PRODUCTS, SITE_CATALOG, TEMPLATES, TEMPLATE_CONFIGS, instantiateOfficialProduct, instantiateTemplate } from './templates'
@@ -44,7 +46,7 @@ describe('starting templates', () => {
   it('keeps every sitemap catalog selection inside the supported configuration limits', () => {
     for (const product of SITE_CATALOG) {
       const cfg = instantiateOfficialProduct(product.id)
-      expect(cfg.dimensions.widthM, product.id).toBeGreaterThanOrEqual(2)
+      expect(cfg.dimensions.widthM, product.id).toBeGreaterThanOrEqual(DIMENSION_LIMITS.widthM.min)
       expect(cfg.dimensions.widthM, product.id).toBeLessThanOrEqual(10)
       expect(cfg.dimensions.depthM, product.id).toBeGreaterThanOrEqual(2)
       expect(cfg.dimensions.depthM, product.id).toBeLessThanOrEqual(10)

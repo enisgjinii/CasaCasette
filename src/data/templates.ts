@@ -1,3 +1,4 @@
+import { CREMONA_PRODUCT_ID, createCremonaConfig } from '@/data/cremona'
 import { createDefaultConfig } from '@/data/defaults'
 import { presetOf } from '@/data/openingCatalog'
 import { clampExtension, createDefaultExtension } from '@/domain/cabin/operations'
@@ -172,7 +173,7 @@ export const OFFICIAL_PRODUCTS: OfficialProduct[] = [
   ['bologna','Casetta Bologna 3×3',3,3,28,'https://www.casacasette.it/storage/products/casetta-bologna-3x3.jpg','casetta-bologna-3x3','garden','compact'],
   ['venezia','Casetta Venezia 3×3',3,3,28,'https://www.casacasette.it/storage/products/Casetta-in-legno-Venezia-3x3.jpg','casetta-venezia-3x3','garden','compact'],
   ['friuli','Casetta Friuli 2×1,5',2,2,28,'https://www.casacasette.it/storage/products/Casetta-Friuli-2x15-28mm.jpg','casetta-friuli-2x1-5','garden','compact'],
-  ['cremona','Casetta Cremona 1,5×2',2,2,28,'https://www.casacasette.it/storage/products/Casetta-Cremona-15x2-tortora-bianca.jpg','casetta-cremona-1-5x2','garden','compact'],
+  ['cremona','Casetta Cremona 1,5×2',1.5,2,28,'https://www.casacasette.it/storage/products/Casetta-Cremona-15x2-tortora-bianca.jpg','casetta-cremona-1-5x2','garden','compact'],
   ['mantova','Casetta Mantova 3×2',3,2,28,'https://www.casacasette.it/storage/products/Casetta-Mantova-3x2-miele-impregnante.jpg','casetta-mantova-3x2','garden','compact'],
   ['milano','Casetta Milano 3×3',3,3,35,'https://www.casacasette.it/storage/products/Casetta-in-legno-Milano-3x3.jpg','casetta-milano-3x3','garden','office'],
   ['latina','Casetta Latina 3×4',3,4,35,'https://www.casacasette.it/storage/products/Casetta-in-legno-Latina-3x4.jpg','casetta-latina-3x4','garden','office'],
@@ -193,6 +194,7 @@ export const OFFICIAL_PRODUCTS: OfficialProduct[] = [
 export function instantiateOfficialProduct(id: string): CabinConfiguration {
   const product = SITE_CATALOG.find((item) => item.id === id)
   if (!product) throw new Error(`Unknown official product: ${id}`)
+  if (id === CREMONA_PRODUCT_ID) return { ...createCremonaConfig(), id: newId('prj') }
   const featured = OFFICIAL_PRODUCTS.find((item) => item.sourceUrl === product.sourceUrl)
   const match = featured ?? OFFICIAL_PRODUCTS.reduce((best, item) => {
     const w = product.widthM ?? 4, d = product.depthM ?? 3

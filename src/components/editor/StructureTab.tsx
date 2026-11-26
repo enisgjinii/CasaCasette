@@ -1,5 +1,5 @@
 import { footprintOrientations, notchLimits, type FootprintShape } from '@/domain/footprint/footprint'
-import { totalHeight } from '@/domain/geometry/roofs'
+import { frontRoofOverhang, totalHeight } from '@/domain/geometry/roofs'
 import { AlertTriangle } from 'lucide-react'
 import { SliderRow } from '@/components/ui/SliderRow'
 import { Segmented } from '@/components/ui/Segmented'
@@ -129,7 +129,11 @@ export function StructureTab() {
         )}
         <SliderRow label={t('row.pitch')} unit="°" min={ROOF_LIMITS.pitchDeg.min} max={ROOF_LIMITS.pitchDeg.max} step={1} value={roof.pitchDeg} onChange={(v) => setRoof({ pitchDeg: v })} />
         <SliderRow label={t('row.ridge')} unit="cm" min={Math.ceil(ridge.min * 100)} max={Math.floor(ridge.max * 100)} step={5} value={cm(totalHeight(config))} onChange={(v) => setRidgeHeight(v / 100)} />
-        <SliderRow label={t('row.overhang')} unit="cm" min={cm(ROOF_LIMITS.overhangM.min)} max={cm(ROOF_LIMITS.overhangM.max)} step={5} value={cm(roof.overhangM)} onChange={(v) => setRoof({ overhangM: v / 100 })} />
+        <SliderRow label={t(roof.type === 'gable' && !config.footprint ? 'row.sideRearOverhang' : 'row.overhang')} unit="cm" min={cm(ROOF_LIMITS.overhangM.min)} max={cm(ROOF_LIMITS.overhangM.max)} step={5} value={cm(roof.overhangM)} onChange={(v) => setRoof({ overhangM: v / 100 })} />
+        {roof.type === 'gable' && !config.footprint && (
+          <SliderRow label={t('row.frontOverhang')} unit="cm" min={0} max={cm(ROOF_LIMITS.overhangM.max)} step={5} value={cm(frontRoofOverhang(config))}
+            onChange={(v) => setRoof({ frontOverhangM: v === cm(roof.overhangM) ? undefined : v / 100 })} />
+        )}
         <ChoiceList label={t('roof.covering')} value={roof.covering} onChange={(covering) => setRoof({ covering })} options={ROOF_COVERINGS.map((c) => ({ value: c, label: t(`roof.${c}`), swatch: COVERING_SWATCH[c] }))} />
         <Row>
           <div className="w-full rounded-xl bg-primary-soft/50 p-3">

@@ -1,3 +1,5 @@
+import { DIMENSION_LIMITS } from '@/data/limits'
+
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -24,7 +26,7 @@ describe('project store', () => {
   it('clamps invalid dimensions and keeps the model valid', () => {
     const { setDimension } = useProjectStore.getState()
     act(() => setDimension('widthM', -4))
-    expect(useProjectStore.getState().config.dimensions.widthM).toBe(2)
+    expect(useProjectStore.getState().config.dimensions.widthM).toBe(DIMENSION_LIMITS.widthM.min)
     act(() => setDimension('depthM', 99))
     expect(useProjectStore.getState().config.dimensions.depthM).toBe(10)
   })

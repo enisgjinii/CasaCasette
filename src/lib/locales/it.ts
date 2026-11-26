@@ -320,6 +320,8 @@ export const it = {
   'row.name': 'Nome',
   'row.pitch': 'Pendenza',
   'row.ridge': 'Altezza al colmo',
+  'row.sideRearOverhang': 'Sporgenza laterale e posteriore',
+  'row.frontOverhang': 'Sporgenza frontale',
   'row.overhang': 'Sporgenza',
   'elem.none': 'Nessuna porta o finestra. Aggiungine una dal catalogo.',
   'elem.doors': 'Porte e portoni',

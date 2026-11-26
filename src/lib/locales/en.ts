@@ -276,6 +276,8 @@ export const en: Record<keyof typeof it, string> = {
   'row.name': 'Name',
   'row.pitch': 'Pitch',
   'row.ridge': 'Ridge height',
+  'row.sideRearOverhang': 'Side and rear overhang',
+  'row.frontOverhang': 'Front overhang',
   'row.overhang': 'Overhang',
   'elem.none': 'No doors or windows. Add one from the catalogue.',
   'elem.doors': 'Doors and gates',

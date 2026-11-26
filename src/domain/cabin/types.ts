@@ -90,6 +90,8 @@ export interface RoofConfig {
   type: RoofType
   pitchDeg: number
   overhangM: number
+  frontOverhangM?: number
+  boardThicknessM?: number
   covering: RoofCovering
   /** Mono-pitch only: the wall carrying the high edge of the roof. */
   highSide: WallId

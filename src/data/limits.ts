@@ -5,7 +5,7 @@ import type { OpeningKind } from '@/domain/cabin/types'
  * the manufacturer's real limits replace these values without touching any component.
  */
 export const DIMENSION_LIMITS = {
-  widthM: { min: 2, max: 10, step: 0.1 },
+  widthM: { min: 1.5, max: 10, step: 0.1 },
   depthM: { min: 2, max: 10, step: 0.1 },
   wallHeightM: { min: 2, max: 3.5, step: 0.05 },
 } as const
@@ -25,7 +25,7 @@ export const OPENING_LIMITS: Record<
     sillHeightM: { min: number; max: number }
   }
 > = {
-  door: { widthM: { min: 0.6, max: 4.5 }, heightM: { min: 1.8, max: 2.4 }, sillHeightM: { min: 0, max: 0 } },
+  door: { widthM: { min: 0.6, max: 4.5 }, heightM: { min: 1.77, max: 2.4 }, sillHeightM: { min: 0, max: 0 } },
   window: { widthM: { min: 0.4, max: 3 }, heightM: { min: 0.4, max: 2 }, sillHeightM: { min: 0.3, max: 1.6 } },
 }
 

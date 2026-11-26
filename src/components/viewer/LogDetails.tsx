@@ -1,3 +1,4 @@
+import { frontRoofOverhang, gableTimbers } from '@/domain/geometry/roofs'
 import { useEffect, useMemo } from 'react'
 import * as THREE from 'three'
 import type { CabinConfiguration } from '@/domain/cabin/types'
@@ -49,25 +50,29 @@ export function CornerPosts({ config }: { config: CabinConfiguration }) {
   )
 }
 
-/** Purlin ends sticking out of the gable walls under the roof edge (gable roofs with an overhang). */
+/** Continuous ridge and side timbers with rake trim at the front canopy. */
 export function Purlins({ config }: { config: CabinConfiguration }) {
-  const { widthM: W, depthM: D, wallHeightM: H } = config.dimensions
+  const { widthM: W, depthM: D } = config.dimensions
   const { overhangM: o, pitchDeg, type } = config.roof
-  if (type !== 'gable' || o < 0.1) return null
-  const tan = Math.tan(pitchDeg * DEG)
-  const len = o + 0.03
-  const out: { x: number; y: number; z: number }[] = []
-  for (const gz of [1, -1])
-    for (const s of [-1, 1])
-      for (const k of [0.22, 0.52, 0.82]) {
-        const x = s * k * (W / 2)
-        out.push({ x, y: H + (W / 2 - Math.abs(x)) * tan - 0.075, z: gz * (D / 2 + len / 2 - 0.02) })
-      }
+  if (type !== 'gable') return null
+  const timbers = gableTimbers(config)
   return (
     <>
-      {out.map((b, i) => (
-        <mesh key={i} position={[b.x, b.y, b.z]} material={beamMaterial()} castShadow>
-          <boxGeometry args={[0.09, 0.12, len]} />
+      {frontRoofOverhang(config) > o && [-1, 1].map((side) => {
+        const halfSpan = W / 2 + o
+        const fasciaHeight = 0.075
+        const fasciaDepth = 0.024
+        return (
+          <mesh key={side}
+            position={[side * halfSpan / 2, roofHeightAt(config, side * halfSpan / 2, 0) - 0.015, D / 2 + frontRoofOverhang(config) - fasciaDepth / 2]}
+            rotation={[0, 0, -side * pitchDeg * DEG]} material={beamMaterial()} castShadow receiveShadow>
+            <boxGeometry args={[halfSpan / Math.cos(pitchDeg * DEG), fasciaHeight, fasciaDepth]} />
+          </mesh>
+        )
+      })}
+      {timbers.map((b, i) => (
+        <mesh key={i} position={b.center} material={beamMaterial()} castShadow>
+          <boxGeometry args={b.size} />
         </mesh>
       ))}
     </>
