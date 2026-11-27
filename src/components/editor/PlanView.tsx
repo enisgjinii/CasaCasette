@@ -9,10 +9,10 @@ import { roomDeckArea, roomLabelPoint, stairGeometry } from '@/domain/building/s
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { DIMENSION_LIMITS } from '@/data/limits'
 import { isKnownVariant, openingLabel, presetOf } from '@/data/openingCatalog'
-import { WALL_IDS, type ExtensionConfig, type OpeningVariant, type WallId } from '@/domain/cabin/types'
+import { WALL_IDS, type ExtensionConfig, type Opening, type OpeningVariant, type WallId } from '@/domain/cabin/types'
 import { snapOffset, type Snap } from '@/domain/cabin/operations'
 import { editExtension, type ExtensionEditMode } from '@/domain/cabin/extensionEdit'
-import { cornerLogEnds, cornerPlanRects, cornerProjectionM } from '@/domain/geometry/corners'
+import { cornerProjectionM } from '@/domain/geometry/corners'
 import { extensionPlanPoints } from '@/domain/geometry/extension'
 import { findFreeOffset } from '@/domain/geometry/openings'
 import { nearestWall, planPoint, planToWallLocal } from '@/domain/geometry/plan'
@@ -23,16 +23,27 @@ import { formatNumber, parseDecimal } from '@/lib/format'
 import { t } from '@/lib/i18n'
 import { useProjectStore } from '@/store/projectStore'
 import { useViewerStore, type PlanViewport } from '@/store/viewerStore'
-import { OpeningSymbol } from './planSymbols'
+import { doorSwing, OpeningSymbol } from './planSymbols'
+
+/** Short drawing tags (D1, W1… in the current language), numbered per kind. */
+function openingTags(openings: Opening[]): Record<string, string> {
+  const count = { door: 0, window: 0 }
+  return Object.fromEntries(openings.map((op) => [op.id, `${t(op.kind === 'door' ? 'plan.doorTag' : 'plan.windowTag')}${++count[op.kind]}`]))
+}
 
 export const VARIANT_DRAG_TYPE = 'application/x-casacasette-variant'
 
 const CM = 100
-const WALL = '#e7d2a8'
-const WALL_EDGE = '#2c2f25'
+const WALL = '#e9c58b'
+const WALL_EDGE = '#000'
+const INK = '#000'
+/** Dimensions are written in metres with three decimals, as on the manufacturer's drawings. */
+const metres = (cm: number) => (cm / CM).toFixed(3)
+// Printed as on the reference drawing; not translated (company name and address).
+const FOOTER = ['Vittoria Srl - Casacasette.it', 'Via Magnano, 3']
 const SELECT = '#3f5c08'
 const INVALID = '#bc2d4d'
-const ROOF = '#9b9687'
+const ROOF = '#000'
 const MIN_SCALE = 0.05
 const MAX_SCALE = 6
 
@@ -104,6 +115,17 @@ export function PlanView() {
     let maxX = W + ext
     let minY = -ext
     let maxY = D + ext
+    for (const op of config.openings) {
+      const swing = doorSwing(op) * CM
+      if (!swing) continue
+      for (const u of [op.offsetM, op.offsetM + op.widthM]) {
+        const [x, y] = planPoint(config, op.wall, u, swing / CM)
+        minX = Math.min(minX, x * CM)
+        maxX = Math.max(maxX, x * CM)
+        minY = Math.min(minY, y * CM)
+        maxY = Math.max(maxY, y * CM)
+      }
+    }
     if (config.extension) {
       for (const [x, y] of extensionPlanPoints(config, config.extension)) {
         minX = Math.min(minX, x * CM)
@@ -116,15 +138,17 @@ export function PlanView() {
   }, [config, W, D, ext])
 
   const fit = useCallback((): PlanViewport => {
-    const padX = 120
-    const padY = 100
-    const s = clampScale(Math.min(size.w / (planBounds.width + 2 * padX), size.h / (planBounds.height + 2 * padY)))
+    // Screen-pixel margins: dimension lines, title and footer keep a constant size at every zoom.
+    const padX = Math.min(120, size.w * 0.18)
+    const padTop = 160
+    const padBottom = 100 + 17 * Math.min(config.openings.length, 6)
+    const s = clampScale(Math.min((size.w - 2 * padX) / planBounds.width, (size.h - padTop - padBottom) / planBounds.height))
     return {
       s,
       x: (size.w - planBounds.width * s) / 2 - planBounds.minX * s,
-      y: (size.h - planBounds.height * s) / 2 - planBounds.minY * s,
+      y: padTop + (size.h - padTop - padBottom - planBounds.height * s) / 2 - planBounds.minY * s,
     }
-  }, [size.w, size.h, planBounds])
+  }, [size.w, size.h, planBounds, config.openings.length])
 
   const vp = stored ?? fit()
 
@@ -369,17 +393,18 @@ export function PlanView() {
   // ---- inline editing of dimension labels -------------------------------------------------
   const startEdit = (key: Editing['key'], cx: number, cy: number) => {
     const meters = key === 'widthM' ? config.dimensions.widthM : config.dimensions.depthM
-    setEditing({ key, sx: vp.x + cx * vp.s, sy: vp.y + cy * vp.s, value: String(Math.round(meters * CM)), error: null })
+    setEditing({ key, sx: vp.x + cx * vp.s, sy: vp.y + cy * vp.s, value: metres(meters * CM + 2 * projCm), error: null })
   }
   const changeEdit = (value: string) => {
     if (!editing) return
     const lim = DIMENSION_LIMITS[editing.key]
-    const n = parseDecimal(value) / CM
+    const tails = (2 * projCm) / CM
+    const n = Math.round((parseDecimal(value) - tails) * 1000) / 1000
     const bad = Number.isNaN(n) || n < lim.min - 1e-9 || n > lim.max + 1e-9
     setEditing({
       ...editing,
       value,
-      error: bad ? t('dim.range', { min: formatNumber(lim.min * CM, 0), max: formatNumber(lim.max * CM, 0), unit: 'cm' }) : null,
+      error: bad ? t('dim.range', { min: formatNumber(lim.min + tails, 3), max: formatNumber(lim.max + tails, 3), unit: 'm' }) : null,
     })
     if (!bad) setDimension(editing.key, n)
   }
@@ -389,61 +414,58 @@ export function PlanView() {
   const stroke = { vectorEffect: 'non-scaling-stroke' as const }
   const issues = validation.openingIssues
   const footprint = cabinFootprint(config)
-  const areaM2 = footprint?.areaM2 ?? config.dimensions.widthM * config.dimensions.depthM
   const interiorW = W - 2 * wallCm
   const interiorD = D - 2 * wallCm
 
-  const dimLabel = (text: string, cx: number, cy: number, opts: { rotate?: boolean; edit?: Editing['key']; color?: string } = {}) => {
-    const fs = px(14)
-    const boxW = px(9 * text.length + 10)
-    const boxH = px(16)
-    return (
-      <g
-        transform={`translate(${cx} ${cy})${opts.rotate ? ' rotate(-90)' : ''}`}
-        style={{ cursor: opts.edit ? 'text' : 'default' }}
-        onPointerDown={opts.edit ? (e) => e.stopPropagation() : undefined}
-        onClick={opts.edit ? () => startEdit(opts.edit!, cx, cy) : undefined}
-      >
-        <title>{opts.edit ? t('plan.editDim') : text}</title>
-        <rect x={-boxW / 2} y={-boxH / 2} width={boxW} height={boxH} fill="#fff" />
-        <text textAnchor="middle" dominantBaseline="central" fontSize={fs} fill={opts.color ?? '#333'} fontWeight={400} style={{ fontVariantNumeric: 'tabular-nums' }}>
-          {text}
-        </text>
-      </g>
-    )
-  }
+  /** Dimension text sits beside its line: above a horizontal one, left of a vertical one. */
+  const dimLabel = (text: string, cx: number, cy: number, opts: { rotate?: boolean; edit?: Editing['key']; color?: string } = {}) => (
+    <g
+      transform={`translate(${cx} ${cy})${opts.rotate ? ' rotate(-90)' : ''}`}
+      style={{ cursor: opts.edit ? 'text' : 'default' }}
+      pointerEvents={opts.edit ? undefined : 'none'}
+      onPointerDown={opts.edit ? (e) => e.stopPropagation() : undefined}
+      onClick={opts.edit ? () => startEdit(opts.edit!, cx, cy) : undefined}
+    >
+      <title>{opts.edit ? t('plan.editDim') : text}</title>
+      <text y={-px(6)} textAnchor="middle" fontSize={px(18)} fill={opts.color ?? INK} style={{ fontVariantNumeric: 'tabular-nums' }}>
+        {text}
+      </text>
+    </g>
+  )
 
-  const arrowH = (x1: number, x2: number, y: number) => {
-    const a = px(7)
-    const c = '#6b6b6b'
-    return (
-      <g stroke={c} fill="none" {...stroke} strokeWidth={1}>
-        <line x1={x1} x2={x2} y1={y} y2={y} {...stroke} />
-        <polyline points={`${x1 + a},${y - a / 2} ${x1},${y} ${x1 + a},${y + a / 2}`} {...stroke} />
-        <polyline points={`${x2 - a},${y - a / 2} ${x2},${y} ${x2 - a},${y + a / 2}`} {...stroke} />
-      </g>
-    )
-  }
-  const arrowV = (y1: number, y2: number, x: number) => {
-    const a = px(7)
-    return (
-      <g stroke="#6b6b6b" fill="none" strokeWidth={1}>
-        <line x1={x} x2={x} y1={y1} y2={y2} {...stroke} />
-        <polyline points={`${x - a / 2},${y1 + a} ${x},${y1} ${x + a / 2},${y1 + a}`} {...stroke} />
-        <polyline points={`${x - a / 2},${y2 - a} ${x},${y2} ${x + a / 2},${y2 - a}`} {...stroke} />
-      </g>
-    )
-  }
+  /** Thin dimension line with a dot at each end. */
+  const dimLine = (x1: number, y1: number, x2: number, y2: number) => (
+    <g stroke={INK} fill={INK} pointerEvents="none">
+      <line x1={x1} y1={y1} x2={x2} y2={y2} {...stroke} strokeWidth={1} />
+      <circle cx={x1} cy={y1} r={px(1.8)} stroke="none" />
+      <circle cx={x2} cy={y2} r={px(1.8)} stroke="none" />
+    </g>
+  )
+  const arrowH = (x1: number, x2: number, y: number) => dimLine(x1, y, x2, y)
+  const arrowV = (y1: number, y2: number, x: number) => dimLine(x, y1, x, y2)
 
-  const g = px(22) // gap from the roof outline to the outer dimension line
+  const g = px(24) // gap from the roof outline to the outer dimension line
   const handle = px(10)
+  const roofTop = -rearOverhang
+  const roofBottom = D + frontOverhang
+  const roofReach: Record<WallId, number> = { back: rearOverhang, front: frontOverhang, left: o, right: o }
+  /** Distance (cm) outside each wall of its opening chain; null when the wall has no openings. */
+  const chain = Object.fromEntries(WALL_IDS.map((wall) => {
+    const own = config.openings.filter((op) => op.wall === wall)
+    const reach = Math.max(roofReach[wall], projCm, ...own.map((op) => doorSwing(op) * CM))
+    return [wall, showDimensions && own.length ? reach + px(26) : null]
+  })) as Record<WallId, number | null>
+  const dimTop = Math.min(roofTop - g, chain.back === null ? Infinity : -chain.back - px(34))
+  const dimLeft = Math.min(-ext - g, chain.left === null ? Infinity : -chain.left - px(34))
+  const sheetBottom = Math.max(planBounds.minY + planBounds.height, chain.front === null ? -Infinity : D + chain.front)
+  const tags = openingTags(config.openings)
 
-  const cornerRects = useMemo(() => cornerPlanRects(cornerLogEnds(config)), [config])
+  // Every wall is one board running past both corners by the log-end projection, so the ends cross.
   const wallRects: Record<WallId, { x: number; y: number; w: number; h: number }> = {
-    back: { x: 0, y: 0, w: W, h: vt },
-    front: { x: 0, y: D - vt, w: W, h: vt },
-    left: { x: 0, y: vt, w: vt, h: D - 2 * vt },
-    right: { x: W - vt, y: vt, w: vt, h: D - 2 * vt },
+    back: { x: -projCm, y: 0, w: W + 2 * projCm, h: vt },
+    front: { x: -projCm, y: D - vt, w: W + 2 * projCm, h: vt },
+    left: { x: 0, y: -projCm, w: vt, h: D + 2 * projCm },
+    right: { x: W - vt, y: -projCm, w: vt, h: D + 2 * projCm },
   }
 
   const openings = useMemo(
@@ -459,11 +481,12 @@ export function PlanView() {
   const gridStyle: React.CSSProperties =
     showGrid && vp.s * 10 > 4
       ? {
+          backgroundColor: '#fff',
           backgroundImage: 'radial-gradient(circle, #cec8b7 0.9px, transparent 1.1px)',
           backgroundSize: `${vp.s * 10}px ${vp.s * 10}px`,
           backgroundPosition: `${vp.x}px ${vp.y}px`,
         }
-      : {}
+      : { backgroundColor: '#fff' }
 
   return (
     <div
@@ -479,8 +502,8 @@ export function PlanView() {
         aria-label={t('plan.label')}
         width={size.w}
         height={size.h}
-        className="block touch-none select-none"
-        style={{ cursor: drag.current?.type === 'pan' ? 'grabbing' : 'default' }}
+        className="group block touch-none select-none"
+        style={{ cursor: drag.current?.type === 'pan' ? 'grabbing' : 'default', fontFamily: 'Helvetica, Arial, sans-serif' }}
         onPointerDown={onBackgroundDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -499,15 +522,13 @@ export function PlanView() {
           {footprint
             ? <polygon points={offsetPolygon(footprint.polygon, footprintOverhang(config, footprint)).map((p) => `${(p.x + W / 200) * CM},${(p.z + D / 200) * CM}`).join(' ')} fill="none" stroke={ROOF}  {...stroke} strokeWidth={0.7} />
             : <rect x={-o} y={-rearOverhang} width={W + 2 * o} height={D + rearOverhang + frontOverhang} fill="none" stroke={ROOF}  {...stroke} strokeWidth={0.7} />}
-          {/* Technical plan: an untextured floor keeps openings and joinery readable. */}
-          <rect x={vt} y={vt} width={W - 2 * vt} height={D - 2 * vt} fill="#fdfbf4" />
-          <g textAnchor="middle" pointerEvents="none">
-            <text x={W / 2} y={D / 2 - px(8)} fontSize={px(16)} fontWeight={700} fill="#222">
-              {formatNumber(areaM2)} m²
-            </text>
-            <text x={W / 2} y={D / 2 + px(8)} fontSize={px(10)} fill="#333">
-              {t('plan.floorNote', { mm: config.finishes.floorThicknessMm })}
-            </text>
+          <rect x={vt} y={vt} width={W - 2 * vt} height={D - 2 * vt} fill="#fff" fillOpacity={0} />
+          <g textAnchor="middle" fontSize={px(21)} fill={INK} pointerEvents="none">
+            <text x={W / 2} y={dimTop - px(66)}>{t('plan.floorTitle')}</text>
+            <text x={W / 2} y={dimTop - px(41)}>{t('plan.floorThickness', { mm: config.finishes.floorThicknessMm })}</text>
+          </g>
+          <g fontSize={px(12)} fill={INK} pointerEvents="none">
+            {FOOTER.map((line, i) => <text key={line} x={-o} y={sheetBottom + px(28 + i * 16)}>{line}</text>)}
           </g>
 
           <g transform={`translate(${W / 2} ${D / 2}) scale(100)`}>
@@ -570,7 +591,7 @@ export function PlanView() {
                     </g>
                   })}
                 </g>
-                {showDimensions && <text x={(w.x0 + w.x1) / 2} y={(w.z0 + w.z1) / 2 - w.thicknessM - 0.04} fontSize={0.11} textAnchor="middle" fill="#333" pointerEvents="none">{formatNumber(len * 100, 0)}</text>}
+                {showDimensions && <text x={(w.x0 + w.x1) / 2} y={(w.z0 + w.z1) / 2 - w.thicknessM - 0.04} fontSize={0.11} textAnchor="middle" fill="#333" pointerEvents="none">{metres(len * CM)}</text>}
               </g>
             })}
             {planTool === 'wall' && wallHover && <g pointerEvents="none">
@@ -579,7 +600,7 @@ export function PlanView() {
               {wallStart && <line x1={wallStart.x} y1={wallStart.z} x2={wallHover.x} y2={wallHover.z} stroke={wallHover.errors.length ? INVALID : SELECT} strokeWidth={0.1} strokeOpacity={0.55} strokeLinecap="square" />}
               {wallStart && <circle cx={wallStart.x} cy={wallStart.z} r={0.07} fill={SELECT} />}
               <circle cx={wallHover.x} cy={wallHover.z} r={wallHover.kind === 'endpoint' ? 0.11 : 0.06} fill={wallHover.errors.length ? INVALID : wallHover.kind === 'endpoint' ? SELECT : 'white'} stroke={wallHover.errors.length ? INVALID : SELECT} strokeWidth={0.02} />
-              {wallStart && <text x={(wallStart.x + wallHover.x) / 2} y={(wallStart.z + wallHover.z) / 2 - 0.12} fontSize={0.13} fontWeight={700} textAnchor="middle" fill={wallHover.errors.length ? INVALID : '#222'}>{formatNumber(Math.hypot(wallHover.x - wallStart.x, wallHover.z - wallStart.z) * 100, 0)} cm</text>}
+              {wallStart && <text x={(wallStart.x + wallHover.x) / 2} y={(wallStart.z + wallHover.z) / 2 - 0.12} fontSize={0.13} fontWeight={700} textAnchor="middle" fill={wallHover.errors.length ? INVALID : '#222'}>{metres(Math.hypot(wallHover.x - wallStart.x, wallHover.z - wallStart.z) * CM)} m</text>}
             </g>}
             {(levelsOf(config).stairs ?? []).filter((s) => s.fromFloorId === levelsOf(config).activeFloorId || s.toFloorId === levelsOf(config).activeFloorId).map((stair) => {
               const geometry = stairGeometry(config, stair)
@@ -591,7 +612,7 @@ export function PlanView() {
           </g>
 
           {/* walls */}
-          {WALL_IDS.map((wall) => {
+          {(['left', 'right', 'back', 'front'] as const).map((wall) => {
             const r = wallRects[wall]
             const on = selection?.kind === 'wall' && selection.wall === wall
             return (
@@ -604,7 +625,7 @@ export function PlanView() {
                 fill={on ? '#dde7b2' : WALL}
                 stroke={on ? SELECT : WALL_EDGE}
                 {...stroke}
-                strokeWidth={on ? 1.6 : 0.8}
+                strokeWidth={on ? 1.6 : 1}
                 style={{ cursor: 'pointer' }}
                 onPointerDown={(e) => {
                   e.stopPropagation()
@@ -613,6 +634,14 @@ export function PlanView() {
               />
             )
           })}
+
+          {/* board joints along the walls */}
+          {!footprint && WALL_IDS.map((wall) => [0.25, 0.75].map((k) => {
+            const L = wallLength(config, wall)
+            const [x1, y1] = planPoint(config, wall, L * k, 0)
+            const [x2, y2] = planPoint(config, wall, L * k, -wallCm / CM)
+            return <line key={`${wall}:${k}`} x1={x1 * CM} y1={y1 * CM} x2={x2 * CM} y2={y2 * CM} stroke={WALL_EDGE} {...stroke} strokeWidth={1} pointerEvents="none" />
+          }))}
 
           {/* footprint: hatch the removed part over the bounding-box drawing and outline the real walls */}
           {footprint && (
@@ -630,21 +659,6 @@ export function PlanView() {
               ))}
             </g>
           )}
-
-          {/* Continue each timber across the junction, so tails read as crossing walls. */}
-          {!footprint && cornerRects.map((r) => {
-            const tail = (r.axis === 'x' ? r.x1 - r.x0 : r.z1 - r.z0) * CM
-            const x = (r.x0 + W / CM / 2) * CM
-            const y = (r.z0 + D / CM / 2) * CM
-            const left = r.corner.endsWith('left')
-            const back = r.corner.startsWith('back')
-            return <rect key={`${r.corner}:${r.axis}`}
-              x={r.axis === 'x' && !left ? x - vt : x}
-              y={r.axis === 'z' && !back ? y - vt : y}
-              width={r.axis === 'x' ? tail + vt : vt}
-              height={r.axis === 'z' ? tail + vt : vt}
-              fill={WALL} stroke={WALL_EDGE} {...stroke} strokeWidth={0.8} pointerEvents="none" />
-          })}
 
           {/* extension outline, drag handles and dimensions */}
           {config.extension && (() => {
@@ -702,13 +716,13 @@ export function PlanView() {
                     {ext.offsetM > 0.05 && (
                       <>
                         {arrowH(0, u0, -px(13))}
-                        {dimLabel(formatNumber(ext.offsetM * CM, 0), u0 / 2, -px(13), { color: SELECT })}
+                        {dimLabel(metres(ext.offsetM * CM), u0 / 2, -px(13), { color: SELECT })}
                       </>
                     )}
                     {arrowH(u0, u1, dep + px(15))}
-                    {dimLabel(formatNumber(ext.widthM * CM, 0), (u0 + u1) / 2, dep + px(15), { color: SELECT })}
+                    {dimLabel(metres(ext.widthM * CM), (u0 + u1) / 2, dep + px(15), { color: SELECT })}
                     {arrowV(0, dep, u1 + px(17))}
-                    {dimLabel(formatNumber(ext.depthM * CM, 0), u1 + px(17), dep / 2, { rotate: true, color: SELECT })}
+                    {dimLabel(metres(ext.depthM * CM), u1 + px(17), dep / 2, { rotate: true, color: SELECT })}
                   </g>
                 )}
                 {selected && (
@@ -742,19 +756,21 @@ export function PlanView() {
           {openings.map(({ op, matrix }) => {
             const on = selection?.kind === 'opening' && selection.id === op.id
             const bad = Boolean(issues[op.id])
-            const col = bad ? INVALID : on ? SELECT : '#3a3a38'
+            const col = bad ? INVALID : on ? SELECT : INK
+            const swing = doorSwing(op) * CM
+            const cut = ['sliding', 'garage'].includes(presetOf(op.variant).plan)
             const u0 = op.offsetM * CM
             const w = op.widthM * CM
             return (
               <g key={op.id} transform={matrix}>
-                <rect x={u0} y={-vt - 0.6} width={w} height={vt + 1.2} fill="#fff" pointerEvents="none" />
+                {cut && <rect x={u0} y={-vt - 0.6} width={w} height={vt + 1.2} fill="#fff" pointerEvents="none" />}
                 <OpeningSymbol opening={op} vt={vt} stroke={col} />
                 {(on || bad) && <rect x={u0 - 2} y={-vt - 2} width={w + 4} height={vt + 4} fill={col} fillOpacity={0.12} stroke={col} {...stroke} strokeWidth={1.4} pointerEvents="none" />}
                 <rect
                   x={u0}
-                  y={-vt - (op.kind === 'door' ? w : 0) - px(9)}
+                  y={-vt - px(9)}
                   width={w}
-                  height={vt + (op.kind === 'door' ? w : 0) + px(18)}
+                  height={vt + swing + px(18)}
                   fill="transparent"
                   style={{ cursor: 'grab' }}
                   onPointerDown={startOpeningDrag(op.id, op.wall, op.offsetM)}
@@ -779,7 +795,7 @@ export function PlanView() {
               const [x, y] = planPoint(config, op.wall, s.u, out)
               return (
                 <text key={i} x={x * CM} y={y * CM} fontSize={px(10.5)} fill={SELECT} fontWeight={700} textAnchor="middle" dominantBaseline="central" pointerEvents="none" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                  {formatNumber(s.v * CM, 0)}
+                  {metres(s.v * CM)}
                 </text>
               )
             })
@@ -795,19 +811,97 @@ export function PlanView() {
             })
           })()}
 
-          {/* dimensions */}
+          {/* dimensions: overall log lengths outside, clear size and roof overhangs inside */}
           {showDimensions && (
             <g>
-              {[0, W].map((x) => <line key={`width-${x}`} x1={x} x2={x} y1={-projCm - px(4)} y2={-ext - g - px(6)} stroke="#777" {...stroke} strokeWidth={0.7} />)}
-              {[0, D].map((y) => <line key={`depth-${y}`} y1={y} y2={y} x1={-projCm - px(4)} x2={-ext - g - px(6)} stroke="#777" {...stroke} strokeWidth={0.7} />)}
-              {arrowH(0, W, -ext - g)}
-              {dimLabel(formatNumber(W, 0), W / 2, -ext - g, { edit: 'widthM' })}
-              {arrowV(0, D, -ext - g)}
-              {dimLabel(formatNumber(D, 0), -ext - g, D / 2, { rotate: true, edit: 'depthM' })}
-              {arrowH(wallCm, W - wallCm, D - vt - px(14))}
-              {dimLabel(formatNumber(interiorW, 0), W / 2, D - vt - px(14))}
-              {arrowV(wallCm, D - wallCm, W - vt - px(14))}
-              {dimLabel(formatNumber(interiorD, 0), W - vt - px(14), D / 2, { rotate: true })}
+              {[-projCm, W + projCm].map((x) => <line key={`width-${x}`} x1={x} x2={x} y1={-projCm - px(4)} y2={dimTop - px(40)} stroke={INK} {...stroke} strokeWidth={1} />)}
+              {[-projCm, D + projCm].map((y) => <line key={`depth-${y}`} y1={y} y2={y} x1={-projCm - px(4)} x2={dimLeft - px(40)} stroke={INK} {...stroke} strokeWidth={1} />)}
+              {arrowH(-projCm, W + projCm, dimTop)}
+              {dimLabel(metres(W + 2 * projCm), W / 2, dimTop, { edit: 'widthM' })}
+              {arrowV(-projCm, D + projCm, dimLeft)}
+              {dimLabel(metres(D + 2 * projCm), dimLeft, D / 2, { rotate: true, edit: 'depthM' })}
+
+              {arrowH(-o, vt, D - vt - px(24))}
+              {dimLabel(metres(o), -o / 2, D - vt - px(24))}
+              {arrowH(vt, W - vt, D - vt - px(24))}
+              {dimLabel(metres(interiorW), W / 2, D - vt - px(24))}
+              {arrowH(W - vt, W + o, D - vt - px(24))}
+              {dimLabel(metres(o), W + o / 2, D - vt - px(24))}
+
+              {arrowV(roofTop, vt, W - vt - px(24))}
+              {rearOverhang < px(56)
+                ? dimLabel(metres(rearOverhang), W - vt - px(52), roofTop / 2 + px(12))
+                : dimLabel(metres(rearOverhang), W - vt - px(24), roofTop / 2, { rotate: true })}
+              {arrowV(vt, D - vt, W - vt - px(24))}
+              {dimLabel(metres(interiorD), W - vt - px(24), D / 2, { rotate: true })}
+              {arrowV(D - vt, roofBottom, W - vt - px(24))}
+              {frontOverhang < px(56)
+                ? dimLabel(metres(frontOverhang), W - vt - px(52), D + frontOverhang / 2 + px(12))
+                : dimLabel(metres(frontOverhang), W - vt - px(24), D + frontOverhang / 2, { rotate: true })}
+            </g>
+          )}
+
+          {/* opening chains, tags, wall names, scale bar and schedule */}
+          {showDimensions && (
+            <g fill={INK} pointerEvents="none">
+              {WALL_IDS.map((wall) => {
+                const out = chain[wall]
+                const L = wallLength(config, wall)
+                const side = wall === 'left' || wall === 'right'
+                const [nx, ny] = planPoint(config, wall, L / 2, -(wallCm + px(wall === 'front' || wall === 'right' ? 46 : 20)) / CM)
+                const at = (u: number, d: number) => planPoint(config, wall, u, d / CM).map((v) => v * CM) as [number, number]
+                const stops = [...new Set([0, L, ...config.openings.filter((op) => op.wall === wall).flatMap((op) => [op.offsetM, op.offsetM + op.widthM])])].sort((a, b) => a - b)
+                return (
+                  <g key={wall}>
+                    <text transform={`translate(${nx * CM} ${ny * CM})${side ? ' rotate(-90)' : ''}`} textAnchor="middle" dominantBaseline="central" fontSize={px(10)} letterSpacing={px(1.5)} fill="#777">
+                      {t(`plan.wall.${wall}`).toUpperCase()}
+                    </text>
+                    {out !== null && (
+                      <g>
+                        {dimLine(...at(0, out), ...at(L, out))}
+                        {stops.map((u) => {
+                          const [x1, y1] = at(u, out - px(8))
+                          const [x2, y2] = at(u, out + px(8))
+                          return <line key={u} x1={x1} y1={y1} x2={x2} y2={y2} stroke={INK} {...stroke} strokeWidth={1} />
+                        })}
+                        {stops.slice(1).map((u, i) => {
+                          const from = stops[i]!
+                          if ((u - from) * CM < px(30)) return null
+                          const [x, y] = at((u + from) / 2, out)
+                          return <text key={u} transform={`translate(${x} ${y})${side ? ' rotate(-90)' : ''}`} y={-px(4)} textAnchor="middle" fontSize={px(11.5)}>{metres((u - from) * CM)}</text>
+                        })}
+                      </g>
+                    )}
+                  </g>
+                )
+              })}
+              {config.openings.map((op) => {
+                const [x, y] = planPoint(config, op.wall, op.offsetM + op.widthM / 2, -(wallCm + px(op.wall === 'front' || op.wall === 'right' ? 70 : 40)) / CM)
+                return (
+                  <g key={op.id} transform={`translate(${x * CM} ${y * CM})`}>
+                    <circle r={px(10)} fill="#fff" stroke={INK} {...stroke} strokeWidth={1} />
+                    <text textAnchor="middle" dominantBaseline="central" fontSize={px(10)} fontWeight={700}>{tags[op.id]}</text>
+                  </g>
+                )
+              })}
+
+              {/* one-metre scale bar */}
+              <g transform={`translate(${W + o - CM} ${sheetBottom + px(28)})`}>
+                <rect width={CM / 2} height={px(5)} />
+                <rect x={CM / 2} width={CM / 2} height={px(5)} fill="#fff" />
+                <rect width={CM} height={px(5)} fill="none" stroke={INK} {...stroke} strokeWidth={1} />
+                <text y={px(18)} fontSize={px(10)} textAnchor="middle">0</text>
+                <text x={CM} y={px(18)} fontSize={px(10)} textAnchor="middle">1 m</text>
+              </g>
+
+              <g transform={`translate(${-o} ${sheetBottom + px(70)})`} fontSize={px(11)}>
+                {config.openings.map((op, i) => (
+                  <text key={op.id} y={px(i * 17)}>
+                    <tspan fontWeight={700}>{tags[op.id]}</tspan>
+                    <tspan dx={px(8)}>{`${openingLabel(op.variant)} · ${metres(op.widthM * CM)} × ${metres(op.heightM * CM)} m`}</tspan>
+                  </text>
+                ))}
+              </g>
             </g>
           )}
 
@@ -822,6 +916,7 @@ export function PlanView() {
           ).map(([side, x, y, cursor]) => (
             <rect
               key={side}
+              className="[@media(hover:hover)]:opacity-0 group-hover:opacity-100"
               x={x - handle / 2}
               y={y - handle / 2}
               width={handle}

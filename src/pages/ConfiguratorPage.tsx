@@ -8,7 +8,7 @@ import { BuildSteps } from '@/components/editor/BuildSteps'
 import { CatalogDialog } from '@/components/catalog/CatalogDialog'
 import { WalkthroughHud } from '@/components/editor/WalkthroughHud'
 import { Inspector } from '@/components/editor/Inspector'
-import { PlanView } from '@/components/editor/PlanView'
+import { DrawingSheets } from '@/components/editor/DrawingSheets'
 import { SummaryCard } from '@/components/editor/SummaryCard'
 import { TopBar } from '@/components/editor/TopBar'
 import { ProjectHub } from '@/components/projects/ProjectHub'
@@ -164,7 +164,7 @@ export default function ConfiguratorPage() {
         <main className="relative min-h-0 min-w-0 flex-1" aria-label={viewer.mode === 'plan' ? t('plan.label') : t('view.label')}>
           {viewer.mode === 'plan' ? (
             <div className="absolute bottom-0 left-0 top-[3.9rem]" style={{ right: viewInset }}>
-              <PlanView />
+              <DrawingSheets />
             </div>
           ) : (
             <div className="absolute inset-0">
