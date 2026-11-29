@@ -198,7 +198,7 @@ export function CabinModel({ config, validation, selection, showRoof, showBase =
           <boxGeometry args={[OPEN_FRONT_RETURN_M, height, t]} />
         </mesh>
       })}
-      {!footprint && config.openFront && <Firewood config={config} />}
+      {!footprint && config.openFront && !config.productId && <Firewood config={config} />}
       {!cutaway && !footprint && config.cornerJoint === 'flush' && <group userData={assemblyPart(1, WALL_IDS.length, [0, 3.5, 0])}><CornerPosts config={config} /></group>}
       {config.extension && !footprint && <group userData={assemblyPart(3, 10, [0, 2.4, 1])}><ExtensionModel config={config} extension={config.extension} /></group>}
       {showRoof && (

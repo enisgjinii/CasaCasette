@@ -1,6 +1,6 @@
 import { contextPlacements } from '@/domain/context/context'
 import { useProjectStore } from '@/store/projectStore'
-import { Car, ChevronDown, Footprints, House, Maximize, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react'
+import { Armchair, ChevronDown, Footprints, House, Maximize, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { MenuContent, MenuItem, MenuRadio, MenuRoot, MenuSeparator, MenuTrigger } from '@/components/ui/Menu'
@@ -57,6 +57,11 @@ export function ViewBar({ onReplay }: { onReplay?(): void }) {
               {onReplay && <MenuItem icon={<Sparkles size={15} />} onSelect={onReplay}>{t('welcome.build.replay')}</MenuItem>}
             </MenuContent>
           </MenuRoot>
+          {hasContext && (
+            <IconButton label={t('viewmenu.context')} pressed={viewer.showContext} onClick={() => viewer.toggle('showContext')}>
+              <Armchair size={16} aria-hidden />
+            </IconButton>
+          )}
           <button type="button" aria-pressed={viewer.walkthrough} onClick={() => viewer.setWalkthrough(true)} className={button}>
             <Footprints size={15} aria-hidden />
             {t('walk.start')}
@@ -86,11 +91,6 @@ export function ViewBar({ onReplay }: { onReplay?(): void }) {
           <IconButton label={t('viewmenu.roof')} pressed={viewer.showRoof} onClick={() => viewer.toggle('showRoof')}>
             <House size={15} aria-hidden />
           </IconButton>
-          {hasContext && (
-            <IconButton label={t('viewmenu.context')} pressed={viewer.showContext} onClick={() => viewer.toggle('showContext')}>
-              <Car size={15} aria-hidden />
-            </IconButton>
-          )}
           <IconButton label={t(viewer.animations ? 'motion.off' : 'motion.on')} pressed={viewer.animations} onClick={viewer.toggleAnimations}>
             <Sparkles size={15} aria-hidden />
           </IconButton>

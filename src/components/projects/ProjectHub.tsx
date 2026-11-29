@@ -9,6 +9,7 @@ import { createDefaultConfig } from '@/data/defaults'
 import { newId } from '@/lib/id'
 import { useProjectStore } from '@/store/projectStore'
 import { useProjectLibraryStore } from '@/store/projectLibraryStore'
+import { useViewerStore } from '@/store/viewerStore'
 import { t, type TranslationKey } from '@/lib/i18n'
 import { ProjectThumb } from './ProjectThumb'
 
@@ -57,6 +58,9 @@ export function ProjectHub({ open, onOpenChange, initialTab = 'projects', onMess
 
   const loadOfficialProduct = (id: string) => {
     load(instantiateOfficialProduct(id))
+    const viewer = useViewerStore.getState()
+    if (viewer.walkthrough) viewer.setWalkthrough(false)
+    viewer.setView('iso')
     onOpenChange(false)
     onMessage?.(t('tpl.loaded'))
   }

@@ -62,3 +62,9 @@ The 2D mode switches between the editable floor plan, a read-only elevation of e
 ## Product catalog glazing
 
 The Bologna 3×3 and 4×3 presets use the published 122 × 177 cm double door, two 45 × 180 cm fixed sidelights and one 125 × 78 cm double side window. The manufacturer photos inform the glazing grids and finishes. The positions and sidelight sill height are modeled estimates. The Venezia and Padova presets use glazed double doors on their angled faces. Padova's door is modeled at 129 cm wide because the published 131 cm width exceeds the available opening on the prototype's angled wall.
+
+## Contextual 3D staging
+
+Selecting **Customize this model** opens the 3D view with illustrative assets chosen for the product and the current configuration. The toolbar’s **Illustrative objects** control remembers visibility in this browser. Use **Interior** to see furniture placed inside. Saved projects derive staging from the existing product ID and geometry. Pricing, quantities and plan exports stay independent of staging.
+
+The existing carport presets use cabin approximations. Vehicles are staged outside those approximations. The 470×320 camper preset also shows the full-size Class C beside the cabin, as the vehicle exceeds the published caravan bay. See the [asset inventory](../public/models/contextual/README.md) for licences, geometry, measured file sizes, source URLs and fit limitations.

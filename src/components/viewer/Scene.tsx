@@ -66,15 +66,22 @@ export default function Scene({
   // Frame the camera on everything that is actually visible, extension included.
   useEffect(() => () => registerCapture(null), [])
   const showContext = useViewerStore((s) => s.showContext)
-  const context = useMemo(() => (showContext && !showcase ? contextPlacements(deferred) : []), [deferred, showContext, showcase])
+  const context = useMemo(() => {
+    if (!showContext || showcase || walkthrough || exploded || deferred.id !== config.id) return []
+    const items = contextPlacements(deferred)
+    return inside ? items.filter((item) => item.surface === 'floor') : items
+  }, [deferred, config.id, showContext, showcase, walkthrough, exploded, inside])
   const bounds = useMemo(() => {
     const base = deferred.extension ? extensionPlanBounds(deferred, deferred.extension) : undefined
-    if (!context.length) return base
     const { widthM: W, depthM: D } = deferred.dimensions
+    if (!context.length && !base) return undefined
     return context.reduce((b, i) => ({
       minX: Math.min(b.minX, i.x - i.sizeX / 2), maxX: Math.max(b.maxX, i.x + i.sizeX / 2),
       minZ: Math.min(b.minZ, i.z - i.sizeZ / 2), maxZ: Math.max(b.maxZ, i.z + i.sizeZ / 2),
-    }), base ?? { minX: -W / 2, maxX: W / 2, minZ: -D / 2, maxZ: D / 2 })
+    }), {
+      minX: Math.min(-W / 2, base?.minX ?? 0), maxX: Math.max(W / 2, base?.maxX ?? 0),
+      minZ: Math.min(-D / 2, base?.minZ ?? 0), maxZ: Math.max(D / 2, base?.maxZ ?? 0),
+    })
   }, [deferred, context])
 
   return (
@@ -156,7 +163,7 @@ export default function Scene({
         onSelect={onSelect}
         onMoveOpening={onMoveOpening}
       />
-      {!inside && <ContextObjects items={context} />}
+      <ContextObjects items={context} />
       {assembly && !reduced && !inside && <AssemblyRig replay={assembly.replay} onStage={assembly.onStage} />}
       {showDimensions && !inside && floors.length === 1 && (
         <DimensionOverlay config={deferred} detailed={detailedDimensions} insetRight={insetRight} />
@@ -164,7 +171,7 @@ export default function Scene({
       {!inside && <CameraRig
         widthM={Math.max(...floors.map((f) => f.dimensions.widthM))}
         depthM={Math.max(...floors.map((f) => f.dimensions.depthM))}
-        totalHeightM={totalH}
+        totalHeightM={Math.max(totalH, ...context.map((item) => item.height))}
         view={view}
         nonce={viewNonce}
         animate={!reduced}

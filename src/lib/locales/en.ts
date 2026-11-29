@@ -544,6 +544,8 @@ export const en: Record<keyof typeof it, string> = {
   'site.corner': "Corner cabin: loaded as a rectangle. The five-sided shape is not supported yet.",
   'site.photo': "Photo {n}",
   'site.note': "Figures read from casacasette.it on {date}. Opening positions are estimated.",
+  'site.carportPreview': 'The editable cabin approximates this carport. The vehicle is shown outside.',
+  'site.camperPreview': 'The full-size motorhome is shown beside the cabin because it exceeds the published shelter dimensions.',
   'tpl.customize': 'Customize this model',
   'tpl.source': 'Official product details',
   'tpl.category.garden': 'Garden cabin',

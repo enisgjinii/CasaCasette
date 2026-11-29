@@ -62,8 +62,12 @@ interface ViewerState {
 }
 
 const MOTION_KEY = 'casa.motion'
+const CONTEXT_KEY = 'casa.context'
 const readMotion = () => {
   try { return window.localStorage.getItem(MOTION_KEY) !== 'off' } catch { return true }
+}
+const readContext = () => {
+  try { return window.localStorage.getItem(CONTEXT_KEY) !== 'off' } catch { return true }
 }
 
 export const useViewerStore = create<ViewerState>((set) => ({
@@ -85,7 +89,7 @@ export const useViewerStore = create<ViewerState>((set) => ({
   // Asking for detail also switches measurements on if they were hidden.
   toggleDetailedDimensions: () => set((s) => ({ detailedDimensions: !(s.detailedDimensions && s.showDimensions), showDimensions: true })),
   showRoof: true,
-  showContext: true,
+  showContext: readContext(),
   showGrid: true,
   showCosts: false,
   inspectorOpen: true,
@@ -99,7 +103,13 @@ export const useViewerStore = create<ViewerState>((set) => ({
   setToast: (toast) => set({ toast }),
   setMode: (mode) => set(mode === 'plan' ? { mode, walkthrough: false } : { mode }),
   setView: (view) => set((s) => ({ mode: '3d', view, viewNonce: s.viewNonce + 1 })),
-  toggle: (key) => set((s) => ({ [key]: !s[key] })),
+  toggle: (key) => set((s) => {
+    const value = !s[key]
+    if (key === 'showContext') {
+      try { window.localStorage.setItem(CONTEXT_KEY, value ? 'on' : 'off') } catch { /* preference stays for this visit */ }
+    }
+    return { [key]: value }
+  }),
   setShowCosts: (showCosts) => set({ showCosts }),
   setTab: (tab) => set({ tab }),
   requestZoom: (kind) => set((s) => ({ zoom: { kind, nonce: s.zoom.nonce + 1 } })),

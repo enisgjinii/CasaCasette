@@ -16,24 +16,22 @@ class Optional extends Component<{ children: ReactNode }, { failed: boolean }> {
 }
 
 function Model({ item }: { item: ContextPlacement }) {
+  const asset = CONTEXT_ASSETS[item.asset]
   // No Draco (it would fetch a decoder from a CDN); meshopt's decoder is bundled.
-  const { scene } = useGLTF(`/models/contextual/${item.asset}.glb`, false, true)
+  const { scene } = useGLTF(asset.path, false, true)
   const model = useMemo(() => {
     const object = scene.clone(true)
     object.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) child.castShadow = child.receiveShadow = true
     })
-    const box = new THREE.Box3().setFromObject(object)
-    const size = box.getSize(new THREE.Vector3())
-    const centre = box.getCenter(new THREE.Vector3())
-    object.position.sub(new THREE.Vector3(centre.x, box.min.y, centre.z))
+    const { min, max } = asset.bounds
+    object.position.set(-(min[0]! + max[0]!) / 2, -min[1]!, -(min[2]! + max[2]!) / 2)
     const holder = new THREE.Group()
     holder.add(object)
-    // One uniform factor to the real length, so proportions are never distorted.
-    holder.scale.setScalar(CONTEXT_ASSETS[item.asset].lengthM / Math.max(size.x, size.z))
+    holder.scale.setScalar(asset.scale)
     return holder
-  }, [scene, item.asset])
-  return <group position={[item.x, GROUND_Y, item.z]} rotation={[0, item.rotationY, 0]}>
+  }, [scene, asset])
+  return <group name={`context:${item.asset}`} position={[item.x, item.surface === 'floor' ? 0 : GROUND_Y, item.z]} rotation={[0, item.rotationY, 0]} dispose={null}>
     <primitive object={model} />
   </group>
 }

@@ -590,6 +590,8 @@ export const it = {
   'site.corner': "Casetta angolare: caricata come rettangolo. La forma a cinque lati non è ancora supportata.",
   'site.photo': "Foto {n}",
   'site.note': "Dati letti da casacasette.it il {date}. La posizione delle aperture è stimata.",
+  'site.carportPreview': 'L’anteprima modificabile usa una casetta per rappresentare questa tettoia. Il veicolo è mostrato all’esterno.',
+  'site.camperPreview': 'Il camper è mostrato a grandezza reale accanto alla casetta perché supera le dimensioni pubblicate della tettoia.',
   'tpl.customize': 'Personalizza questo modello',
   'tpl.source': 'Dettagli prodotto ufficiali',
   'tpl.category.garden': 'Casetta da giardino',

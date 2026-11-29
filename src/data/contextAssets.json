@@ -1,0 +1,560 @@
+{
+  "bucket": {
+    "name": "Wooden Bucket 01",
+    "category": "stable",
+    "path": "/models/contextual/bucket.glb",
+    "source": "https://polyhaven.com/a/wooden_bucket_01",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bucket_01/wooden_bucket_01_1k.gltf",
+    "originalDownload": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bucket_01/wooden_bucket_01_1k.gltf",
+    "author": "James Ray Cock",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -0.18446113818508744,
+        0.00013674795627593994,
+        -0.16996565792762913
+      ],
+      "max": [
+        0.18253889323686887,
+        0.5499991178512573,
+        0.17226564709383302
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 0,
+    "originalBytes": 2331642,
+    "bytes": 134028,
+    "triangles": 5006,
+    "primitives": 1
+  },
+  "frontier-water-trough": {
+    "name": "Plank water trough",
+    "category": "stable",
+    "path": "/models/contextual/frontier-water-trough.glb",
+    "source": "https://tevy.dev/models/frontier-water-trough",
+    "download": "https://tevy.dev/models/frontier-water-trough/v1/lod1.glb",
+    "originalDownload": "https://tevy.dev/models/frontier-water-trough/v1/lod0.glb",
+    "author": "tevy",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -1.0300002098083496,
+        3.65383093796634e-05,
+        -0.3699475835210568
+      ],
+      "max": [
+        1.0300002098083496,
+        0.6599634283120193,
+        0.3699475835210568
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 0,
+    "originalBytes": 161160,
+    "bytes": 18964,
+    "triangles": 204,
+    "primitives": 4,
+    "originalDimensionsM": [
+      2.06,
+      0.65993,
+      0.7399
+    ]
+  },
+  "garden-set": {
+    "name": "Outdoor Table Chair Set 01",
+    "category": "outdoor",
+    "path": "/models/contextual/garden-set.glb",
+    "source": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/outdoor_table_chair_set_01/outdoor_table_chair_set_01_1k.gltf",
+    "originalDownload": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/outdoor_table_chair_set_01/outdoor_table_chair_set_01_1k.gltf",
+    "author": "James Ray Cock",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -0.42552383124012383,
+        -0.00600007479614123,
+        -0.8110612598448947
+      ],
+      "max": [
+        0.3161448404445277,
+        0.8527066309524189,
+        0.9062489829682893
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 0,
+    "originalBytes": 1242380,
+    "bytes": 218380,
+    "triangles": 9582,
+    "primitives": 2
+  },
+  "hatchback": {
+    "name": "Generic electric hatchback",
+    "category": "vehicle",
+    "path": "/models/contextual/hatchback.glb",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/generic-electric-hatchback-6f7e33fa",
+    "download": "https://files.innerscene.com/library/generic-electric-hatchback-6f7e33fa/1dce89fba8b776b471d7/generic-electric-hatchback.glb",
+    "originalDownload": "https://files.innerscene.com/library/generic-electric-hatchback-6f7e33fa/1dce89fba8b776b471d7/generic-electric-hatchback.glb",
+    "author": "Innerscene Corp",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -2.133500057272613,
+        -5.3671492674600696e-05,
+        -1.0685749164525724
+      ],
+      "max": [
+        2.161299467086792,
+        1.5265956143994335,
+        1.0685749760572172
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 90,
+    "originalBytes": 4298180,
+    "bytes": 984744,
+    "triangles": 65685,
+    "primitives": 13,
+    "originalDimensionsM": [
+      4.2948,
+      1.527,
+      2.1371
+    ]
+  },
+  "hay-bale": {
+    "name": "Round hay bale",
+    "category": "stable",
+    "path": "/models/contextual/hay-bale.glb",
+    "source": "https://opengameart.org/content/hay-bale",
+    "download": "https://opengameart.org/sites/default/files/hay_bale.7z",
+    "originalDownload": "https://opengameart.org/sites/default/files/hay_bale.7z",
+    "author": "carlosjorgereis",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -0.6000000238418579,
+        -5.960464477539063e-08,
+        -0.6000000238418579
+      ],
+      "max": [
+        0.6000000238418579,
+        1.199999988079071,
+        0.6000000238418579
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 0,
+    "originalBytes": 346341,
+    "bytes": 38996,
+    "triangles": 308,
+    "primitives": 1
+  },
+  "horse": {
+    "name": "Standing horse",
+    "category": "stable",
+    "path": "/models/contextual/horse.glb",
+    "source": "https://opengameart.org/content/realtime-ranchers-3d-model-pack",
+    "download": "https://opengameart.org/sites/default/files/horse.zip",
+    "originalDownload": "https://opengameart.org/sites/default/files/horse.zip",
+    "author": "Lyndon Daniels",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -0.39424228960351504,
+        -7.730739708300405e-05,
+        -1.4711464643478394
+      ],
+      "max": [
+        0.39424228960351504,
+        1.9500773550807988,
+        1.4711464643478394
+      ]
+    },
+    "scale": 0.85,
+    "rotationDeg": 0,
+    "originalBytes": 18130019,
+    "bytes": 397180,
+    "triangles": 14372,
+    "primitives": 3
+  },
+  "laden-wooden-handcart": {
+    "name": "Market handcart",
+    "category": "kiosk",
+    "path": "/models/contextual/laden-wooden-handcart.glb",
+    "source": "https://tevy.dev/models/laden-wooden-handcart",
+    "download": "https://tevy.dev/models/laden-wooden-handcart/v1/lod1.glb",
+    "originalDownload": "https://tevy.dev/models/laden-wooden-handcart/v1/lod0.glb",
+    "author": "tevy",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -0.6599554834277949,
+        -0.007962962305048504,
+        -0.8240000009536743
+      ],
+      "max": [
+        0.6599554834277949,
+        0.9679629566798602,
+        1.5237104892730713
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 0,
+    "originalBytes": 161672,
+    "bytes": 30056,
+    "triangles": 1500,
+    "primitives": 1,
+    "originalDimensionsM": [
+      1.31991,
+      0.97478,
+      2.34771
+    ]
+  },
+  "motorhome": {
+    "name": "Class C overcab motorhome",
+    "category": "camper",
+    "path": "/models/contextual/motorhome.glb",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/generic-class-c-motorhome-with-over-cab-bed-e03c6bf3",
+    "download": "https://files.innerscene.com/library/generic-class-c-motorhome-with-over-cab-bed-e03c6bf3/cda520364ed343b47557/generic-class-c-motorhome-with-over-cab-bed.glb",
+    "originalDownload": "https://files.innerscene.com/library/generic-class-c-motorhome-with-over-cab-bed-e03c6bf3/cda520364ed343b47557/generic-class-c-motorhome-with-over-cab-bed.glb",
+    "author": "Innerscene Corp",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -3.7080005453899503,
+        -4.7154792890302666e-05,
+        -1.3039569669848603
+      ],
+      "max": [
+        3.8109984397888184,
+        3.1404896988597812,
+        1.225202303517453
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 90,
+    "originalBytes": 6593780,
+    "bytes": 1414472,
+    "triangles": 79384,
+    "primitives": 34,
+    "originalDimensionsM": [
+      7.519,
+      3.14044,
+      2.52875
+    ]
+  },
+  "office-chair": {
+    "name": "Office task chair",
+    "category": "office",
+    "path": "/models/contextual/office-chair.glb",
+    "source": "https://tevy.dev/models/office-chair",
+    "download": "https://tevy.dev/models/office-chair/v1/lod1.glb",
+    "originalDownload": "https://tevy.dev/models/office-chair/v1/lod0.glb",
+    "author": "tevy",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -0.32602033019065857,
+        -1.2030952977332143e-05,
+        -0.33018080681579703
+      ],
+      "max": [
+        0.32602033019065857,
+        1.1335184574127197,
+        0.34199959134414876
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 0,
+    "originalBytes": 436548,
+    "bytes": 58616,
+    "triangles": 5189,
+    "primitives": 2,
+    "originalDimensionsM": [
+      0.65204,
+      1.13333,
+      0.67161
+    ]
+  },
+  "office-desk": {
+    "name": "Office desk with monitor",
+    "category": "office",
+    "path": "/models/contextual/office-desk.glb",
+    "source": "https://tevy.dev/models/office-desk",
+    "download": "https://tevy.dev/models/office-desk/v2/lod1.glb",
+    "originalDownload": "https://tevy.dev/models/office-desk/v2/lod0.glb",
+    "author": "tevy",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -0.699999988079071,
+        2.072207036440954e-05,
+        -0.35005340143020897
+      ],
+      "max": [
+        0.699999988079071,
+        1.186391135534616,
+        0.35005340143020897
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 0,
+    "originalBytes": 404904,
+    "bytes": 62932,
+    "triangles": 4940,
+    "primitives": 2,
+    "originalDimensionsM": [
+      1.4,
+      1.18637,
+      0.70011
+    ]
+  },
+  "potted-plant": {
+    "name": "Potted Plant 02",
+    "category": "outdoor",
+    "path": "/models/contextual/potted-plant.glb",
+    "source": "https://polyhaven.com/a/potted_plant_02",
+    "download": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_02/potted_plant_02_1k.gltf",
+    "originalDownload": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_02/potted_plant_02_1k.gltf",
+    "author": "Rico Cilliers",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -0.3964144382625818,
+        5.1516976804028e-05,
+        -0.4203364514087075
+      ],
+      "max": [
+        0.3044969942420721,
+        0.8412180221904899,
+        0.23707398027181625
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 0,
+    "originalBytes": 2634698,
+    "bytes": 591288,
+    "triangles": 44579,
+    "primitives": 3,
+    "originalDimensionsM": [
+      0.70116,
+      0.84118,
+      0.65739
+    ]
+  },
+  "sedan": {
+    "name": "White four-door sedan",
+    "category": "vehicle",
+    "path": "/models/contextual/sedan.glb",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/white-four-door-sedan-1f271353",
+    "download": "https://files.innerscene.com/library/white-four-door-sedan-1f271353/726f282367fb68e038d8/white-four-door-sedan.glb",
+    "originalDownload": "https://files.innerscene.com/library/white-four-door-sedan-1f271353/726f282367fb68e038d8/white-four-door-sedan.glb",
+    "author": "Innerscene Corp",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -2.405199962668121,
+        0.00010617332474860408,
+        -1.0905638320827578
+      ],
+      "max": [
+        2.4346388578414917,
+        1.5452771067026956,
+        1.090563772478113
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 90,
+    "originalBytes": 5063760,
+    "bytes": 1253492,
+    "triangles": 72985,
+    "primitives": 10,
+    "originalDimensionsM": [
+      4.8403,
+      1.54514,
+      2.1809
+    ]
+  },
+  "split-firewood-stack": {
+    "name": "Split firewood stack",
+    "category": "storage",
+    "path": "/models/contextual/split-firewood-stack.glb",
+    "source": "https://tevy.dev/models/split-firewood-stack",
+    "download": "https://tevy.dev/models/split-firewood-stack/v1/lod1.glb",
+    "originalDownload": "https://tevy.dev/models/split-firewood-stack/v1/lod0.glb",
+    "author": "tevy",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -0.3203391432762146,
+        0.0008082352380587854,
+        -0.24376720945452096
+      ],
+      "max": [
+        0.2856229245662689,
+        0.5158584244980158,
+        0.24361736337755563
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 0,
+    "originalBytes": 404432,
+    "bytes": 59476,
+    "triangles": 2268,
+    "primitives": 1,
+    "originalDimensionsM": [
+      0.60686,
+      0.57396,
+      0.48714
+    ]
+  },
+  "suv": {
+    "name": "Generic compact SUV",
+    "category": "vehicle",
+    "path": "/models/contextual/suv.glb",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/generic-compact-suv-9f157ee5",
+    "download": "https://files.innerscene.com/library/generic-compact-suv-9f157ee5/fbafbd81b04c3d969f9c/generic-compact-suv.glb",
+    "originalDownload": "https://files.innerscene.com/library/generic-compact-suv-9f157ee5/fbafbd81b04c3d969f9c/generic-compact-suv.glb",
+    "author": "Innerscene Corp",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -2.2323000011965632,
+        1.7526721185101568e-05,
+        -1.0866549666545198
+      ],
+      "max": [
+        2.260666608810425,
+        1.729938536615946,
+        1.086654907049875
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 90,
+    "originalBytes": 4782932,
+    "bytes": 1090420,
+    "triangles": 70242,
+    "primitives": 14,
+    "originalDimensionsM": [
+      4.49297,
+      1.72999,
+      2.1735
+    ]
+  },
+  "teardrop": {
+    "name": "Teardrop travel trailer",
+    "category": "camper",
+    "path": "/models/contextual/teardrop.glb",
+    "source": "https://www.innerscene.com/tools/library/3d-parts/generic-teardrop-travel-trailer-601b8038",
+    "download": "https://files.innerscene.com/library/generic-teardrop-travel-trailer-601b8038/b663cbba6998100a9c44/generic-teardrop-travel-trailer.glb",
+    "originalDownload": "https://files.innerscene.com/library/generic-teardrop-travel-trailer-601b8038/b663cbba6998100a9c44/generic-teardrop-travel-trailer.glb",
+    "author": "Innerscene Corp",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -1.9900000095367432,
+        -4.038167258330061e-05,
+        -0.9298686373676551
+      ],
+      "max": [
+        1.9130120140591576,
+        1.8194106871078697,
+        0.9298686373676551
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": -90,
+    "originalBytes": 2618576,
+    "bytes": 497408,
+    "triangles": 25958,
+    "primitives": 24,
+    "originalDimensionsM": [
+      3.903,
+      1.81932,
+      1.86
+    ]
+  },
+  "wooden-bed": {
+    "name": "Pine single bed",
+    "category": "residential",
+    "path": "/models/contextual/wooden-bed.glb",
+    "source": "https://tevy.dev/models/wooden-bed",
+    "download": "https://tevy.dev/models/wooden-bed/v1/lod1.glb",
+    "originalDownload": "https://tevy.dev/models/wooden-bed/v1/lod0.glb",
+    "author": "tevy",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -0.5017977044935407,
+        -4.7264111272316e-05,
+        -1
+      ],
+      "max": [
+        0.5020171091909589,
+        0.9060472822310843,
+        1
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 0,
+    "originalBytes": 982100,
+    "bytes": 72188,
+    "triangles": 4000,
+    "primitives": 1,
+    "originalDimensionsM": [
+      1.00381,
+      0.90609,
+      2
+    ]
+  },
+  "wooden-crate": {
+    "name": "Wooden supply crate",
+    "category": "storage",
+    "path": "/models/contextual/wooden-crate.glb",
+    "source": "https://tevy.dev/models/wooden-crate",
+    "download": "https://tevy.dev/models/wooden-crate/v1/lod1.glb",
+    "originalDownload": "https://tevy.dev/models/wooden-crate/v1/lod0.glb",
+    "author": "tevy",
+    "license": "CC0-1.0",
+    "attributionRequired": false,
+    "bounds": {
+      "min": [
+        -0.3027864708950781,
+        -0.0013727621408179402,
+        -0.30086521165235997
+      ],
+      "max": [
+        0.3005025401165747,
+        0.6021372675895691,
+        0.30168707029684544
+      ]
+    },
+    "scale": 1,
+    "rotationDeg": 0,
+    "originalBytes": 747160,
+    "bytes": 32176,
+    "triangles": 240,
+    "primitives": 1,
+    "originalDimensionsM": [
+      0.60298,
+      0.60342,
+      0.60232
+    ]
+  }
+}
