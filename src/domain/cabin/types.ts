@@ -1,3 +1,4 @@
+import type { ContextInstance } from '@/domain/context/context'
 import type { FootprintSpec } from '@/domain/footprint/footprint'
 /**
  * Core domain model of a parametric cabin.
@@ -244,6 +245,11 @@ export interface CabinConfiguration {
   cornerJoint: CornerJoint
   /** Catalogue product this design started from; drives illustrative objects in the 3D view. */
   productId?: string
+  /** Freestanding timber shelter with no walls or deck. */
+  carport?: { postSizeM: number }
+  caravanBay?: { widthM: number }
+  bareFloor?: boolean
+  contextObjects?: ContextInstance[]
   /** The front side has no wall, only narrow corner returns (woodsheds). */
   openFront?: boolean
   roof: RoofConfig

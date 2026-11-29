@@ -1,3 +1,4 @@
+import { carportFrame } from '@/domain/geometry/shelter'
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { WALL_IDS, type CabinConfiguration, type WallId } from '@/domain/cabin/types'
 import { COURSE_HEIGHT_M, cornerProjectionM } from '@/domain/geometry/corners'
@@ -141,6 +142,7 @@ function Elevation({ config, wall }: { config: CabinConfiguration; wall: WallId 
   const line = { stroke: '#000', strokeWidth: 1, vectorEffect: 'non-scaling-stroke' as const }
   const openings = config.openings.filter((o) => o.wall === wall)
   const open = Boolean(config.openFront) && wall === 'front'
+  const posts = config.carport ? carportFrame(config).posts : undefined
 
   return (
     <Paper
@@ -152,10 +154,13 @@ function Elevation({ config, wall }: { config: CabinConfiguration; wall: WallId 
       {(px) => (
         <>
           <clipPath id={clip}><polygon points={body} /></clipPath>
-          <polygon points={body} fill={open ? '#fff' : '#efcd93'} {...line} />
-          {!open && <g clipPath={`url(#${clip})`}>{courses.map((y) => <line key={y} x1={0} x2={L} y1={y} y2={y} {...line} />)}</g>}
+          {posts ? posts.map((post, i) => {
+            const u = ((post.x - origin[0]) * Math.cos(rotationY) - (post.z - origin[2]) * Math.sin(rotationY)) * 100
+            return <rect key={i} x={u - post.size * 50} y={-post.height * 100} width={post.size * 100} height={post.height * 100} fill="#efcd93" {...line} />
+          }) : <polygon points={body} fill={open ? '#fff' : '#efcd93'} {...line} />}
+          {!open && !posts && <g clipPath={`url(#${clip})`}>{courses.map((y) => <line key={y} x1={0} x2={L} y1={y} y2={y} {...line} />)}</g>}
           {/* log ends of the crossing walls */}
-          {tail > 0 && [-tail, L].map((x) => (
+          {!posts && tail > 0 && [-tail, L].map((x) => (
             <g key={x}>
               <rect x={x} y={-eave} width={tail} height={eave} fill="#efcd93" {...line} />
               {courses.filter((y) => y > -eave).map((y) => <line key={y} x1={x} x2={x + tail} y1={y} y2={y} {...line} />)}
@@ -214,7 +219,10 @@ function Foundation({ config }: { config: CabinConfiguration }) {
     <Paper label={config.name} title={t('sheet.foundationTitle')} note={t('sheet.demoNote')} bounds={{ minX: -45, maxX: W + 45, minY: -45, maxY: D + 45 }}>
       {(px) => (
         <>
-          <rect x={0} y={0} width={W} height={D} fill="none" stroke="#000" strokeWidth={px(1)} />
+          {config.carport ? carportFrame(config).posts.map((post) =>
+            <rect key={`${post.x}:${post.z}`} x={W / 2 + (post.x - post.size / 2) * 100} y={D / 2 + (post.z - post.size / 2) * 100}
+              width={post.size * 100} height={post.size * 100} fill="none" stroke="#000" strokeWidth={px(1)} />
+          ) : <rect x={0} y={0} width={W} height={D} fill="none" stroke="#000" strokeWidth={px(1)} />}
           <Dim px={px} a={[0, D]} b={[W, 0]} />
           <Dim px={px} a={[0, -24]} b={[W, -24]} />
           <Dim px={px} a={[W + 24, D]} b={[W + 24, 0]} />

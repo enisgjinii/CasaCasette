@@ -1,3 +1,4 @@
+import { carportFrame, caravanShelter } from '@/domain/geometry/shelter'
 import type { BuildingFloor, CabinConfiguration } from '@/domain/cabin/types'
 import { floorConfig, levelsOf } from './levels'
 import { planPoint } from '@/domain/geometry/plan'
@@ -32,12 +33,19 @@ export function floorPlanSvg(config: CabinConfiguration, floor: BuildingFloor, t
     const g = stairGeometry(config, s)
     return rect(g.opening.x0 + w / 2, g.opening.z0 + d / 2, g.opening.x1 - g.opening.x0, g.opening.z1 - g.opening.z0, '#fff', g.errors.length ? '#c33' : '#555') + g.boxes.map((b) => rect(b.x0 + w / 2, b.z0 + d / 2, b.x1 - b.x0, b.z1 - b.z0, '#c8b597', '#777')).join('')
   }).join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2000" viewBox="-0.9 -1.1 ${w + 1.8} ${d + 2.2}">
-    ${rect(-0.9, -1.1, w + 1.8, d + 2.2, '#fff')}
+  const annex = caravanShelter(cfg)
+  const shell = cfg.carport
+    ? rect(-cfg.roof.overhangM, -cfg.roof.overhangM, w + 2 * cfg.roof.overhangM, d + 2 * cfg.roof.overhangM, 'none', '#555')
+      + carportFrame(cfg).posts.map(({ x, z, size }) => rect(w / 2 + x - size / 2, d / 2 + z - size / 2, size, size, '#c8b597', '#555')).join('')
+    : rect(0, 0, w, d, '#f6eee1', '#333') + rooms
+      + line(t / 2, 0, t / 2, d, '#888', t) + line(w - t / 2, 0, w - t / 2, d, '#888', t)
+      + line(0, t / 2, w, t / 2, '#888', t) + line(0, d - t / 2, w, d - t / 2, '#888', t)
+  const bay = annex ? rect(w, -cfg.roof.overhangM, annex.bay.dimensions.widthM + cfg.roof.overhangM, d + 2 * cfg.roof.overhangM, 'none', '#555')
+    + carportFrame(annex.bay).posts.filter((post) => post.x > 0).map((post) => rect(w / 2 + annex.x + post.x - post.size / 2, d / 2 + post.z - post.size / 2, post.size, post.size, '#c8b597', '#555')).join('') : ''
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2000" viewBox="-0.9 -1.1 ${w + (cfg.caravanBay?.widthM ?? 0) + 1.8} ${d + 2.2}">
+    ${rect(-0.9, -1.1, w + (cfg.caravanBay?.widthM ?? 0) + 1.8, d + 2.2, '#fff')}
     ${text(w / 2, -0.72, title, 0.2)}
-    ${rect(0, 0, w, d, '#f6eee1', '#333')}${rooms}
-    ${line(t / 2, 0, t / 2, d, '#888', t)}${line(w - t / 2, 0, w - t / 2, d, '#888', t)}
-    ${line(0, t / 2, w, t / 2, '#888', t)}${line(0, d - t / 2, w, d - t / 2, '#888', t)}
+    ${shell}${bay}
     ${walls}${drawn}${openings}${stairs}
     ${line(0, -0.3, w, -0.3)}${line(-0.3, 0, -0.3, d)}
     ${text(w / 2, -0.35, `${(w * 100).toFixed(0)} cm`)}${text(-0.5, d / 2, `${(d * 100).toFixed(0)} cm`)}

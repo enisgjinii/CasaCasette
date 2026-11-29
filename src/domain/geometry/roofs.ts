@@ -45,9 +45,9 @@ function cornerRoofSlabs(cfg: CabinConfiguration, footprint: Footprint): RoofSla
   })
 }
 
-/** The front canopy applies to rectangular gable roofs. */
+/** Rectangular roofs can carry a deeper overhang on the front edge. */
 export function frontRoofOverhang(cfg: CabinConfiguration): number {
-  return cfg.roof.type === 'gable' && !cfg.footprint
+  return !cfg.footprint
     ? cfg.roof.frontOverhangM ?? cfg.roof.overhangM
     : cfg.roof.overhangM
 }
@@ -121,7 +121,6 @@ export function buildRoofSlabs(cfg: CabinConfiguration): RoofSlab[] {
   const o = cfg.roof.overhangM
   const t = cfg.roof.boardThicknessM ?? ROOF_LIMITS.slabThicknessM
   const xe = W / 2 + o
-  const ze = D / 2 + o
   const zBack = D / 2 + rearRoofOverhang(cfg)
   const zFront = D / 2 + frontRoofOverhang(cfg)
   const p = cfg.roof.pitchDeg * DEG
@@ -131,10 +130,10 @@ export function buildRoofSlabs(cfg: CabinConfiguration): RoofSlab[] {
     return [
       {
         corners: [
-          [-xe, h(-xe, -ze), -ze],
-          [xe, h(xe, -ze), -ze],
-          [xe, h(xe, ze), ze],
-          [-xe, h(-xe, ze), ze],
+          [-xe, h(-xe, -zBack), -zBack],
+          [xe, h(xe, -zBack), -zBack],
+          [xe, h(xe, zFront), zFront],
+          [-xe, h(-xe, zFront), zFront],
         ],
         thicknessM: t,
       },
@@ -188,5 +187,5 @@ export function gutterLength(cfg: CabinConfiguration): number {
     return footprint.edges.filter((e) => Math.round(e.normal.x) === low[0] && Math.round(e.normal.z) === low[1]).reduce((s, e) => s + e.lengthM + 2 * footprintOverhang(cfg, footprint), 0)
   }
   if (cfg.roof.type === 'gable') return 2 * (D + rearRoofOverhang(cfg) + frontRoofOverhang(cfg))
-  return cfg.roof.highSide === 'left' || cfg.roof.highSide === 'right' ? D + 2 * o : W + 2 * o
+  return cfg.roof.highSide === 'left' || cfg.roof.highSide === 'right' ? D + rearRoofOverhang(cfg) + frontRoofOverhang(cfg) : W + 2 * o
 }

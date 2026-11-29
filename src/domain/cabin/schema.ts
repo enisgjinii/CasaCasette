@@ -1,3 +1,4 @@
+import contextAssets from '@/data/contextAssets.json'
 import { z } from 'zod'
 import { footprintErrors } from '@/domain/footprint/footprint'
 import { wallErrors } from '@/domain/building/drawnWalls'
@@ -113,6 +114,16 @@ const cabinConfigBaseSchema = z.object({
   cornerJoint: z.enum(CORNER_JOINTS).default('flush'),
   openFront: z.boolean().optional(),
   productId: z.string().max(80).optional(),
+  carport: z.object({ postSizeM: finite(0.06, 0.3) }).optional(),
+  caravanBay: z.object({ widthM: finite(1, 5) }).optional(),
+  bareFloor: z.boolean().optional(),
+  contextObjects: z.array(z.object({
+    id: z.string().min(1).max(80),
+    asset: z.enum(Object.keys(contextAssets) as [keyof typeof contextAssets, ...(keyof typeof contextAssets)[]]),
+    x: finite(-15, 15), z: finite(-15, 15),
+    facing: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),
+    surface: z.enum(['ground', 'floor']), hidden: z.boolean().optional(),
+  })).max(32).refine((items) => new Set(items.map((item) => item.id)).size === items.length).optional(),
   roof: z.object({
     type: z.enum(ROOF_TYPES),
     pitchDeg: finite(1, 60),

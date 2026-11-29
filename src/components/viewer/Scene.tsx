@@ -1,3 +1,5 @@
+import { caravanShelter } from '@/domain/geometry/shelter'
+import { OrientationCube } from './OrientationCube'
 import { ContextObjects } from './ContextObjects'
 import { contextPlacements } from '@/domain/context/context'
 import { useViewerStore } from '@/store/viewerStore'
@@ -65,24 +67,26 @@ export default function Scene({
   const inside = walkthrough || view === 'interior'
   // Frame the camera on everything that is actually visible, extension included.
   useEffect(() => () => registerCapture(null), [])
+  const panTool = useViewerStore((s) => s.viewportTool === 'pan')
   const showContext = useViewerStore((s) => s.showContext)
   const context = useMemo(() => {
     if (!showContext || showcase || walkthrough || exploded || deferred.id !== config.id) return []
     const items = contextPlacements(deferred)
     return inside ? items.filter((item) => item.surface === 'floor') : items
   }, [deferred, config.id, showContext, showcase, walkthrough, exploded, inside])
-  const bounds = useMemo(() => {
-    const base = deferred.extension ? extensionPlanBounds(deferred, deferred.extension) : undefined
+  const buildingBounds = useMemo(() => {
+    const annex = caravanShelter(deferred)
+    const ext = deferred.extension ? extensionPlanBounds(deferred, deferred.extension) : undefined
     const { widthM: W, depthM: D } = deferred.dimensions
-    if (!context.length && !base) return undefined
-    return context.reduce((b, i) => ({
-      minX: Math.min(b.minX, i.x - i.sizeX / 2), maxX: Math.max(b.maxX, i.x + i.sizeX / 2),
-      minZ: Math.min(b.minZ, i.z - i.sizeZ / 2), maxZ: Math.max(b.maxZ, i.z + i.sizeZ / 2),
-    }), {
-      minX: Math.min(-W / 2, base?.minX ?? 0), maxX: Math.max(W / 2, base?.maxX ?? 0),
-      minZ: Math.min(-D / 2, base?.minZ ?? 0), maxZ: Math.max(D / 2, base?.maxZ ?? 0),
-    })
-  }, [deferred, context])
+    return {
+      minX: Math.min(-W / 2, ext?.minX ?? 0), maxX: Math.max(W / 2, ext?.maxX ?? 0, annex?.maxX ?? 0),
+      minZ: Math.min(-D / 2, ext?.minZ ?? 0), maxZ: Math.max(D / 2, ext?.maxZ ?? 0),
+    }
+  }, [deferred])
+  const bounds = useMemo(() => context.reduce((b, i) => ({
+    minX: Math.min(b.minX, i.x - i.sizeX / 2), maxX: Math.max(b.maxX, i.x + i.sizeX / 2),
+    minZ: Math.min(b.minZ, i.z - i.sizeZ / 2), maxZ: Math.max(b.maxZ, i.z + i.sizeZ / 2),
+  }), buildingBounds), [buildingBounds, context])
 
   return (
     <Canvas
@@ -101,7 +105,7 @@ export default function Scene({
         registerCapture(() => {
           // Render synchronously so the buffer is valid, then composite over white for a clean PNG.
           // Export a centred frame, without the on-screen offset for the settings panel.
-          const camera = state.get().camera as THREE.PerspectiveCamera
+          const camera = state.get().camera as THREE.PerspectiveCamera | THREE.OrthographicCamera
           const view = camera.view?.enabled ? { ...camera.view } : null
           camera.clearViewOffset()
           state.gl.render(state.scene, camera)
@@ -119,7 +123,7 @@ export default function Scene({
           return out.toDataURL('image/png')
         })
       }}
-      onPointerMissed={() => interactive && onSelect(null)}
+      onPointerMissed={() => interactive && !panTool && onSelect(null)}
     >
       {/* One warm sun for form and shadows; the outdoor HDR supplies sky fill and reflections. */}
       <directionalLight
@@ -159,19 +163,23 @@ export default function Scene({
         config={deferred}
         selection={selection}
         showRoof={showRoof}
-        interactive={interactive && !inside}
+        interactive={interactive && !inside && !panTool}
         onSelect={onSelect}
         onMoveOpening={onMoveOpening}
       />
-      <ContextObjects items={context} />
+      <ContextObjects items={context} interactive={interactive && !inside && !panTool} selection={selection} onSelect={onSelect} />
       {assembly && !reduced && !inside && <AssemblyRig replay={assembly.replay} onStage={assembly.onStage} />}
       {showDimensions && !inside && floors.length === 1 && (
-        <DimensionOverlay config={deferred} detailed={detailedDimensions} insetRight={insetRight} />
+        <DimensionOverlay config={deferred} detailed={detailedDimensions} insetRight={insetRight} editable={interactive && !showcase && !panTool} />
       )}
       {!inside && <CameraRig
         widthM={Math.max(...floors.map((f) => f.dimensions.widthM))}
         depthM={Math.max(...floors.map((f) => f.dimensions.depthM))}
         totalHeightM={Math.max(totalH, ...context.map((item) => item.height))}
+        buildingHeightM={totalH}
+        insetRight={insetRight}
+        selection={selection}
+        projectId={deferred.id}
         view={view}
         nonce={viewNonce}
         animate={!reduced}
@@ -179,7 +187,9 @@ export default function Scene({
         framingScale={showcase ? 0.66 : 1}
         enabled={interactive}
         bounds={bounds}
+        buildingBounds={buildingBounds}
       />}
+      {!inside && interactive && !showcase && <OrientationCube insetRight={insetRight} />}
       {inside && <WalkthroughRig key={walkthrough ? 'walk' : 'stand'} config={deferred} still={!walkthrough} />}
       <SceneReadiness revision={deferred} onReady={onReady} />
     </Canvas>

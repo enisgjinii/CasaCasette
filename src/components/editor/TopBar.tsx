@@ -71,16 +71,16 @@ export function TopBar({ onMessage, onNew, onOpenHub, hidden, panelOpen, onToggl
     <>
       <header className="pointer-events-none absolute left-2 top-2 z-30 sm:left-3 sm:top-3">
         <div className="studio-glass pointer-events-auto flex h-11 min-w-0 items-center rounded-full px-3">
-          <Link to="/" aria-label={t('toolbar.home')} className="shrink-0 rounded-full [&_img]:h-7 [&_img]:w-[108px] [&_img]:mix-blend-multiply">
+          <Link to="/" aria-label={t('toolbar.home')} className="shrink-0 rounded-full [&_img]:h-7 [&_img]:w-[108px] [&_img]:mix-blend-multiply max-[360px]:[&_img]:w-[76px]">
             <Wordmark className="[&>span]:hidden sm:[&>span]:inline-flex" />
           </Link>
           <span aria-hidden className="mx-2.5 hidden h-4 w-px bg-line md:block" />
           <span title={t('quote.project')} className="hidden max-w-[220px] truncate text-[12.5px] font-bold text-muted md:block">{config.name || '—'}</span>
-          <span aria-hidden className="mx-2.5 h-4 w-px shrink-0 bg-line" />
+          <span aria-hidden className="mx-2.5 h-4 w-px shrink-0 bg-line max-[360px]:mx-1.5" />
           <div role="group" aria-label={t('welcome.lang')} className="flex shrink-0 gap-0.5">
             {([['it', '/flags/it.svg'], ['en', '/flags/gb.svg']] as const).map(([code, flag]) => (
               <button key={code} type="button" lang={code} aria-pressed={locale === code} aria-label={t(`loc.${code}`)} title={t(`loc.${code}`)} onClick={() => setLocale(code)}
-                className="grid h-7 w-8 place-items-center rounded-full opacity-55 transition hover:opacity-100 aria-pressed:bg-primary-soft aria-pressed:opacity-100 aria-pressed:ring-1 aria-pressed:ring-secondary">
+                className="grid h-7 w-8 place-items-center rounded-full opacity-55 transition hover:opacity-100 aria-pressed:bg-primary-soft aria-pressed:opacity-100 aria-pressed:ring-1 aria-pressed:ring-secondary max-[360px]:w-7">
                 <img src={flag} alt="" className="h-3 w-[18px] rounded-[2px] object-cover shadow-[0_0_0_1px_rgb(25_28_20/0.12)]" />
               </button>
             ))}

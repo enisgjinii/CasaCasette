@@ -1,10 +1,10 @@
 import { OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
-import type { ViewPreset } from '@/store/viewerStore'
-import { useViewerStore } from '@/store/viewerStore'
+import type { Selection } from '@/store/projectStore'
+import { useViewerStore, type ViewPreset } from '@/store/viewerStore'
 
 export interface FramingBounds {
   minX: number
@@ -13,10 +13,14 @@ export interface FramingBounds {
   maxZ: number
 }
 
+type Lens = THREE.PerspectiveCamera | THREE.OrthographicCamera
+type Pose = { target: THREE.Vector3; offset: THREE.Vector3; halfHeight: number }
+type Transition = { from: Pose; to: Pose; elapsed: number }
 interface Props {
   widthM: number
   depthM: number
   totalHeightM: number
+  buildingHeightM: number
   view: ViewPreset
   nonce: number
   animate: boolean
@@ -24,160 +28,202 @@ interface Props {
   framingScale?: number
   enabled?: boolean
   bounds?: FramingBounds
+  buildingBounds: FramingBounds
+  insetRight: number
+  selection: Selection
+  projectId: string
 }
 
-const DIRS: Record<Exclude<ViewPreset, 'interior'>, THREE.Vector3> = {
-  top: new THREE.Vector3(0, 1, 0.0001).normalize(),
-  iso: new THREE.Vector3(0.78, 0.5, 1).normalize(),
-  front: new THREE.Vector3(0, 0.12, 1).normalize(),
-  back: new THREE.Vector3(0, 0.12, -1).normalize(),
-  left: new THREE.Vector3(-1, 0.12, 0).normalize(),
-  right: new THREE.Vector3(1, 0.12, 0).normalize(),
+const FOV = 32
+const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
+const directions = {
+  iso: [1, 1, 1], front: [0, 0, 1], back: [0, 0, -1],
+  left: [-1, 0, 0], right: [1, 0, 0], top: [0, 1, 0],
+} as const
+
+const isOrtho = (camera: Lens): camera is THREE.OrthographicCamera => 'isOrthographicCamera' in camera
+
+function spanAtTarget(camera: Lens, target: THREE.Vector3) {
+  return isOrtho(camera) ? 1 / camera.zoom : camera.position.distanceTo(target) * TAN_HALF_FOV
 }
 
-const FOV_DEG = 32
-
-/** Camera pose that fits a footprint (overhang included) in a viewport of the given aspect ratio. */
-export function framing(view: Exclude<ViewPreset, 'interior'>, W: number, D: number, H: number, aspect: number, overhang = 0.4, centre?: { x: number; z: number }, framingScale = 1) {
-  const half = (FOV_DEG * Math.PI) / 360
-  const halfMin = Math.atan(Math.tan(half) * Math.min(1, aspect))
-  const radius = Math.hypot(W + 2 * overhang, D + 2 * overhang, H) / 2
-  const dist = (radius * 1.2 * framingScale) / Math.sin(halfMin)
-  const target = new THREE.Vector3(centre?.x ?? 0, H * 0.42, centre?.z ?? 0)
-  return { position: target.clone().addScaledVector(DIRS[view], dist), target }
+function poseForBox(box: THREE.Box3, direction: THREE.Vector3, aspect: number, scale = 1): Pose {
+  const target = box.getCenter(new THREE.Vector3())
+  const size = box.getSize(new THREE.Vector3()).multiplyScalar(0.5)
+  const right = new THREE.Vector3(direction.z, 0, -direction.x)
+  if (right.lengthSq() < 1e-12) right.set(1, 0, 0)
+  right.normalize()
+  const up = direction.clone().cross(right)
+  const extent = (axis: THREE.Vector3) => size.x * Math.abs(axis.x) + size.y * Math.abs(axis.y) + size.z * Math.abs(axis.z)
+  const halfHeight = Math.max(0.12, Math.max(extent(up), extent(right) / aspect) * 1.2 * scale)
+  return { target, halfHeight, offset: direction.clone().multiplyScalar(halfHeight / TAN_HALF_FOV + extent(direction) * scale) }
 }
 
-function framingSize(widthM: number, depthM: number, bounds?: FramingBounds) {
-  if (!bounds) return { W: widthM, D: depthM, centre: undefined as { x: number; z: number } | undefined }
-  return {
-    W: Math.max(widthM, bounds.maxX - bounds.minX),
-    D: Math.max(depthM, bounds.maxZ - bounds.minZ),
-    centre: { x: (bounds.minX + bounds.maxX) / 2, z: (bounds.minZ + bounds.maxZ) / 2 },
+function applyPose(camera: Lens, controls: OrbitControlsImpl, pose: Pose) {
+  controls.target.copy(pose.target)
+  camera.position.copy(pose.target).add(pose.offset)
+  if (isOrtho(camera)) {
+    camera.zoom = 1 / pose.halfHeight
+    camera.updateProjectionMatrix()
   }
+  controls.update()
 }
 
-const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)
+function selectedBounds(scene: THREE.Scene, selection: Selection) {
+  const box = new THREE.Box3()
+  if (!selection) return box
+  scene.traverseVisible((object) => {
+    const item = object.userData.selection as Selection | undefined
+    if (item?.kind !== selection.kind) return
+    if ('id' in selection && (!('id' in item) || selection.id !== item.id)) return
+    if (selection.kind === 'wall' && (item.kind !== 'wall' || item.wall !== selection.wall)) return
+    box.expandByObject(object)
+  })
+  return box
+}
 
-/** Orbit controls with sensible limits and eased transitions between view presets. */
-export function CameraRig({ widthM, depthM, totalHeightM, view, nonce, animate, autoRotate, framingScale = 1, enabled = true, bounds }: Props) {
-  const camera = useThree((s) => s.camera)
+/** Both lenses use the same orbit target and are owned by the existing R3F viewport. */
+export function CameraRig(props: Props) {
+  const { view, nonce, animate, autoRotate, enabled = true, framingScale = 1, projectId } = props
+  const camera = useThree((s) => s.camera) as Lens
+  const get = useThree((s) => s.get)
+  const set = useThree((s) => s.set)
   const invalidate = useThree((s) => s.invalidate)
+  const { width, height } = useThree((s) => s.size)
+  const panTool = useViewerStore((s) => s.viewportTool === 'pan')
+  const projection = useViewerStore((s) => s.projection)
+  const orbitDirection = useViewerStore((s) => s.orbitDirection)
+  const zoomCommand = useViewerStore((s) => s.zoom)
+  const [perspective] = useState(() => get().camera as THREE.PerspectiveCamera)
+  const [orthographic] = useState(() => Object.assign(new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 200), { manual: true }))
   const controls = useRef<OrbitControlsImpl>(null)
-  const goal = useRef<{ fromPos: THREE.Vector3; fromTarget: THREE.Vector3; toPos: THREE.Vector3; toTarget: THREE.Vector3; t: number } | null>(null)
+  const target = useRef(new THREE.Vector3())
+  const transition = useRef<Transition | null>(null)
   const first = useRef(true)
-  useEffect(() => {
-    const lens = camera as THREE.PerspectiveCamera
-    lens.fov = FOV_DEG
-    lens.updateProjectionMatrix()
-    invalidate()
-  }, [camera, invalidate])
-  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height))
-  const dims = useRef({ widthM, depthM, totalHeightM, aspect, bounds })
-  dims.current = { widthM, depthM, totalHeightM, aspect, bounds }
-  /** Camera pose that fits the whole building for the chosen view. */
-  const poseFor = () => {
-    const { W, D, centre } = framingSize(dims.current.widthM, dims.current.depthM, dims.current.bounds)
-    return framing(view === 'interior' ? 'iso' : view, W, D, dims.current.totalHeightM, dims.current.aspect, 0.4, centre, framingScale)
-  }
+  const lastZoom = useRef(zoomCommand.nonce)
+  const latest = useRef(props)
+  latest.current = props
+  const aspect = width / Math.max(1, height)
+  const usableAspect = Math.max(0.1, (width - props.insetRight) / Math.max(1, height))
+  const span = Math.max(props.widthM, props.depthM, props.totalHeightM, (props.bounds?.maxX ?? 0) - (props.bounds?.minX ?? 0), (props.bounds?.maxZ ?? 0) - (props.bounds?.minZ ?? 0))
 
-  useEffect(() => {
+  useLayoutEffect(() => () => {
+    if (get().camera === orthographic) set({ camera: perspective })
+  }, [get, set, perspective, orthographic])
+
+  useLayoutEffect(() => {
+    orthographic.left = -aspect
+    orthographic.right = aspect
+    orthographic.updateProjectionMatrix()
+    perspective.near = 0.02
+    perspective.updateProjectionMatrix()
+    const next = enabled && projection === 'orthographic' ? orthographic : perspective
+    const previous = get().camera as Lens
+    if (previous !== next) {
+      transition.current = null
+      const halfHeight = spanAtTarget(previous, target.current)
+      next.position.copy(previous.position)
+      next.quaternion.copy(previous.quaternion)
+      if (isOrtho(next)) next.zoom = 1 / Math.max(halfHeight, 0.01)
+      else next.position.sub(target.current).normalize().multiplyScalar(halfHeight / TAN_HALF_FOV).add(target.current)
+      next.updateProjectionMatrix()
+      set({ camera: next })
+    }
+    invalidate()
+  }, [aspect, enabled, projection, perspective, orthographic, get, set, invalidate])
+
+  useLayoutEffect(() => {
+    if (controls.current) {
+      controls.current.target.copy(target.current)
+      controls.current.update()
+    }
+  }, [camera])
+
+  const frame = useRef(usableAspect)
+  frame.current = usableAspect
+  const go = (pose: Pose, immediate: boolean) => {
     const c = controls.current
     if (!c) return
-    const f = poseFor()
-    if (first.current || !animate) {
-      first.current = false
-      camera.position.copy(f.position)
-      c.target.copy(f.target)
-      c.update()
-      invalidate()
-      // Demand-mode safety net: guarantee the first frames are painted even if rAF was throttled.
-      const timers = [120, 600].map((ms) => setTimeout(invalidate, ms))
-      return () => timers.forEach(clearTimeout)
+    const lens = get().camera as Lens
+    transition.current = immediate ? null : {
+      from: { target: c.target.clone(), offset: lens.position.clone().sub(c.target), halfHeight: spanAtTarget(lens, c.target) },
+      to: pose, elapsed: 0,
     }
-    goal.current = { fromPos: camera.position.clone(), fromTarget: c.target.clone(), toPos: f.position, toTarget: f.target, t: 0 }
+    if (immediate) applyPose(lens, c, pose)
     invalidate()
+  }
+
+  const boxFor = (entireScene: boolean) => {
+    const p = latest.current
+    const b = entireScene ? p.bounds : p.buildingBounds
+    return new THREE.Box3(
+      new THREE.Vector3((b?.minX ?? -p.widthM / 2) - 0.25, 0, (b?.minZ ?? -p.depthM / 2) - 0.25),
+      new THREE.Vector3((b?.maxX ?? p.widthM / 2) + 0.25, entireScene ? p.totalHeightM : p.buildingHeightM, (b?.maxZ ?? p.depthM / 2) + 0.25),
+    )
+  }
+
+  useEffect(() => {
+    const direction = new THREE.Vector3(...(orbitDirection ?? directions[view === 'interior' ? 'iso' : view])).normalize()
+    go(poseForBox(boxFor(true), direction, frame.current, framingScale), first.current || !animate)
+    first.current = false
+    // A geometry edit and a projection-only switch preserve the current orbit pose.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view, nonce, animate, camera, invalidate])
+  }, [view, nonce, orbitDirection, projectId])
 
-  // When the cabin grows, shrinks or gains an extension, keep the same relative framing instead of
-  // letting the model clip or drift off centre.
-  const fs = framingSize(widthM, depthM, bounds)
-  const radius = Math.hypot(fs.W, fs.D, totalHeightM)
-  const centreX = fs.centre?.x ?? 0
-  const centreZ = fs.centre?.z ?? 0
-  const lastFrame = useRef({ radius, centreX, centreZ })
   useEffect(() => {
     const c = controls.current
-    const prev = lastFrame.current
-    lastFrame.current = { radius, centreX, centreZ }
-    const k = radius / prev.radius
-    const dx = centreX - prev.centreX
-    const dz = centreZ - prev.centreZ
-    if (!c || goal.current) return
-    if (Math.abs(k - 1) < 0.02 && Math.abs(dx) < 0.01 && Math.abs(dz) < 0.01) return
-    const offset = camera.position.clone().sub(c.target).multiplyScalar(k)
-    c.target.set(centreX, c.target.y * k, centreZ)
-    camera.position.copy(c.target).add(offset)
-    c.update()
-    invalidate()
-  }, [radius, centreX, centreZ, camera, invalidate])
-
-  // Toolbar zoom buttons: dolly towards / away from the target, or re-frame the current view.
-  const zoomCmd = useViewerStore((s) => s.zoom)
-  const lastZoom = useRef(zoomCmd.nonce)
-  useEffect(() => {
-    const c = controls.current
-    if (!c || zoomCmd.nonce === lastZoom.current) return
-    lastZoom.current = zoomCmd.nonce
-    if (zoomCmd.kind === 'fit') {
-      const f = poseFor()
-      goal.current = { fromPos: camera.position.clone(), fromTarget: c.target.clone(), toPos: f.position, toTarget: f.target, t: 0 }
+    if (!c || zoomCommand.nonce === lastZoom.current) return
+    lastZoom.current = zoomCommand.nonce
+    const lens = get().camera as Lens
+    const offset = lens.position.clone().sub(c.target)
+    const direction = offset.clone().normalize()
+    if (zoomCommand.kind === 'in' || zoomCommand.kind === 'out') {
+      const factor = zoomCommand.kind === 'in' ? 0.8 : 1.25
+      go({ target: c.target.clone(), offset: offset.multiplyScalar(factor), halfHeight: spanAtTarget(lens, c.target) * factor }, !animate)
     } else {
-      const k = zoomCmd.kind === 'in' ? 0.8 : 1.25
-      const offset = camera.position.clone().sub(c.target).multiplyScalar(k)
-      goal.current = { fromPos: camera.position.clone(), fromTarget: c.target.clone(), toPos: c.target.clone().add(offset), toTarget: c.target.clone(), t: 0 }
+      const box = zoomCommand.kind === 'focus' ? selectedBounds(get().scene, latest.current.selection) : boxFor(zoomCommand.kind === 'fit')
+      if (!box.isEmpty()) go(poseForBox(box, direction, frame.current), !animate)
     }
-    invalidate()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [zoomCmd, view, camera, invalidate])
+  }, [zoomCommand])
 
   useFrame((_, dt) => {
-    const g = goal.current
+    const g = transition.current
     const c = controls.current
     if (!g || !c) return
-    g.t = Math.min(1, g.t + dt / 1.15)
-    const k = ease(g.t)
-    c.target.lerpVectors(g.fromTarget, g.toTarget, k)
-    // Travel on an arc around the cabin, rising a little mid-way, rather than cutting straight through.
-    const from = new THREE.Spherical().setFromVector3(g.fromPos.clone().sub(g.fromTarget))
-    const to = new THREE.Spherical().setFromVector3(g.toPos.clone().sub(g.toTarget))
+    g.elapsed = Math.min(1, g.elapsed + Math.min(dt, 0.05) / 0.48)
+    const k = THREE.MathUtils.smootherstep(g.elapsed, 0, 1)
+    const from = new THREE.Spherical().setFromVector3(g.from.offset)
+    const to = new THREE.Spherical().setFromVector3(g.to.offset)
     const turn = Math.atan2(Math.sin(to.theta - from.theta), Math.cos(to.theta - from.theta))
-    const arc = new THREE.Spherical(
-      THREE.MathUtils.lerp(from.radius, to.radius, k) * (1 + 0.09 * Math.sin(k * Math.PI) * Math.min(1, Math.abs(turn))),
-      THREE.MathUtils.lerp(from.phi, to.phi, k),
-      from.theta + turn * k,
-    )
-    camera.position.setFromSpherical(arc).add(c.target)
-    c.update()
-    if (g.t >= 1) goal.current = null
+    from.set(THREE.MathUtils.lerp(from.radius, to.radius, k), THREE.MathUtils.lerp(from.phi, to.phi, k), from.theta + turn * k)
+    applyPose(camera, c, {
+      target: g.from.target.clone().lerp(g.to.target, k),
+      offset: new THREE.Vector3().setFromSpherical(from),
+      halfHeight: THREE.MathUtils.lerp(g.from.halfHeight, g.to.halfHeight, k),
+    })
+    if (g.elapsed === 1) transition.current = null
     else invalidate()
   })
 
-  const span = Math.max(widthM, depthM, totalHeightM)
-  return (
-    <OrbitControls
-      ref={controls}
-      makeDefault
-      enabled={enabled}
-      enablePan={false}
-      enableDamping
-      dampingFactor={0.1}
-      minDistance={2.5}
-      maxDistance={Math.max(24, span * 4)}
-      minPolarAngle={0}
-      maxPolarAngle={Math.PI / 2 - 0.03}
-      autoRotate={autoRotate}
-      autoRotateSpeed={0.7}
-    />
-  )
+  return <OrbitControls
+    ref={controls}
+    makeDefault
+    enabled={enabled}
+    enablePan={enabled}
+    mouseButtons={{ LEFT: panTool ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN }}
+    touches={{ ONE: panTool ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
+    zoomToCursor={enabled}
+    enableDamping={animate}
+    dampingFactor={0.13}
+    minDistance={Math.max(0.08, span * 0.012)}
+    maxDistance={Math.max(25, span * 12)}
+    minZoom={1 / Math.max(20, span * 4)}
+    maxZoom={25}
+    maxPolarAngle={Math.PI / 2}
+    autoRotate={autoRotate}
+    autoRotateSpeed={0.7}
+    onStart={() => { transition.current = null }}
+    onChange={() => { if (controls.current) target.current.copy(controls.current.target) }}
+  />
 }

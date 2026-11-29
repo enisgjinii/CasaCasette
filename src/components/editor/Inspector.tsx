@@ -1,3 +1,4 @@
+import { ContextInspector } from './ContextInspector'
 import { DoorOpen, Fence, House, Paintbrush, PanelRightClose, Sofa } from 'lucide-react'
 import { gsap } from 'gsap'
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent } from 'react'
@@ -14,7 +15,9 @@ import { InteriorTab } from './InteriorTab'
 
 /** Right-hand settings panel with a compact icon tab strip; selecting an element jumps to its properties. */
 export function Inspector({ onClose, compact }: { onClose?: () => void; compact?: boolean }) {
-  const { tab, setTab } = useViewerStore()
+  const { tab: requestedTab, setTab } = useViewerStore()
+  const carport = useProjectStore((s) => Boolean(s.config.carport))
+  const tab = carport && requestedTab !== 'structure' && requestedTab !== 'finishes' ? 'structure' : requestedTab
   const selection = useProjectStore((s) => s.selection)
   const motion = useMotion()
   const panel = useRef<HTMLDivElement>(null)
@@ -35,6 +38,7 @@ export function Inspector({ onClose, compact }: { onClose?: () => void; compact?
     { value: 'extension', label: t('insp.extension'), icon: Fence },
     { value: 'interior', label: t('arch.title'), icon: Sofa },
   ]
+  if (carport) tabs.splice(0, tabs.length, ...tabs.filter(({ value }) => value === 'structure' || value === 'finishes'))
 
   const selectTab = (next: InspectorTab) => {
     setTab(next)
@@ -56,7 +60,7 @@ export function Inspector({ onClose, compact }: { onClose?: () => void; compact?
   }
 
   useEffect(() => {
-    if (selection) setTab(selection.kind === 'extension' ? 'extension' : ['partition', 'room', 'stair', 'furniture', 'drawnWall', 'wallOpening'].includes(selection.kind) ? 'interior' : 'elements')
+    if (selection && selection.kind !== 'context') setTab(selection.kind === 'extension' ? 'extension' : ['partition', 'room', 'stair', 'furniture', 'drawnWall', 'wallOpening'].includes(selection.kind) ? 'interior' : 'elements')
   }, [selection, setTab])
 
   return (
@@ -97,6 +101,7 @@ export function Inspector({ onClose, compact }: { onClose?: () => void; compact?
       </div>
 
       <div ref={panel} id="inspector-panel" role="tabpanel" aria-labelledby={`inspector-tab-${tab}`} tabIndex={0} className="thin-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3 pt-0.5 focus-visible:outline-none">
+        {selection?.kind === 'context' && <ContextInspector id={selection.id} />}
         {tab === 'interior' && <InteriorTab />}
         {tab === 'structure' && <StructureTab />}
         {tab === 'elements' && <ElementsTab />}

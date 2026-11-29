@@ -9,6 +9,7 @@ import { validateConfiguration } from '@/domain/validation/validate'
 import { wallHorizontal, wallOrigin, wallSections } from '@/domain/building/drawnWalls'
 import { furnitureDefinition } from '@/domain/furniture/catalog'
 import { Toilet, Washbasin } from './Fixtures'
+import { FurnitureTransform } from './FurnitureTransform'
 import { FurnitureModel } from './FurnitureModel'
 import { floorMaterial } from './materials'
 import { CabinModel } from './CabinModel'
@@ -72,7 +73,7 @@ export function BuildingModel({ exploded = false, isolatedFloorId, cutaway, conf
           { a: p.door.positionM + p.door.widthM / 2, b: span / 2, bottom: 0, top: height },
           { a: p.door.positionM - p.door.widthM / 2, b: p.door.positionM + p.door.widthM / 2, bottom: p.door.heightM, top: height },
         ] : [{ a: -span / 2, b: span / 2, bottom: 0, top: height }]
-        return <group key={p.id}>
+        return <group key={p.id} userData={{ selection: { kind: 'partition', id: p.id } }}>
           {sections.filter((section) => section.b > section.a && section.top > section.bottom).map((section, i) => <mesh key={i}
             position={[alongZ ? p.positionM : (section.a + section.b) / 2, (section.top + section.bottom) / 2, alongZ ? (section.a + section.b) / 2 : p.positionM]}
             material={floorMaterial(floor.finishes.woodTone)} castShadow receiveShadow
@@ -85,7 +86,7 @@ export function BuildingModel({ exploded = false, isolatedFloorId, cutaway, conf
         const horizontal = wallHorizontal(w)
         const origin = wallOrigin(w)
         const at = (a: number, b: number) => (a + b) / 2
-        return <group key={w.id}>
+        return <group key={w.id} userData={{ selection: { kind: 'drawnWall', id: w.id } }}>
           {wallSections(w, floor.dimensions.wallHeightM).map((s, i) => {
             const cx = horizontal ? origin.x + at(s.a, s.b) : w.x0
             const cz = horizontal ? w.z0 : origin.z + at(s.a, s.b)
@@ -100,22 +101,17 @@ export function BuildingModel({ exploded = false, isolatedFloorId, cutaway, conf
         const def = furnitureDefinition(item.kind)
         if (!def) return null
         const Fixture = item.kind === 'toilet' ? Toilet : item.kind === 'sink' ? Washbasin : null
-        if (Fixture) {
-          return <group key={item.id} position={[item.xM, 0, item.zM]} rotation={[0, -item.rotation * Math.PI / 180, 0]}
-            onClick={active && interactive ? (e) => { e.stopPropagation(); onSelect({ kind: 'furniture', id: item.id }) } : undefined}>
-            <Fixture />
-          </group>
-        }
-        return <group key={item.id} position={[item.xM, 0, item.zM]} rotation={[0, -item.rotation * Math.PI / 180, 0]}
-          onClick={active && interactive ? (e) => { e.stopPropagation(); onSelect({ kind: 'furniture', id: item.id }) } : undefined}>
-          <FurnitureModel def={def} fallback={
+        return <FurnitureTransform key={item.id} item={item} definition={def} interactive={active && interactive}
+          selected={active && selection?.kind === 'furniture' && selection.id === item.id}
+          select={(event) => { event.stopPropagation(); if (event.delta <= 5) onSelect({ kind: 'furniture', id: item.id }) }}>
+          {Fixture ? <Fixture /> : <FurnitureModel def={def} fallback={
             <mesh position={[0, def.heightM / 2, 0]} material={furnitureMaterial(def.color)} castShadow receiveShadow>
               <boxGeometry args={[def.widthM, def.heightM, def.depthM]} />
-            </mesh>} />
-        </group>
+            </mesh>} />}
+        </FurnitureTransform>
       })}
       {stairs.filter(({ stair, geometry }) => stair.fromFloorId === floor.id && !geometry.errors.length).map(({ stair, geometry }) =>
-        <group key={stair.id} onClick={active && interactive ? (e) => { e.stopPropagation(); onSelect({ kind: 'stair', id: stair.id }) } : undefined}>
+        <group key={stair.id} userData={{ selection: { kind: 'stair', id: stair.id } }} onClick={active && interactive ? (e) => { e.stopPropagation(); onSelect({ kind: 'stair', id: stair.id }) } : undefined}>
           {geometry.boxes.map((b, i) => <group key={i}>
             <mesh position={[(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2]} material={stair.material === 'wood' ? floorMaterial(floor.finishes.woodTone) : finishMaterials.steel} castShadow receiveShadow>
               <boxGeometry args={[b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0]} />

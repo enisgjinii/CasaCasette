@@ -124,11 +124,26 @@ export default function ConfiguratorPage() {
         e.preventDefault(); useProjectStore.getState().removeWallOpening(selection.id)
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'drawnWall') {
         e.preventDefault(); useProjectStore.getState().removeWall(selection.id)
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'context') {
+        e.preventDefault(); useProjectStore.getState().removeContext(selection.id)
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'furniture') {
         e.preventDefault(); useProjectStore.getState().removeFurniture(selection.id)
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'stair') {
         e.preventDefault(); removeStair(selection.id); select(null)
-      } else if (e.key === 'Escape') { select(null); useViewerStore.getState().setPlanTool('select') }
+      } else if (e.key === 'Escape') {
+        select(null)
+        useViewerStore.getState().setPlanTool('select')
+        useViewerStore.getState().setViewportTool('select')
+      } else if (!mod && !e.altKey) {
+        const state = useViewerStore.getState()
+        if (state.mode !== '3d' || state.walkthrough || state.view === 'interior') return
+        const key = e.key.toLowerCase()
+        if (key === 'v') state.setViewportTool('select')
+        if (key === 'm') state.setViewportTool('move')
+        if (key === 'r') state.setViewportTool('rotate')
+        if (key === 'h') state.setViewportTool('pan')
+        if (key === 'f') state.requestZoom(selection ? 'focus' : 'fit')
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -177,7 +192,7 @@ export default function ConfiguratorPage() {
                 isolatedFloorId={viewer.isolateFloor ? est.config.building?.activeFloorId : undefined}
                 selection={selection}
                 onSelect={select}
-                onMoveOpening={moveOpening}
+                onMoveOpening={(id, offset, sill) => moveOpening(id, offset, sill, undefined, true)}
                 view={viewer.view}
                 viewNonce={viewer.viewNonce}
                 showDimensions={viewer.showDimensions && !building}
@@ -197,7 +212,8 @@ export default function ConfiguratorPage() {
             {walking && <WalkthroughHud />}
             {!walking && (
               <>
-                <div className="absolute left-3 top-1 max-lg:top-[7.5rem] lg:bottom-3 lg:top-auto">
+                <div className={cn('absolute left-3 lg:bottom-3', viewer.priceOpen ? 'max-lg:top-[5.65rem]'
+                  : 'max-lg:left-auto max-lg:right-2 max-lg:-top-[3.4rem] sm:max-lg:right-3')}>
                   <div className="studio-float">
                     <SummaryCard compact={!wide} />
                   </div>

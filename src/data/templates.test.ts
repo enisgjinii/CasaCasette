@@ -1,3 +1,7 @@
+import { carportFrame, caravanShelter } from '@/domain/geometry/shelter'
+import { calculateQuantities } from '@/domain/geometry/quantities'
+import { parseCabinConfig } from '@/domain/cabin/schema'
+import { frontRoofOverhang } from '@/domain/geometry/roofs'
 import { DIMENSION_LIMITS } from '@/data/limits'
 
 import { describe, expect, it } from 'vitest'
@@ -6,6 +10,31 @@ import { OFFICIAL_PRODUCTS, SITE_CATALOG, TEMPLATES, TEMPLATE_CONFIGS, instantia
 import { presetOf } from './openingCatalog'
 
 describe('starting templates', () => {
+  it.each(['3x5', '4x6', '5x6', '6x6'])('models the %s carport as six posts with no deck or walls', (size) => {
+    const config = instantiateOfficialProduct(`tettoia-carport-${size}`)
+    expect(config.carport?.postSizeM).toBe(size === '3x5' ? 0.088 : 0.135)
+    expect(carportFrame(config).posts).toHaveLength(6)
+    expect(config.openings).toEqual([])
+    expect(calculateQuantities(config)).toMatchObject({ floorDeckAreaM2: 0, netWallAreaM2: 0 })
+    expect(parseCabinConfig(JSON.parse(JSON.stringify(config))).ok).toBe(true)
+  })
+
+  it('uses the published caravan bay and stable floor specification', () => {
+    const camper = instantiateOfficialProduct('preingresso-roulotte-470x320')
+    expect(camper.dimensions).toMatchObject({ widthM: 3.2, depthM: 4.7 })
+    expect(caravanShelter(camper)?.bay.dimensions).toMatchObject({ widthM: 2.5, depthM: 4.7 })
+    const stable = instantiateOfficialProduct('box-cavalli-7x3')
+    expect(stable.partitions).toHaveLength(1)
+    expect(stable.openings.filter((opening) => opening.variant === 'door-stable')).toHaveLength(2)
+    expect(calculateQuantities(stable).floorDeckAreaM2).toBe(0)
+  })
+
+  it('keeps all five Pescara windows and its deeper front overhang', () => {
+    const config = instantiateOfficialProduct('casetta-pescara-6x4')
+    expect(config.openings.filter((opening) => opening.kind === 'window')).toHaveLength(5)
+    expect(frontRoofOverhang(config)).toBe(0.6)
+  })
+
   it('exposes one descriptor and one configuration per template id', () => {
     expect(TEMPLATES.length).toBeGreaterThan(0)
     expect(Object.keys(TEMPLATE_CONFIGS).sort()).toEqual(TEMPLATES.map((t) => t.id).sort())

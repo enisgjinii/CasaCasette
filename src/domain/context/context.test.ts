@@ -7,7 +7,7 @@ import { floorPlanSvg } from '@/domain/building/planExport'
 import { levelsOf } from '@/domain/building/levels'
 import { calculateEstimate } from '@/domain/pricing/calculate'
 import { DEMO_PRICING } from '@/domain/pricing/demo-pricing'
-import { CONTEXT_ASSETS, contextPlacements } from './context'
+import { canPlaceContext, CONTEXT_ASSETS, contextInstances, contextPlacements } from './context'
 
 const project = (id: string) => instantiateOfficialProduct(id)
 const objects = (id: string) => contextPlacements(project(id))
@@ -33,7 +33,7 @@ describe('contextual objects', () => {
       const before = structuredClone(config)
       for (const item of contextPlacements(config)) {
         const intersectsCabin = Math.abs(item.x) - item.sizeX / 2 < widthM / 2 && Math.abs(item.z) - item.sizeZ / 2 < depthM / 2
-        expect(intersectsCabin, `${product.id} ${item.asset}`).toBe(item.surface === 'floor')
+        expect(intersectsCabin, `${product.id} ${item.asset}`).toBe(item.surface === 'floor' || Boolean(config.carport))
         if (item.surface === 'floor') {
           expect(Math.abs(item.x) + item.sizeX / 2).toBeLessThan(widthM / 2)
           expect(Math.abs(item.z) + item.sizeZ / 2).toBeLessThan(depthM / 2)
@@ -52,11 +52,13 @@ describe('contextual objects', () => {
   })
 
   it('parks the full-size Class C outside the nominal caravan bay', () => {
-    const [camper] = objects('preingresso-roulotte-470x320')
+    const config = project('preingresso-roulotte-470x320')
+    expect(contextPlacements(config).map((item) => item.asset)).toEqual(['teardrop'])
+    const [camper] = contextPlacements({ ...config, caravanBay: undefined })
     expect(camper).toMatchObject({ asset: 'motorhome', surface: 'ground' })
     expect(camper!.sizeZ).toBeGreaterThan(4.7)
     expect(camper!.sizeX).toBeGreaterThan(2.5)
-    expect(camper!.x - camper!.sizeX / 2).toBeGreaterThan(4.7 / 2)
+    expect(camper!.x - camper!.sizeX / 2).toBeGreaterThan(config.dimensions.widthM / 2)
     expect(objects('preingresso-roulotte-3x2-7-veranda-9mq').map((i) => i.asset)).toEqual(['teardrop'])
   })
 
@@ -79,6 +81,21 @@ describe('contextual objects', () => {
     expect(objects('legnaia-3x1').every((i) => i.surface === 'floor' && i.asset === 'split-firewood-stack')).toBe(true)
     expect(objects('legnaia-3x1').length).toBeGreaterThan(1)
     expect(objects('chiosco-fisso-3x2-5').some((i) => i.asset === 'laden-wooden-handcart')).toBe(true)
+  })
+
+  it('round-trips a customized arrangement and rejects overlaps without changing the estimate', () => {
+    const config = project('box-cavalli-7x3')
+    const [first, second] = contextInstances(config)
+    expect(first).toBeDefined()
+    expect(second).toBeDefined()
+    expect(canPlaceContext(config, { ...first!, x: second!.x, z: second!.z })).toBe(false)
+    const moved = { ...first!, z: first!.z + 1 }
+    expect(canPlaceContext(config, moved)).toBe(true)
+    const edited = { ...config, contextObjects: [moved, { ...second!, hidden: true }] }
+    const saved = parseCabinConfig(JSON.parse(JSON.stringify(edited)))
+    expect(saved.ok && contextPlacements(saved.value).map((item) => item.id)).toEqual([first!.id])
+    expect(contextPlacements({ ...edited, contextObjects: [] })).toEqual([])
+    expect(calculateEstimate(edited, DEMO_PRICING)).toEqual(calculateEstimate(config, DEMO_PRICING))
   })
 
   it('leaves totals and SVG drawings independent of the display mapping', () => {

@@ -2,7 +2,7 @@
 
 ## Implemented in this iteration
 
-- Official product picker sourced from CasaCasette's product sitemap: 92 product entries with product-page links and hosted photography, searchable and filterable across cabins, garages, carports/shelters, kiosks, woodsheds and accessories. Selection starts an editable single-floor cabin configuration. Garage entries use the available garage-door preset; other non-cabin types are explicitly marked as cabin approximations. Published items beyond editor limits are clamped to the editor range.
+- Official product picker sourced from CasaCasette's product sitemap: 92 product entries with product-page links and hosted photography, searchable and filterable across cabins, garages, carports/shelters, kiosks, woodsheds and accessories. Selection starts an editable single-floor configuration. The supported structural variants are described below. Published items beyond editor limits are clamped to the editor range.
 - Six data-driven starting templates (compact, garden office, studio, garden room, terrace, veranda).
 - Local multi-project collection with SVG plan previews, rename, duplicate, delete and a 40-project cap.
 - Project hub reachable from the top-bar menu and the welcome page; the normal save action also updates the collection.
@@ -65,6 +65,14 @@ The Bologna 3×3 and 4×3 presets use the published 122 × 177 cm double door, t
 
 ## Contextual 3D staging
 
-Selecting **Customize this model** opens the 3D view with illustrative assets chosen for the product and the current configuration. The toolbar’s **Illustrative objects** control remembers visibility in this browser. Use **Interior** to see furniture placed inside. Saved projects derive staging from the existing product ID and geometry. Pricing, quantities and plan exports stay independent of staging.
+Selecting **Customize this model** opens the 3D view. Staging follows the product and fits its current dimensions. Select an object to move or rotate it, enter coordinates, hide it, duplicate it, replace it within its category, or remove it. Customized arrangements save with the project and support undo and redo. The global visibility preference stays in the browser. Illustrative objects are excluded from structural quantities, the estimate and technical drawings. See the [asset inventory](../public/models/contextual/README.md).
 
-The existing carport presets use cabin approximations. Vehicles are staged outside those approximations. The 470×320 camper preset also shows the full-size Class C beside the cabin, as the vehicle exceeds the published caravan bay. See the [asset inventory](../public/models/contextual/README.md) for licences, geometry, measured file sizes, source URLs and fit limitations.
+## Viewport navigation and editing
+
+The 3D viewport supports orbit, pan, cursor-centred zoom, pinch and true orthographic elevations. The view menu switches projection, fits the structure or scene, and focuses a selected object. The orientation cube tracks the camera and selects faces, upper edges and corners. Pointer input interrupts a camera transition. Perspective and orthographic switching preserve target and apparent scale.
+
+The viewport tool menu provides Select, Move, Rotate and Pan. In Move mode, dragging a selected opening previews a snapped wall-local position and commits once when valid. Furniture and illustrative objects use horizontal translation and quarter-turn rotation handles. Width, depth and total height labels can be edited inline. Escape cancels the active interaction. Shortcuts are V, M, R, H and F.
+
+## Open shelters and stable presets
+
+The four carport listings now load open timber frames with six posts and no wooden floor or walls. Preingresso 470×320 includes a 4.70 × 2.50 m drive-in bay and a compatible teardrop caravan. Box Cavalli 7×3 has a central illustrative stall divider, split doors and a bare floor. Pescara 6×4 has the published 60 cm front overhang and all five windows. Shelter framing, stall layout and unlisted placements are visual estimates. Existing projects keep their saved structure and use the new geometry when a corrected catalog preset is loaded.

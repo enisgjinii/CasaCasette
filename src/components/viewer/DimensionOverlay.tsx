@@ -1,6 +1,7 @@
 import { Html, Line } from '@react-three/drei'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { frontRoofOverhang, rearRoofOverhang, roofRise } from '@/domain/geometry/roofs'
+import { caravanShelter } from '@/domain/geometry/shelter'
 import { extensionPlanBounds } from '@/domain/geometry/extension'
 import type { Vec3 } from '@/domain/geometry/walls'
 import type { CabinConfiguration } from '@/domain/cabin/types'
@@ -26,15 +27,35 @@ function EndDot({ at }: { at: Vec3 }) {
   )
 }
 
-function Dim({ from, to, name, value }: { from: Vec3; to: Vec3; name?: string; value: number }) {
+function Dim({ from, to, name, value, onCommit }: { from: Vec3; to: Vec3; name?: string; value: number; onCommit?(m: number): void }) {
+  const [editing, setEditing] = useState(false)
   const mid: Vec3 = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2]
   return (
     <group>
       <Line points={[from, to]} color={COLOR} lineWidth={1.2} />
       <EndDot at={from} />
       <EndDot at={to} />
-      <Html position={mid} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
-        <span className="dim-label anim-fade">{name && <span className="dim-name">{name}</span>}{cm(value)}</span>
+      <Html position={mid} center zIndexRange={[10, 0]} style={{ pointerEvents: onCommit ? 'auto' : 'none' }}>
+        {editing && onCommit ? <form className="dim-label gap-1" onSubmit={(event) => {
+          event.preventDefault()
+          const raw = new FormData(event.currentTarget).get('centimetres')
+          if (typeof raw === 'string' && raw.trim()) {
+            const next = Number(raw.replace(',', '.')) / 100
+            if (Number.isFinite(next) && next > 0) onCommit(next)
+          }
+          setEditing(false)
+        }} onKeyDown={(event) => {
+          if (event.key === 'Escape') { event.stopPropagation(); setEditing(false) }
+        }}>
+          <input name="centimetres" inputMode="decimal" aria-label={name} autoFocus onFocus={(event) => event.currentTarget.select()}
+            defaultValue={Math.round(value * 100)} className="w-14 rounded bg-field px-1 text-right outline-none focus:ring-2 focus:ring-secondary" />
+          <span>cm</span>
+        </form> : onCommit ? (
+          <button type="button" className="dim-label anim-fade cursor-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary"
+            aria-label={`${name ?? ''} · ${cm(value)}`} onClick={() => setEditing(true)}>
+            {name && <span className="dim-name">{name}</span>}{cm(value)}
+          </button>
+        ) : <span className="dim-label anim-fade">{name && <span className="dim-name">{name}</span>}{cm(value)}</span>}
       </Html>
     </group>
   )
@@ -61,7 +82,11 @@ function Clearances({ config }: { config: CabinConfiguration }) {
   )
 }
 
-export function DimensionOverlay({ config, detailed = false, insetRight = 0 }: { config: CabinConfiguration; detailed?: boolean; insetRight?: number }) {
+export function DimensionOverlay({ config, detailed = false, insetRight = 0, editable = false }: {
+  config: CabinConfiguration; detailed?: boolean; insetRight?: number; editable?: boolean
+}) {
+  const setDimension = useProjectStore((s) => s.setDimension)
+  const setRidgeHeight = useProjectStore((s) => s.setRidgeHeight)
   const { widthM: W, depthM: D, wallHeightM: H } = config.dimensions
   const { overhangM: o, pitchDeg, type } = config.roof
   const front = frontRoofOverhang(config)
@@ -70,7 +95,7 @@ export function DimensionOverlay({ config, detailed = false, insetRight = 0 }: {
   // Keep dimensions outside the extension so they never sit on the deck or its roof.
   const bounds = config.extension ? extensionPlanBounds(config, config.extension) : null
   const minX = bounds ? Math.min(-W / 2, bounds.minX) : -W / 2
-  const maxX = bounds ? Math.max(W / 2, bounds.maxX) : W / 2
+  const maxX = Math.max(W / 2, bounds?.maxX ?? 0, caravanShelter(config)?.maxX ?? 0)
   const maxZ = bounds ? Math.max(D / 2, bounds.maxZ) : D / 2
   const zf = maxZ + off
   const xf = maxX + off
@@ -103,9 +128,9 @@ export function DimensionOverlay({ config, detailed = false, insetRight = 0 }: {
   return (
     <group>
       <Clearances config={config} />
-      <Dim from={[-W / 2, 0.02, zf]} to={[W / 2, 0.02, zf]} name={t('dim.width')} value={W} />
-      <Dim from={[xf, 0.02, D / 2]} to={[xf, 0.02, -D / 2]} name={t('dim.depth')} value={D} />
-      <Dim from={[xh, 0, zf + 0.14]} to={[xh, total, zf + 0.14]} name={t('measure.height')} value={total} />
+      <Dim from={[-W / 2, 0.02, zf]} to={[W / 2, 0.02, zf]} name={t('dim.width')} value={W} onCommit={editable ? (value) => setDimension('widthM', value) : undefined} />
+      <Dim from={[xf, 0.02, D / 2]} to={[xf, 0.02, -D / 2]} name={t('dim.depth')} value={D} onCommit={editable ? (value) => setDimension('depthM', value) : undefined} />
+      <Dim from={[xh, 0, zf + 0.14]} to={[xh, total, zf + 0.14]} name={t('measure.height')} value={total} onCommit={editable ? setRidgeHeight : undefined} />
       {/* Height leaders: from the front-left corner and the ridge out to the vertical dimension. */}
       <ExtensionLine from={[-W / 2, 0, D / 2]} to={[xh, 0, zf + 0.14]} />
       <ExtensionLine from={[0, total, D / 2 + front]} to={[xh, total, zf + 0.14]} />

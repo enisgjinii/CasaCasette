@@ -112,6 +112,7 @@ const BUILT_IN: OpeningPreset[] = [
   },
   { variant: 'door-panelled', kind: 'door', widthM: 0.77, heightM: 1.77, sillHeightM: 0, panes: 1, grid: { cols: 2, rows: 4 }, group: 'door-single', plan: 'single', builtIn: true, ...metaFor(undefined) },
   { variant: 'door-double-glazed', kind: 'door', widthM: 1.31, heightM: 1.77, sillHeightM: 0, panes: 2, grid: { cols: 2, rows: 5 }, group: 'door-double', plan: 'double', builtIn: true, ...metaFor(undefined) },
+  { variant: 'door-stable', kind: 'door', widthM: 1.3, heightM: 2.36, sillHeightM: 0, panes: 1, group: 'door-single', plan: 'single', builtIn: true, ...metaFor(undefined) },
   { variant: 'door-playhouse', kind: 'door', widthM: 0.6, heightM: 1.24, sillHeightM: 0, panes: 1, grid: { cols: 2, rows: 2 }, group: 'door-single', plan: 'single', builtIn: true, ...metaFor(undefined) },
   { variant: 'window-sidelight', kind: 'window', widthM: 0.45, heightM: 1.8, sillHeightM: 0.05, panes: 1, grid: { cols: 2, rows: 5 }, group: 'window-standard', plan: 'window', builtIn: true, ...metaFor(undefined) },
   { variant: 'window-playhouse', kind: 'window', widthM: 0.48, heightM: 0.48, sillHeightM: 0.7, panes: 1, grid: { cols: 2, rows: 2 }, group: 'window-standard', plan: 'window', builtIn: true, ...metaFor(undefined) },

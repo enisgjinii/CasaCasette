@@ -1,3 +1,6 @@
+import { canPlaceContext, contextInstances, type ContextInstance } from '@/domain/context/context'
+import { shelterPitchMin } from '@/domain/geometry/shelter'
+import { ROOF_LIMITS } from '@/data/limits'
 import { stairGeometry } from '@/domain/building/stairs'
 import { levelsOf } from '@/domain/building/levels'
 import type { DrawnWall, InteriorWall, WallOpening, Room, Staircase } from '@/domain/cabin/types'
@@ -50,7 +53,7 @@ import type { TranslationKey } from '@/lib/i18n'
 
 export const PROJECT_STORAGE_KEY = 'casacasette:project:v1'
 
-export type Selection = { kind: 'opening'; id: string } | { kind: 'wall'; wall: WallId } | { kind: 'extension' } | { kind: 'partition' | 'room' | 'stair' | 'furniture' | 'drawnWall' | 'wallOpening'; id: string } | null
+export type Selection = { kind: 'opening'; id: string } | { kind: 'wall'; wall: WallId } | { kind: 'extension' } | { kind: 'partition' | 'room' | 'stair' | 'furniture' | 'drawnWall' | 'wallOpening' | 'context'; id: string } | null
 
 export interface Notice {
   id: number
@@ -86,8 +89,12 @@ interface ProjectState {
   /** Sets the footprint of all floors (`null` = rectangle). Refused with a notice when it cannot be applied safely. */
   setFootprint(spec: FootprintSpec | null): void
   addFurniture(kind: string): void
-  moveFurniture(id: string, xM: number, zM: number): void
-  rotateFurniture(id: string): void
+  updateContext(id: string, changes: Partial<Pick<ContextInstance, 'x' | 'z' | 'facing' | 'asset' | 'hidden'>>): boolean
+  duplicateContext(id: string): void
+  removeContext(id: string): void
+  resetContext(): void
+  moveFurniture(id: string, xM: number, zM: number, separateStep?: boolean): void
+  rotateFurniture(id: string, rotation?: 0 | 90 | 180 | 270): void
   duplicateFurniture(id: string): void
   removeFurniture(id: string): void
   addStair(type: Staircase['type']): void
@@ -111,7 +118,7 @@ interface ProjectState {
   addOpening(variant: OpeningVariant): void
   updateOpening(id: string, patch: Partial<Pick<Opening, 'widthM' | 'heightM' | 'offsetM' | 'sillHeightM'>>): void
   /** Drag placement: snaps to the nearest free slot on the opening's wall; windows also follow the pointer vertically. */
-  moveOpening(id: string, offsetM: number, sillHeightM?: number, wall?: WallId): void
+  moveOpening(id: string, offsetM: number, sillHeightM?: number, wall?: WallId, separateStep?: boolean): void
   setOpeningWall(id: string, wall: WallId): void
   /** Replaces the model of an opening, keeping wall and centre; flags (never removes) the opening if the result is invalid. */
   setOpeningVariant(id: string, variant: OpeningVariant): void
@@ -172,6 +179,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
   const keepSelection = (config: CabinConfiguration, sel: Selection): Selection =>
     sel?.kind === 'opening' && !config.openings.some((o) => o.id === sel.id) ? null :
     sel?.kind === 'extension' && !config.extension ? null :
+    sel?.kind === 'context' && !contextInstances(config).some((item) => item.id === sel.id) ? null :
     sel?.kind === 'partition' && !config.partitions?.some((p) => p.id === sel.id) ? null :
     sel?.kind === 'wallOpening' && !config.walls?.some((w) => w.openings?.some((o) => o.id === sel.id)) ? null :
     sel?.kind === 'drawnWall' && !config.walls?.some((w) => w.id === sel.id) ? null :
@@ -256,15 +264,52 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       if (!item) return
       commit({ ...c, furniture: [...(c.furniture ?? []), item] }, '', { selection: { kind: 'furniture', id: item.id } })
     },
-    moveFurniture: (id, xM, zM) => patch(`furniture:${id}`, (c) => {
+    updateContext: (id, changes) => {
+      const { config } = get()
+      const items = contextInstances(config)
+      const item = items.find((candidate) => candidate.id === id)
+      if (!item) return false
+      const next = { ...item, ...changes }
+      if (!next.hidden && !canPlaceContext(config, next)) return false
+      if (Object.keys(changes).every((key) => next[key as keyof ContextInstance] === item[key as keyof ContextInstance])) return true
+      commit({ ...config, contextObjects: items.map((candidate) => candidate.id === id ? next : candidate) }, '')
+      return true
+    },
+    duplicateContext: (id) => {
+      const { config } = get()
+      const items = contextInstances(config)
+      const item = items.find((candidate) => candidate.id === id)
+      if (!item || items.length >= 32) return
+      const copy = { ...item, id: newId('context'), hidden: false }
+      for (const distance of [0.75, 1.5, 2.5, 4, 6]) {
+        for (const [dx, dz] of [[distance, 0], [-distance, 0], [0, distance], [0, -distance]]) {
+          const candidate = { ...copy, x: item.x + dx!, z: item.z + dz! }
+          if (!canPlaceContext(config, candidate)) continue
+          commit({ ...config, contextObjects: [...items, candidate] }, '', { selection: { kind: 'context', id: copy.id } })
+          return
+        }
+      }
+      set({ notice: notice('viewtool.invalidContext') })
+    },
+    removeContext: (id) => {
+      const { config } = get()
+      commit({ ...config, contextObjects: contextInstances(config).filter((item) => item.id !== id) }, '', { selection: null })
+    },
+    resetContext: () => {
+      const { config } = get()
+      if (config.contextObjects) commit({ ...config, contextObjects: undefined }, '', { selection: null })
+    },
+    moveFurniture: (id, xM, zM, separateStep) => patch(separateStep ? '' : `furniture:${id}`, (c) => {
       const item = c.furniture?.find((f) => f.id === id)
       if (!item || !Number.isFinite(xM) || !Number.isFinite(zM)) return c
       const moved = clampToFloor(c, { ...item, xM, zM })
       return moved.xM === item.xM && moved.zM === item.zM ? c : { ...c, furniture: c.furniture!.map((f) => f.id === id ? moved : f) }
     }),
-    rotateFurniture: (id) => patch('', (c) => {
+    rotateFurniture: (id, rotation) => patch('', (c) => {
       const item = c.furniture?.find((f) => f.id === id)
-      return item ? { ...c, furniture: c.furniture!.map((f) => f.id === id ? clampToFloor(c, rotateFurniture(f)) : f) } : c
+      if (!item || item.rotation === rotation) return c
+      const next = rotation === undefined ? rotateFurniture(item) : { ...item, rotation }
+      return { ...c, furniture: c.furniture!.map((f) => f.id === id ? clampToFloor(c, next) : f) }
     }),
     duplicateFurniture: (id) => {
       const c = get().config
@@ -380,7 +425,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     setRoof: (p) =>
       patch(`roof:${Object.keys(p).join(',')}`, (c) => {
         const roof = { ...c.roof, ...p }
-        roof.pitchDeg = clampPitch(roof.pitchDeg)
+        if (p.pitchDeg !== undefined) roof.pitchDeg = clampPitch(p.pitchDeg, shelterPitchMin(c, ROOF_LIMITS.pitchDeg.min))
         roof.overhangM = clampOverhang(roof.overhangM)
         if (roof.frontOverhangM !== undefined) roof.frontOverhangM = clampFrontOverhang(roof.frontOverhangM)
         return { ...c, roof }
@@ -392,6 +437,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
 
     addOpening: (variant) => {
       const { config, selection } = get()
+      if (config.carport) return
       const preferred = selection?.kind === 'wall' ? selection.wall : undefined
       const res = addOpening(config, variant, preferred)
       if (res.ok) commit(res.config, '', { selection: { kind: 'opening', id: res.opening.id }, notice: null })
@@ -399,6 +445,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     },
     addOpeningAt: (variant, wall, offsetM) => {
       const { config } = get()
+      if (config.carport) return
       const preset = presetOf(variant)
       const range = offsetRange(config, wall, preset.widthM)
       const free = range ? findFreeOffset(config, wall, preset.widthM, Math.min(range.max, Math.max(range.min, offsetM))) : null
@@ -418,8 +465,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     },
     updateOpening: (id, p) =>
       patch(`op:${id}`, (c) => ({ ...c, openings: c.openings.map((o) => (o.id === id ? clampOpening(c, { ...o, ...p }) : o)) })),
-    moveOpening: (id, offsetM, sillHeightM, wall) =>
-      patch(`move:${id}`, (c) => {
+    moveOpening: (id, offsetM, sillHeightM, wall, separateStep) =>
+      patch(separateStep ? '' : `move:${id}`, (c) => {
         const o = c.openings.find((x) => x.id === id)
         if (!o) return c
         const target = wall ?? o.wall

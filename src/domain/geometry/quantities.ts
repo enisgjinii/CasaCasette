@@ -1,3 +1,4 @@
+import { caravanShelter } from './shelter'
 import { cabinFootprint, slabRects, wallSegments, wallsOf } from '@/domain/footprint/segments'
 import { rectArea, stairGeometry } from '@/domain/building/stairs'
 import { floorConfig, floorPlacements } from '@/domain/building/levels'
@@ -84,7 +85,7 @@ export function calculateQuantities(cfg: CabinConfiguration): CabinQuantities {
     }
   } else {
     for (const wall of WALL_IDS) {
-      if (cfg.openFront && wall === 'front') {
+      if (cfg.carport || (cfg.openFront && wall === 'front')) {
         walls[wall] = { lengthM: 0, grossAreaM2: 0, openingsAreaM2: 0, netAreaM2: 0 }
         all.push(walls[wall])
         continue
@@ -113,6 +114,7 @@ export function calculateQuantities(cfg: CabinConfiguration): CabinQuantities {
     entry.areaM2 += o.widthM * o.heightM
   }
 
+  const caravan = caravanShelter(cfg)
   const extension = cfg.extension ? extensionQuantities(cfg, cfg.extension) : undefined
 
   return {
@@ -121,6 +123,7 @@ export function calculateQuantities(cfg: CabinConfiguration): CabinQuantities {
       const crosses = (cfg.partitions ?? []).filter((o) => o.axis !== p.axis).reduce((s, o) => s + o.thicknessM, 0)
       return sum + Math.max(0, (span - crosses / 2) * p.thicknessM * cfg.dimensions.wallHeightM - (p.door ? p.door.widthM * p.door.heightM * p.thicknessM : 0))
     }, 0),
+    floorDeckAreaM2: cfg.carport || cfg.bareFloor ? 0 : undefined,
     perimeterM: footprint?.perimeterM ?? 2 * (W + D),
     floorAreaM2: footprint?.areaM2 ?? W * D,
     walls,
@@ -128,7 +131,7 @@ export function calculateQuantities(cfg: CabinConfiguration): CabinQuantities {
     openingsAreaM2: sum((w) => w.openingsAreaM2),
     netWallAreaM2: net,
     wallVolumeM3: net * (cfg.wallThicknessMm / 1000),
-    roofSurfaceAreaM2: roofSurfaceArea(cfg),
+    roofSurfaceAreaM2: roofSurfaceArea(cfg) + (caravan ? roofSurfaceArea(caravan.bay) : 0),
     roofRiseM: roofRise(cfg),
     totalHeightM: totalHeight(cfg),
     gutterLengthM: gutterLength(cfg),

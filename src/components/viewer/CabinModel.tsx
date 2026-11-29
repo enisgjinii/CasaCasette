@@ -1,3 +1,5 @@
+import { caravanShelter } from '@/domain/geometry/shelter'
+import { ShelterFrame } from './ShelterFrame'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useState } from 'react'
 import { FLOOR_DECK_FALLBACK } from './constants'
@@ -7,7 +9,7 @@ import { buildRoofSlabs } from '@/domain/geometry/roofs'
 import { buildWallModel, type WallSegment } from '@/domain/geometry/wallModel'
 import { cabinFootprint, wallSegments } from '@/domain/footprint/segments'
 import { wallFrame, roofHeightAt, wallThicknessM } from '@/domain/geometry/walls'
-import type { ValidationReport } from '@/domain/validation/validate'
+import { validateOpening, type ValidationReport } from '@/domain/validation/validate'
 import { ExtrudeGeometry, Quaternion, Shape, Vector2, Vector3 } from 'three'
 import type { Footprint } from '@/domain/footprint/footprint'
 import type { RoofSlab } from '@/domain/geometry/roofs'
@@ -76,6 +78,7 @@ function Wall({ config, wall, segment, validation, selection, interactive, onSel
       <group userData={assemblyPart(1, (OPENING_WALL_IDS as readonly string[]).indexOf(wall), [0, 2.6, 1.6])}>
       <mesh
         geometry={geometry}
+        userData={owner ? { selection: { kind: 'wall', wall: owner } } : undefined}
         material={material}
         castShadow receiveShadow
         onClick={
@@ -110,7 +113,7 @@ function Wall({ config, wall, segment, validation, selection, interactive, onSel
         const opening = config.openings.find((o) => o.id === hole.id)
         if (!opening) return null
         return (
-          <group key={hole.id} userData={assemblyPart(2, (OPENING_WALL_IDS as readonly string[]).indexOf(wall), [0, 0.5, 2.2])}>
+          <group key={hole.id} userData={{ ...assemblyPart(2, (OPENING_WALL_IDS as readonly string[]).indexOf(wall), [0, 0.5, 2.2]), selection: { kind: 'opening', id: hole.id } }}>
           <OpeningMesh
             opening={opening}
             hole={hole}
@@ -122,6 +125,7 @@ function Wall({ config, wall, segment, validation, selection, interactive, onSel
             invalid={Boolean(validation.openingIssues[hole.id])}
             interactive={interactive}
             onSelect={(id) => onSelect({ kind: 'opening', id })}
+            canPlace={(u, v) => validateOpening(config, { ...opening, offsetM: u + (segment?.uOffset ?? 0), sillHeightM: v }).length === 0}
             onDrag={(id, u0, v0) => onMoveOpening?.(id, u0 + (segment?.uOffset ?? 0), opening.kind === 'window' ? v0 : undefined)}
           />
           </group>
@@ -170,7 +174,12 @@ function Roof({ config }: { config: CabinConfiguration }) {
 }
 
 export function CabinModel({ config, validation, selection, showRoof, showBase = true, cutaway = false, interactive, onSelect, onMoveOpening }: Props) {
+  if (config.carport) return <>
+    <ShelterFrame config={config} />
+    {showRoof && <Roof config={config} />}
+  </>
   const { widthM: W, depthM: D } = config.dimensions
+  const annex = caravanShelter(config)
   const ft = config.finishes.floorThicknessMm / 1000 || FLOOR_DECK_FALLBACK
   const footprint = cabinFootprint(config)
   // A rectangle is a single slab; footprints are tiled by their rectangle decomposition.
@@ -179,10 +188,10 @@ export function CabinModel({ config, validation, selection, showRoof, showBase =
   return (
     <group>
       <group userData={assemblyPart(0, 0, [0, 2, 0])}>
-      {showBase && slabs.map((r, i) => <mesh key={`f${i}`} position={[(r.x0 + r.x1) / 2, -ft / 2, (r.z0 + r.z1) / 2]} material={floorMaterial(config.finishes.woodTone)} receiveShadow>
+      {showBase && !config.bareFloor && slabs.map((r, i) => <mesh key={`f${i}`} position={[(r.x0 + r.x1) / 2, -ft / 2, (r.z0 + r.z1) / 2]} material={floorMaterial(config.finishes.woodTone)} receiveShadow>
         <boxGeometry args={[r.x1 - r.x0, ft, r.z1 - r.z0]} />
       </mesh>)}
-      {showBase && corner && <CornerFloor footprint={corner} thicknessM={ft} tone={config.finishes.woodTone} />}
+      {showBase && !config.bareFloor && corner && <CornerFloor footprint={corner} thicknessM={ft} tone={config.finishes.woodTone} />}
       </group>
       {!cutaway && (footprint
         ? wallSegments(config).map((segment) => (
@@ -200,7 +209,11 @@ export function CabinModel({ config, validation, selection, showRoof, showBase =
       })}
       {!footprint && config.openFront && !config.productId && <Firewood config={config} />}
       {!cutaway && !footprint && config.cornerJoint === 'flush' && <group userData={assemblyPart(1, WALL_IDS.length, [0, 3.5, 0])}><CornerPosts config={config} /></group>}
-      {config.extension && !footprint && <group userData={assemblyPart(3, 10, [0, 2.4, 1])}><ExtensionModel config={config} extension={config.extension} /></group>}
+      {config.extension && !footprint && <group userData={{ ...assemblyPart(3, 10, [0, 2.4, 1]), selection: { kind: 'extension' } }}><ExtensionModel config={config} extension={config.extension} /></group>}
+      {annex && <group position={[annex.x, 0, 0]}>
+        <ShelterFrame config={annex.bay} attached />
+        {showRoof && <Roof config={annex.bay} />}
+      </group>}
       {showRoof && (
         <>
           <Roof config={config} />

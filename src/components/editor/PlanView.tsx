@@ -1,3 +1,4 @@
+import { carportFrame, caravanShelter } from '@/domain/geometry/shelter'
 import { frontRoofOverhang, rearRoofOverhang } from '@/domain/geometry/roofs'
 import { furnitureDefinition } from '@/domain/furniture/catalog'
 import { asFloor, createWall, snapPoint, wallHorizontal, wallOrigin, wallLength as drawnLength, type Point, type Snap as WallSnap, type WallError } from '@/domain/building/drawnWalls'
@@ -112,7 +113,7 @@ export function PlanView() {
   /** Everything that must stay in view: cabin, roof outline and the optional extension. */
   const planBounds = useMemo(() => {
     let minX = -ext
-    let maxX = W + ext
+    let maxX = W + (config.caravanBay?.widthM ?? 0) * CM + ext
     let minY = -ext
     let maxY = D + ext
     for (const op of config.openings) {
@@ -414,6 +415,7 @@ export function PlanView() {
   const stroke = { vectorEffect: 'non-scaling-stroke' as const }
   const issues = validation.openingIssues
   const footprint = cabinFootprint(config)
+  const annex = caravanShelter(config)
   const interiorW = W - 2 * wallCm
   const interiorD = D - 2 * wallCm
 
@@ -523,8 +525,8 @@ export function PlanView() {
             : <rect x={-o} y={-rearOverhang} width={W + 2 * o} height={D + rearOverhang + frontOverhang} fill="none" stroke={ROOF}  {...stroke} strokeWidth={0.7} />}
           <rect x={vt} y={vt} width={W - 2 * vt} height={D - 2 * vt} fill="#fff" fillOpacity={0} />
           <g textAnchor="middle" fontSize={px(21)} fill={INK} pointerEvents="none">
-            <text x={W / 2} y={dimTop - px(66)}>{t('plan.floorTitle')}</text>
-            <text x={W / 2} y={dimTop - px(41)}>{t('plan.floorThickness', { mm: config.finishes.floorThicknessMm })}</text>
+            <text x={W / 2} y={dimTop - px(66)}>{t(config.carport ? 'carport.plan' : config.bareFloor ? 'plan.groundFloor' : 'plan.floorTitle')}</text>
+            {!config.carport && !config.bareFloor && <text x={W / 2} y={dimTop - px(41)}>{t('plan.floorThickness', { mm: config.finishes.floorThicknessMm })}</text>}
           </g>
           <g fontSize={px(12)} fill={INK} pointerEvents="none">
             {FOOTER.map((line, i) => <text key={line} x={-o} y={sheetBottom + px(28 + i * 16)}>{line}</text>)}
@@ -610,8 +612,21 @@ export function PlanView() {
             })}
           </g>
 
+          {config.carport && carportFrame(config).posts.map((post) => (
+            <rect key={`${post.x}:${post.z}`} x={W / 2 + (post.x - post.size / 2) * CM} y={D / 2 + (post.z - post.size / 2) * CM}
+              width={post.size * CM} height={post.size * CM} fill={WALL} stroke={WALL_EDGE} {...stroke} />
+          ))}
+          {annex && <g pointerEvents="none">
+            <rect x={W} y={-o} width={annex.bay.dimensions.widthM * CM + o} height={D + 2 * o}
+              fill="none" stroke={ROOF} strokeDasharray="4 3" {...stroke} />
+            {carportFrame(annex.bay).posts.filter((post) => post.x > 0).map((post) => (
+              <rect key={post.z} x={W / 2 + (annex.x + post.x - post.size / 2) * CM}
+                y={D / 2 + (post.z - post.size / 2) * CM} width={post.size * CM} height={post.size * CM}
+                fill={WALL} stroke={WALL_EDGE} {...stroke} />
+            ))}
+          </g>}
           {/* walls */}
-          {(['left', 'right', 'back', 'front'] as const).filter((wall) => footprint?.spec.shape !== 'corner' && !(config.openFront && wall === 'front')).map((wall) => {
+          {(['left', 'right', 'back', 'front'] as const).filter((wall) => !config.carport && footprint?.spec.shape !== 'corner' && !(config.openFront && wall === 'front')).map((wall) => {
             const r = wallRects[wall]
             const on = selection?.kind === 'wall' && selection.wall === wall
             return (
@@ -635,7 +650,7 @@ export function PlanView() {
           })}
 
           {/* board joints along the walls */}
-          {!footprint && WALL_IDS.filter((wall) => !(config.openFront && wall === 'front')).map((wall) => [0.25, 0.75].map((k) => {
+          {!config.carport && !footprint && WALL_IDS.filter((wall) => !(config.openFront && wall === 'front')).map((wall) => [0.25, 0.75].map((k) => {
             const L = wallLength(config, wall)
             const [x1, y1] = planPoint(config, wall, L * k, 0)
             const [x2, y2] = planPoint(config, wall, L * k, -wallCm / CM)

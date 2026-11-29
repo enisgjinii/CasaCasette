@@ -93,6 +93,8 @@ interface SiteLook {
   openings: { kind: string; wall: string; variant: string; widthM: number; heightM: number; position: string; offsetM?: number }[]
 }
 const LOOKS = looks as unknown as Record<string, SiteLook>
+// Estimated from the catalogue photo, measured from the start of the front wall in metres.
+const PESCARA_FRONT_OFFSETS = [0.45, 2.57, 3.79, 5.01]
 
 /** Puts the openings seen in the photos on their walls; anything that breaks a placement rule is left out. */
 function layoutObserved(config: CabinConfiguration, seen: SiteLook['openings']): Opening[] {
@@ -136,7 +138,7 @@ function applyLook(config: CabinConfiguration, { look }: SiteLook, ridge: number
     // A flat roof is drawn at the smallest pitch the model supports.
     const slope = look.roofType === 'flat' ? ROOF_LIMITS.pitchDeg.min
       : clamp(Math.atan2(Math.max(0, ridge - eave), run) * 180 / Math.PI, ROOF_LIMITS.pitchDeg.min, ROOF_LIMITS.pitchDeg.max)
-    roof = { ...roof, type: 'mono', highSide, pitchDeg: slope, frontOverhangM: undefined }
+    roof = { ...roof, type: 'mono', highSide, pitchDeg: slope }
   }
   return { ...config, roof, finishes, openFront: !corner && look.openFront ? true : undefined }
 }
@@ -192,12 +194,12 @@ function layout(config: CabinConfiguration, entries: { kind: 'door' | 'window'; 
 /**
  * Builds an editable cabin from a product's published figures. Sizes outside the editor limits are
  * capped; opening positions and anything the page does not state are this prototype's own choices.
- * Returns null for pages the cabin model cannot represent (open structures on posts, missing sizes).
+ * Returns null for pages without usable footprint dimensions.
  */
 export function configFromSite(id: string, name: string): CabinConfiguration | null {
   const spec = siteSpec(id)
   const footprint = parseFootprint(spec?.external)
-  if (!spec || !footprint || /pali di sostegno/i.test(spec.walls ?? '')) return null
+  if (!spec || !footprint) return null
   const base = createDefaultConfig()
   const widthM = round(clamp(footprint.widthM, DIMENSION_LIMITS.widthM.min, DIMENSION_LIMITS.widthM.max))
   const depthM = round(clamp(footprint.depthM, DIMENSION_LIMITS.depthM.min, DIMENSION_LIMITS.depthM.max))
@@ -217,6 +219,16 @@ export function configFromSite(id: string, name: string): CabinConfiguration | n
       frontOverhangM: round(clamp(overhang.frontM ?? overhangM, 0, ROOF_LIMITS.frontOverhang.maxM)) },
     openings: [],
   }
+  const post = id.startsWith('tettoia-carport-') ? /pali di sostegno da (\d+) mm/i.exec(spec.walls ?? '') : null
+  if (post) {
+    const slope = clamp(Math.atan2(Math.max(0, ridge - eave), depthM) * 180 / Math.PI, 1, ROOF_LIMITS.pitchDeg.max)
+    return {
+      ...config,
+      cornerJoint: 'flush',
+      carport: { postSizeM: Number(post[1]) / 1000 },
+      roof: { ...config.roof, type: 'mono', highSide: 'front', pitchDeg: slope, overhangM: 0.06, frontOverhangM: undefined, boardThicknessM: 0.02 },
+    }
+  }
   // Corner cabins: five sides under a pyramid roof. Walls and trim colours follow the product photos.
   const cornerShape = CORNER_PRODUCTS[id]
   if (cornerShape) {
@@ -229,8 +241,25 @@ export function configFromSite(id: string, name: string): CabinConfiguration | n
       pitchDeg: clamp(Math.atan2(Math.max(0, ridge - eave), side / 2) * 180 / Math.PI, ROOF_LIMITS.pitchDeg.min, ROOF_LIMITS.pitchDeg.max) }
     config.finishes = { ...config.finishes, ...cornerShape }
   }
-  const observed = LOOKS[id]
+  const photo = LOOKS[id]
+  const observed = id === 'casetta-pescara-6x4' && photo ? {
+    ...photo, openings: photo.openings.map((opening, index) => ({ ...opening, offsetM: PESCARA_FRONT_OFFSETS[index] })),
+  } : photo
   if (observed) config = applyLook(config, observed, ridge, eave)
+  if (id === 'preingresso-roulotte-470x320') {
+    // The plan sheet shows the 4.70 m dimension along both modules.
+    config = {
+      ...config, dimensions: { widthM: depthM, depthM: widthM, wallHeightM: eave },
+      caravanBay: { widthM: 2.5 },
+      roof: { ...config.roof, type: 'mono', highSide: 'right', pitchDeg: Math.atan2(ridge - eave, depthM) * 180 / Math.PI,
+        overhangM: 0.12, frontOverhangM: undefined, boardThicknessM: 0.02 },
+    }
+  }
+  if (id === 'box-cavalli-7x3') {
+    config = { ...config, bareFloor: true,
+      partitions: [{ id: 'stall-divider', axis: 'x', positionM: 0, thicknessM: 0.045 }] }
+  }
+
   // Woodsheds: open front under a single slope that falls from the front to the back.
   if (id.startsWith('legnaia')) {
     const slope = clamp(Math.atan2(Math.max(0, ridge - eave), depthM) * 180 / Math.PI, ROOF_LIMITS.pitchDeg.min, ROOF_LIMITS.pitchDeg.max)
@@ -242,5 +271,8 @@ export function configFromSite(id: string, name: string): CabinConfiguration | n
     ...parseOpenings(spec.doors).map((entry) => ({ kind: 'door' as const, entry })),
     ...parseOpenings(spec.windows).map((entry) => ({ kind: 'window' as const, entry })),
   ])
+  if (id === 'box-cavalli-7x3') {
+    config.openings = config.openings.map((opening) => opening.kind === 'door' ? { ...opening, variant: 'door-stable' } : opening)
+  }
   return withPorch(config, observed?.look.porchDepthM)
 }

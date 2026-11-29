@@ -36,14 +36,14 @@ Sizes are in bytes. For Tevy, the original is the publisher’s LOD0 and the imp
 
 ## Placement and coverage
 
-- **Camping:** the full-size Class C is 7.519 × 2.529 × 3.140 m (length × width × height). Preingresso Roulotte 470×320 publishes a 4.70 × 2.50 m caravan space, so the Class C parks beside the cabin, facing toward the front. The 620×370 listing also gets outdoor staging. The 3×2.7 veranda version uses a 3.903 × 1.860 × 1.819 m teardrop caravan beside the cabin. The editor does not model the distinct drive-through caravan bays.
+- **Camping.** The 470×320 listing includes its open 4.70 × 2.50 m side bay and uses the smaller 3.903 × 1.860 × 1.819 m teardrop when the bay fits it. The 7.519 m Class C stays outdoors for older 470×320 projects and the 620×370 listing. The 3×2.7 veranda listing uses a teardrop beside the cabin.
 - **Stable:** the 7×3 stable stages one horse, round hay bale and water trough outside. A smaller bucket can replace the trough if the latter cannot be placed. Stall divisions and access are simplified in the model.
-- **Parking:** garages use their rendered front vehicle openings, actual opening height and a conservative interior length. Cars park aligned with the applicable doors. Post-only carport listings still load enclosed cabin approximations. Their cars remain outside, with fit checked against nominal bay dimensions and a post and beam allowance. A second car requires a second usable garage gate or the 6×6 carport’s second bay.
+- **Parking.** Garages stage cars outside the doors that can accept them. The four open carports use the available bay width, depth and beam clearance to place grounded vehicles under the roof. The 6×6 can accept a second car.
 - **Indoor uses:** Bologna, Milano and larger Vittoria Cube presets receive a desk, monitor and chair. Selected residential listings receive a single bed, and several storage cabins receive a crate. Walls, door approaches, window access, roof height and user furniture can disqualify a placement. Interior staging is disabled for custom footprint shapes.
 - **Woodsheds and kiosks:** all four woodsheds receive split firewood. Kiosks use a market delivery cart or crate based on size, with one additional interior crate where the plan permits.
 - **Leisure and porches:** selected garden and veranda listings receive a folding set and potted plant outside. General-purpose cabins, accessory listings, and small or angled cabins without space for the intended set remain empty. Multi-room presets with uncertain modeled room layouts are also left empty.
 
-Press **Illustrative objects** in the 3D toolbar to hide or restore staging. The browser remembers the choice. Use the **Interior** view to see indoor furniture. The optional assets are hidden in free-walk mode. Plan drawings, project JSON geometry, quantities and estimates exclude them. A customer-facing PNG reflects the current viewer setting.
+Press **Illustrative objects** in the 3D toolbar to hide or restore staging. Use **Interior** to see indoor furniture. Object changes save in the project and can be undone. Technical drawings, quantities and estimates exclude staging. Customer-facing PNGs reflect the current viewer setting.
 
 ## Listings without default staging
 

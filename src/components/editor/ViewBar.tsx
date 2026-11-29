@@ -1,12 +1,12 @@
-import { contextPlacements } from '@/domain/context/context'
+import { CONTEXT_ASSETS, contextPlacements } from '@/domain/context/context'
 import { useProjectStore } from '@/store/projectStore'
-import { Armchair, ChevronDown, Footprints, House, Maximize, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react'
+import { Hand, MousePointer2, Move, RotateCw, Armchair, ChevronDown, Footprints, House, Maximize, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { MenuContent, MenuItem, MenuRadio, MenuRoot, MenuSeparator, MenuTrigger } from '@/components/ui/Menu'
 import { cn } from '@/lib/cn'
 import { t } from '@/lib/i18n'
-import { useViewerStore, type ViewPreset } from '@/store/viewerStore'
+import { useViewerStore, type Projection, type ViewPreset } from '@/store/viewerStore'
 
 type Measures = 'off' | 'main' | 'all'
 
@@ -24,9 +24,11 @@ function IconButton({ label, onClick, pressed, children }: { label: string; onCl
 /** Every control that changes how the model is looked at, in one labelled bar. */
 export function ViewBar({ onReplay }: { onReplay?(): void }) {
   const viewer = useViewerStore()
+  const arrangement = useProjectStore((s) => s.config.contextObjects)
+  const selection = useProjectStore((s) => s.selection)
   const three = viewer.mode === '3d'
   const reduced = useReducedMotion() || !viewer.animations
-  const hasContext = useProjectStore((s) => contextPlacements(s.config).length > 0)
+  const hasContext = useProjectStore((s) => s.config.contextObjects !== undefined || contextPlacements(s.config).length > 0)
   const views: { value: ViewPreset; label: string }[] = [
     { value: 'iso', label: t('cam.iso') },
     { value: 'top', label: t('arch.top') },
@@ -53,10 +55,38 @@ export function ViewBar({ onReplay }: { onReplay?(): void }) {
             <MenuContent>
               <MenuRadio<ViewPreset> value={viewer.view} onChange={viewer.setView} options={views} />
               <MenuSeparator />
-              <MenuItem icon={<RotateCcw size={15} />} onSelect={() => viewer.setView(viewer.view)}>{t('viewbar.recentre')}</MenuItem>
+              {viewer.view !== 'interior' && <>
+                <MenuRadio<Projection> value={viewer.projection} onChange={viewer.setProjection} options={[
+                  { value: 'perspective', label: t('cam.perspective') },
+                  { value: 'orthographic', label: t('cam.orthographic') },
+                ]} />
+                <MenuSeparator />
+                {arrangement?.filter((item) => item.hidden).map((item) =>
+                  <MenuItem key={item.id} onSelect={() => {
+                    if (!useProjectStore.getState().updateContext(item.id, { hidden: false })) viewer.setToast(t('viewtool.invalidContext'))
+                  }}>{t('viewtool.showObject')} · {CONTEXT_ASSETS[item.asset].name}</MenuItem>
+                )}
+                {hasContext && <MenuItem onSelect={() => useProjectStore.getState().resetContext()}>{t('viewtool.resetContext')}</MenuItem>}
+                <MenuItem onSelect={() => viewer.requestZoom('fit-building')}>{t('cam.fitBuilding')}</MenuItem>
+                {selection && <MenuItem onSelect={() => viewer.requestZoom('focus')}>{t('cam.focus')}</MenuItem>}
+              </>}
+              <MenuItem icon={<RotateCcw size={15} />} onSelect={() => viewer.setView('iso')}>{t('viewbar.recentre')}</MenuItem>
               {onReplay && <MenuItem icon={<Sparkles size={15} />} onSelect={onReplay}>{t('welcome.build.replay')}</MenuItem>}
             </MenuContent>
           </MenuRoot>
+          {viewer.view !== 'interior' && <MenuRoot>
+            <MenuTrigger label={t('viewtool.tools')} className="h-9 w-9 shrink-0 justify-center rounded-full px-0">
+              {viewer.viewportTool === 'pan' ? <Hand size={16} /> : viewer.viewportTool === 'move' ? <Move size={16} /> : viewer.viewportTool === 'rotate' ? <RotateCw size={16} /> : <MousePointer2 size={16} />}
+            </MenuTrigger>
+            <MenuContent>
+              <MenuRadio value={viewer.viewportTool} onChange={viewer.setViewportTool} options={[
+                { value: 'select', label: t('viewtool.select') },
+                { value: 'move', label: t('viewtool.move') },
+                { value: 'rotate', label: t('viewtool.rotate') },
+                { value: 'pan', label: t('viewtool.pan') },
+              ]} />
+            </MenuContent>
+          </MenuRoot>}
           {hasContext && (
             <IconButton label={t('viewmenu.context')} pressed={viewer.showContext} onClick={() => viewer.toggle('showContext')}>
               <Armchair size={16} aria-hidden />

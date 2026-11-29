@@ -1,3 +1,4 @@
+import { shelterPitchMin } from '@/domain/geometry/shelter'
 import { floorConfig, floorPlacements, levelsOf } from '@/domain/building/levels'
 import { wallErrors } from '@/domain/building/drawnWalls'
 import { stairGeometry } from '@/domain/building/stairs'
@@ -81,7 +82,7 @@ export function validateOpening(cfg: CabinConfiguration, o: Opening): Issue[] {
   if (!inRange(o.widthM, lim.widthM.min, lim.widthM.max) || !inRange(o.heightM, lim.heightM.min, lim.heightM.max)) {
     add('opening-size', { minW: lim.widthM.min, maxW: lim.widthM.max, minH: lim.heightM.min, maxH: lim.heightM.max })
   }
-  if (cfg.openFront && o.wall === 'front') add('opening-open-wall')
+  if (cfg.carport || (cfg.openFront && o.wall === 'front')) add('opening-open-wall')
   if (o.kind === 'door' && o.sillHeightM !== 0) add('opening-sill')
   if (o.kind === 'window' && !inRange(o.sillHeightM, lim.sillHeightM.min, lim.sillHeightM.max)) {
     add('opening-sill', { min: lim.sillHeightM.min, max: lim.sillHeightM.max })
@@ -182,8 +183,9 @@ function validateFloorConfiguration(cfg: CabinConfiguration): ValidationReport {
       issues.push({ code: 'dimension-range', severity: 'error', params: { field, min: lim.min, max: lim.max } })
     }
   }
-  if (!inRange(cfg.roof.pitchDeg, ROOF_LIMITS.pitchDeg.min, ROOF_LIMITS.pitchDeg.max)) {
-    issues.push({ code: 'pitch-range', severity: 'error', params: { min: ROOF_LIMITS.pitchDeg.min, max: ROOF_LIMITS.pitchDeg.max } })
+  const minPitch = shelterPitchMin(cfg, ROOF_LIMITS.pitchDeg.min)
+  if (!inRange(cfg.roof.pitchDeg, minPitch, ROOF_LIMITS.pitchDeg.max)) {
+    issues.push({ code: 'pitch-range', severity: 'error', params: { min: minPitch, max: ROOF_LIMITS.pitchDeg.max } })
   }
   if (!inRange(cfg.roof.overhangM, ROOF_LIMITS.overhangM.min, ROOF_LIMITS.overhangM.max)) {
     issues.push({ code: 'overhang-range', severity: 'error', params: { min: ROOF_LIMITS.overhangM.min, max: ROOF_LIMITS.overhangM.max } })

@@ -72,8 +72,6 @@ export function ProductCard({ product, onCustomize }: { product: OfficialProduct
         <span className="text-[11px] font-semibold text-faint">{t(`tpl.filter.${product.category}` as TranslationKey)}</span>
         <h3 className="mt-0.5 font-display text-[15px] font-bold leading-snug tracking-[-0.01em]">{product.name}</h3>
         {summary && <p lang="it" className="mt-1 text-[12px] text-muted">{summary}</p>}
-        {product.id.startsWith('tettoia-carport-') && <p className="mt-1.5 text-[11px] text-muted">{t('site.carportPreview')}</p>}
-        {product.id === 'preingresso-roulotte-470x320' && <p className="mt-1.5 text-[11px] text-muted">{t('site.camperPreview')}</p>}
         {corner && <p className="mt-2 rounded-[10px] bg-warn-soft px-2.5 py-1.5 text-[11px] text-warn">{t('site.corner')}</p>}
         <div className="mt-auto flex items-center justify-between gap-2 pt-4">
           <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex h-9 items-center gap-1 text-[12.5px] font-bold text-secondary">

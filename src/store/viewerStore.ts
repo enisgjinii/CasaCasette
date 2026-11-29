@@ -4,7 +4,8 @@ import { create } from 'zustand'
 export type ViewMode = 'plan' | '3d'
 export type ViewPreset = 'iso' | 'top' | 'front' | 'back' | 'left' | 'right' | 'interior'
 export type InspectorTab = 'structure' | 'elements' | 'finishes' | 'extension' | 'interior'
-export type ZoomKind = 'in' | 'out' | 'fit'
+export type ZoomKind = 'in' | 'out' | 'fit' | 'fit-building' | 'focus'
+export type Projection = 'perspective' | 'orthographic'
 
 export interface PlanViewport {
   /** Pixels per centimetre. */
@@ -15,6 +16,8 @@ export interface PlanViewport {
 }
 
 interface ViewerState {
+  viewportTool: 'select' | 'move' | 'rotate' | 'pan'
+  setViewportTool(tool: ViewerState['viewportTool']): void
   planTool: 'select' | 'partition-x' | 'partition-z' | 'wall' | 'wall-door' | 'wall-window'
   cutaway: boolean
   setCutaway(value: boolean): void
@@ -28,6 +31,10 @@ interface ViewerState {
   setIsolateFloor(value: boolean): void
   mode: ViewMode
   view: ViewPreset
+  projection: Projection
+  orbitDirection: [number, number, number] | null
+  setProjection(value: Projection): void
+  setOrbitDirection(direction: [number, number, number]): void
   /** Incremented on every view change so re-selecting a preset re-frames the camera. */
   viewNonce: number
   showDimensions: boolean
@@ -71,6 +78,8 @@ const readContext = () => {
 }
 
 export const useViewerStore = create<ViewerState>((set) => ({
+  viewportTool: 'select',
+  setViewportTool: (viewportTool) => set({ viewportTool }),
   planTool: 'select',
   cutaway: false,
   setCutaway: (cutaway) => set({ cutaway }),
@@ -83,6 +92,10 @@ export const useViewerStore = create<ViewerState>((set) => ({
   setIsolateFloor: (isolateFloor) => set({ isolateFloor }),
   mode: 'plan',
   view: 'iso',
+  projection: 'perspective',
+  orbitDirection: null,
+  setProjection: (projection) => set({ projection }),
+  setOrbitDirection: (orbitDirection) => set((s) => ({ mode: '3d', view: 'iso', orbitDirection, viewNonce: s.viewNonce + 1 })),
   viewNonce: 0,
   showDimensions: true,
   detailedDimensions: false,
@@ -102,7 +115,7 @@ export const useViewerStore = create<ViewerState>((set) => ({
   setCatalogOpen: (catalogOpen) => set({ catalogOpen }),
   setToast: (toast) => set({ toast }),
   setMode: (mode) => set(mode === 'plan' ? { mode, walkthrough: false } : { mode }),
-  setView: (view) => set((s) => ({ mode: '3d', view, viewNonce: s.viewNonce + 1 })),
+  setView: (view) => set((s) => ({ mode: '3d', view, orbitDirection: null, projection: view === 'iso' || view === 'interior' ? 'perspective' : 'orthographic', viewNonce: s.viewNonce + 1 })),
   toggle: (key) => set((s) => {
     const value = !s[key]
     if (key === 'showContext') {

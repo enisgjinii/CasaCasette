@@ -1,3 +1,4 @@
+import { carportFrame, shelterPitchMin } from '@/domain/geometry/shelter'
 import { footprintOrientations, notchLimits, type FootprintShape } from '@/domain/footprint/footprint'
 import { frontRoofOverhang, totalHeight } from '@/domain/geometry/roofs'
 import { AlertTriangle } from 'lucide-react'
@@ -81,11 +82,15 @@ export function StructureTab() {
       <Group title={t('group.dimensions')}>
         <SliderRow label={t('dim.width')} unit="cm" min={cm(L.widthM.min)} max={cm(L.widthM.max)} step={5} value={cm(d.widthM)} onChange={(v) => setDimension('widthM', v / 100)} />
         <SliderRow label={t('dim.depth')} unit="cm" min={cm(L.depthM.min)} max={cm(L.depthM.max)} step={5} value={cm(d.depthM)} onChange={(v) => setDimension('depthM', v / 100)} />
-        <SliderRow label={t('dim.height')} unit="cm" min={cm(L.wallHeightM.min)} max={cm(L.wallHeightM.max)} step={5} value={cm(d.wallHeightM)} onChange={(v) => setDimension('wallHeightM', v / 100)} />
+        <SliderRow label={t(config.carport ? 'carport.height' : 'dim.height')} unit="cm" min={cm(L.wallHeightM.min)} max={cm(L.wallHeightM.max)} step={5} value={cm(d.wallHeightM)} onChange={(v) => setDimension('wallHeightM', v / 100)} />
       </Group>
 
+      {config.carport ? <Group title={t('carport.plan')}>
+        <Row><p className="text-xs text-muted">{t('carport.clearance', {
+          width: cm(carportFrame(config).clearWidthM), height: cm(carportFrame(config).clearHeightM),
+        })}</p></Row>
+      </Group> : <>
       <FootprintGroup />
-
       <Group title={t('group.walls')}>
         <Row>
           <Segmented label={t('tb.thickness')} hideLabel value={config.wallThicknessMm} onChange={setWallThickness} options={WALL_THICKNESSES_MM.map((mm) => ({ value: mm, label: `${mm} mm` }))} />
@@ -103,6 +108,7 @@ export function StructureTab() {
         )}
       </Group>
 
+      </>}
       <Group title={t('group.roof')}>
         <Row>
           <Segmented label={t('roof.type')} hideLabel value={roof.type} onChange={(type) => setRoof({ type })} options={[{ value: 'gable', label: t('roof.gable') }, { value: 'mono', label: t('roof.mono') }]} />
@@ -112,15 +118,15 @@ export function StructureTab() {
             <Segmented label={t('roof.highSide')} value={roof.highSide} onChange={(highSide) => setRoof({ highSide })} options={WALL_IDS.map((w) => ({ value: w, label: t(`wallName.${w}`) }))} size="sm" />
           </Row>
         )}
-        <SliderRow label={t('row.pitch')} unit="°" min={ROOF_LIMITS.pitchDeg.min} max={ROOF_LIMITS.pitchDeg.max} step={1} value={roof.pitchDeg} onChange={(v) => setRoof({ pitchDeg: v })} />
+        <SliderRow label={t('row.pitch')} unit="°" min={shelterPitchMin(config, ROOF_LIMITS.pitchDeg.min)} max={ROOF_LIMITS.pitchDeg.max} step={1} value={roof.pitchDeg} onChange={(v) => setRoof({ pitchDeg: v })} />
         <SliderRow label={t('row.ridge')} unit="cm" min={Math.ceil(ridge.min * 100)} max={Math.floor(ridge.max * 100)} step={5} value={cm(totalHeight(config))} onChange={(v) => setRidgeHeight(v / 100)} />
         <SliderRow label={t(roof.type === 'gable' && !config.footprint ? 'row.sideRearOverhang' : 'row.overhang')} unit="cm" min={cm(ROOF_LIMITS.overhangM.min)} max={cm(ROOF_LIMITS.overhangM.max)} step={5} value={cm(roof.overhangM)} onChange={(v) => setRoof({ overhangM: v / 100 })} />
-        {roof.type === 'gable' && !config.footprint && (
+        {!config.footprint && (
           <SliderRow label={t('row.frontOverhang')} unit="cm" min={0} max={cm(ROOF_LIMITS.frontOverhang.maxM)} step={5} value={cm(frontRoofOverhang(config))}
             onChange={(v) => setRoof({ frontOverhangM: v === cm(roof.overhangM) ? undefined : v / 100 })} />
         )}
         <ChoiceList label={t('roof.covering')} value={roof.covering} onChange={(covering) => setRoof({ covering })} options={ROOF_COVERINGS.map((c) => ({ value: c, label: t(`roof.${c}`), swatch: COVERING_SWATCH[c] }))} />
-        <Row>
+        {!config.carport && <Row>
           <div className="w-full rounded-[10px] border border-line bg-wash/70 p-3">
             <p className="text-[13px] font-bold">{t('roof.canopy')}</p>
             <p className="mt-1 text-xs leading-relaxed text-muted">{t('roof.canopyHelp')}</p>
@@ -140,7 +146,7 @@ export function StructureTab() {
               </>
             ) : <p className="mt-2 text-xs text-muted">{t('roof.canopyExistingExtension')}</p>}
           </div>
-        </Row>
+        </Row>}
       </Group>
     </>
   )

@@ -1,9 +1,11 @@
-import { Edges } from '@react-three/drei'
+import { Edges, Html } from '@react-three/drei'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useThree } from '@react-three/fiber'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { presetOf } from '@/data/openingCatalog'
+import { useViewerStore } from '@/store/viewerStore'
+import { t as translate } from '@/lib/i18n'
 import { useModel } from '@/hooks/useModel'
 import type { FrameFinish, GlassTint, Opening, WoodTone } from '@/domain/cabin/types'
 import type { ResolvedHole } from '@/domain/geometry/openings'
@@ -24,15 +26,22 @@ interface Props {
   onSelect(id: string): void
   /** Drag placement: desired left edge (u) and bottom (v) of the opening in wall coordinates. */
   onDrag(id: string, u0: number, v0: number): void
+  canPlace(u0: number, v0: number): boolean
 }
 
 const PROTRUDE = 0.02
 
 /** Frame, glazing / door leaves for one opening, in the local frame of its wall. */
-export function OpeningMesh({ opening, hole, thicknessM: t, tone, selected, invalid, interactive, frameFinish, glassTint, onSelect, onDrag }: Props) {
+export function OpeningMesh({ opening, hole, thicknessM: t, tone, selected, invalid, interactive, frameFinish, glassTint, onSelect, onDrag, canPlace }: Props) {
   const [hover, setHover] = useState(false)
   const root = useRef<THREE.Group>(null)
-  const grab = useRef<{ du: number; dv: number } | null>(null)
+  const moveTool = useViewerStore((s) => s.viewportTool === 'move')
+  const [preview, setPreview] = useState<{ u: number; v: number; valid: boolean } | null>(null)
+  const grab = useRef<{
+    du: number; dv: number; pointerId: number
+    target: { releasePointerCapture?(id: number): void }
+    next?: { u: number; v: number; valid: boolean }
+  } | null>(null)
   const controls = useThree((s) => s.controls) as { enabled: boolean } | null
   const spec = presetOf(opening.variant).model
   const model = useModel(spec)
@@ -66,13 +75,28 @@ export function OpeningMesh({ opening, hole, thicknessM: t, tone, selected, inva
     return [o.x + k * d.x, o.y + k * d.y]
   }
 
-  const endDrag = (e: ThreeEvent<PointerEvent>) => {
-    if (!grab.current) return
+  const cancelDrag = () => {
+    const current = grab.current
+    if (!current) return
     grab.current = null
     if (controls) controls.enabled = true
-    ;(e.target as unknown as { releasePointerCapture?(id: number): void }).releasePointerCapture?.(e.pointerId)
-    document.body.style.cursor = hover ? 'pointer' : ''
+    current.target.releasePointerCapture?.(current.pointerId)
+    setPreview(null)
   }
+
+  useEffect(() => {
+    if (!moveTool || !interactive || !selected) return
+    const cancel = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') cancelDrag()
+    }
+    window.addEventListener('keydown', cancel)
+    return () => {
+      window.removeEventListener('keydown', cancel)
+      cancelDrag()
+    }
+    // The active pointer is owned by this selected opening in Move mode.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [moveTool, interactive, selected, controls])
 
   const handlers = interactive
     ? {
@@ -82,10 +106,11 @@ export function OpeningMesh({ opening, hole, thicknessM: t, tone, selected, inva
           onSelect(opening.id)
         },
         onPointerDown: (e: ThreeEvent<PointerEvent>) => {
+          if (!selected || !moveTool || e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey) return
           e.stopPropagation()
           const p = wallPoint(e)
           if (!p) return
-          grab.current = { du: p[0] - hole.u0, dv: p[1] - hole.v0 }
+          grab.current = { du: p[0] - hole.u0, dv: p[1] - hole.v0, pointerId: e.pointerId, target: e.target as unknown as NonNullable<typeof grab.current>['target'] }
           if (controls) controls.enabled = false
           ;(e.target as unknown as { setPointerCapture?(id: number): void }).setPointerCapture?.(e.pointerId)
         },
@@ -93,20 +118,28 @@ export function OpeningMesh({ opening, hole, thicknessM: t, tone, selected, inva
           if (!grab.current) return
           const p = wallPoint(e)
           if (!p) return
-          document.body.style.cursor = 'grabbing'
-          onSelect(opening.id)
-          onDrag(opening.id, p[0] - grab.current.du, p[1] - grab.current.dv)
+          e.stopPropagation()
+          const step = e.altKey ? 100 : 20
+          const u = Math.round((p[0] - grab.current.du) * step) / step
+          const v = isDoor ? 0 : Math.round((p[1] - grab.current.dv) * step) / step
+          const next = { u, v, valid: canPlace(u, v) }
+          grab.current.next = next
+          setPreview(next)
         },
-        onPointerUp: endDrag,
-        onPointerCancel: endDrag,
+        onPointerUp: (event: ThreeEvent<PointerEvent>) => {
+          if (!grab.current) return
+          event.stopPropagation()
+          const next = grab.current.next
+          cancelDrag()
+          if (next?.valid) onDrag(opening.id, next.u, next.v)
+        },
+        onPointerCancel: cancelDrag,
         onPointerOver: (e: ThreeEvent<PointerEvent>) => {
           e.stopPropagation()
           setHover(true)
-          if (!grab.current) document.body.style.cursor = 'grab'
         },
         onPointerOut: () => {
           setHover(false)
-          if (!grab.current) document.body.style.cursor = ''
         },
       }
     : {}
@@ -163,11 +196,17 @@ export function OpeningMesh({ opening, hole, thicknessM: t, tone, selected, inva
           Array.from({ length: panes }, (_, i) => {
             const leafW = innerW / panes
             const x = hole.u0 + fb + leafW * (i + 0.5)
+            const stable = opening.variant === 'door-stable'
+            const leaf = doorLeafMaterial(tone, frameFinish)
             return (
               <group key={i}>
-                <mesh position={[x, innerCy, zc]} material={doorLeafMaterial(tone, frameFinish)} castShadow receiveShadow>
+                {stable ? [-1, 1].map((side) => (
+                  <mesh key={side} position={[x, innerCy + side * innerH / 4, zc]} material={leaf} castShadow receiveShadow>
+                    <boxGeometry args={[leafW - 0.012, innerH / 2 - 0.014, 0.045]} />
+                  </mesh>
+                )) : <mesh position={[x, innerCy, zc]} material={leaf} castShadow receiveShadow>
                   <boxGeometry args={[leafW - 0.012, innerH, 0.045]} />
-                </mesh>
+                </mesh>}
                 <mesh position={[x + (i % 2 === 0 ? 1 : -1) * (leafW / 2 - 0.09), cy, zc + 0.035]} material={handleMaterial()} castShadow>
                   <boxGeometry args={[0.025, 0.14, 0.03]} />
                 </mesh>
@@ -188,6 +227,16 @@ export function OpeningMesh({ opening, hole, thicknessM: t, tone, selected, inva
         </>
       )}
 
+      {preview && <group position={[preview.u + w / 2, preview.v + h / 2, 0.06]}>
+        <mesh raycast={() => null}>
+          <boxGeometry args={[w, h, 0.02]} />
+          <meshBasicMaterial color={preview.valid ? SELECTION : INVALID} transparent opacity={0.24} depthWrite={false} />
+          <Edges color={preview.valid ? SELECTION : INVALID} />
+        </mesh>
+        <Html center className="pointer-events-none whitespace-nowrap rounded-md bg-paper px-2 py-1 text-xs font-bold text-ink">
+          {preview.valid ? `${Math.round(preview.u * 100)} × ${Math.round(preview.v * 100)} cm` : translate('viewtool.invalidOpening')}
+        </Html>
+      </group>}
       {(selected || invalid) && (
         <mesh position={[cx, cy, zc]}>
           <boxGeometry args={[w + 0.06, h + 0.06, depth + 0.05]} />

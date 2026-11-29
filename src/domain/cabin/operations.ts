@@ -1,3 +1,4 @@
+import { shelterPitchMin } from '@/domain/geometry/shelter'
 import { DIMENSION_LIMITS, EXTENSION_LIMITS, openingLimits, OPENING_RULES, ROOF_LIMITS } from '@/data/limits'
 import { presetOf } from '@/data/openingCatalog'
 import { newId } from '@/lib/id'
@@ -19,7 +20,7 @@ export function clampDimension(field: keyof Dimensions, value: number): number {
   return roundTo(clamp(Number.isFinite(value) ? value : lim.min, lim.min, lim.max), 2)
 }
 
-export const clampPitch = (v: number): number => Math.round(clamp(v, ROOF_LIMITS.pitchDeg.min, ROOF_LIMITS.pitchDeg.max))
+export const clampPitch = (v: number, min: number = ROOF_LIMITS.pitchDeg.min): number => Math.round(clamp(v, min, ROOF_LIMITS.pitchDeg.max))
 export const clampFrontOverhang = (v: number): number => roundTo(clamp(v, ROOF_LIMITS.overhangM.min, ROOF_LIMITS.frontOverhang.maxM), 2)
 export const clampOverhang = (v: number): number => roundTo(clamp(v, ROOF_LIMITS.overhangM.min, ROOF_LIMITS.overhangM.max), 2)
 
@@ -27,7 +28,7 @@ export const clampOverhang = (v: number): number => roundTo(clamp(v, ROOF_LIMITS
 export function pitchForTotalHeight(cfg: CabinConfiguration, totalHeightM: number): number {
   const { widthM: W, depthM: D, wallHeightM: H } = cfg.dimensions
   const span = cfg.roof.type === 'gable' ? W / 2 : cfg.roof.highSide === 'left' || cfg.roof.highSide === 'right' ? W : D
-  return clampPitch((Math.atan2(totalHeightM - H, span) * 180) / Math.PI)
+  return clampPitch((Math.atan2(totalHeightM - H, span) * 180) / Math.PI, shelterPitchMin(cfg, ROOF_LIMITS.pitchDeg.min))
 }
 
 /** Allowed range of the total (ridge) height in metres, given the wall height and the pitch limits. */
@@ -35,7 +36,7 @@ export function ridgeRange(cfg: CabinConfiguration): { min: number; max: number 
   const { widthM: W, depthM: D, wallHeightM: H } = cfg.dimensions
   const span = cfg.roof.type === 'gable' ? W / 2 : cfg.roof.highSide === 'left' || cfg.roof.highSide === 'right' ? W : D
   const rad = (d: number) => (d * Math.PI) / 180
-  return { min: H + span * Math.tan(rad(ROOF_LIMITS.pitchDeg.min)), max: H + span * Math.tan(rad(ROOF_LIMITS.pitchDeg.max)) }
+  return { min: H + span * Math.tan(rad(shelterPitchMin(cfg, ROOF_LIMITS.pitchDeg.min))), max: H + span * Math.tan(rad(ROOF_LIMITS.pitchDeg.max)) }
 }
 
 const WALL_PREFERENCE: Record<'door' | 'window', WallId[]> = {
