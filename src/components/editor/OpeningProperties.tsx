@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { NumberField } from '@/components/ui/NumberField'
 import { SliderRow } from '@/components/ui/SliderRow'
 import { PositionButtons } from './PositionButtons'
-import { OPENING_LIMITS, OPENING_RULES } from '@/data/limits'
+import { openingLimits, OPENING_RULES } from '@/data/limits'
 import { openingLabel } from '@/data/openingCatalog'
 import { scaleOf } from '@/domain/cabin/operations'
 import { useViewerStore } from '@/store/viewerStore'
@@ -37,7 +37,7 @@ export function OpeningProperties({ opening }: { opening: Opening }) {
   const { moveOpening, updateOpening, setOpeningWall, resetOpeningSize, removeOpening, fixOpenings, select: choose } = useProjectStore()
   const setCatalogOpen = useViewerStore((s) => s.setCatalogOpen)
   const scale = scaleOf(opening)
-  const lim = OPENING_LIMITS[opening.kind]
+  const lim = openingLimits(opening)
   const L = wallLength(config, opening.wall)
   const maxWidth = Math.max(lim.widthM.min, Math.min(lim.widthM.max, L - 2 * OPENING_RULES.cornerMarginM))
   const range = offsetRange(config, opening.wall, opening.widthM)

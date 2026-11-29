@@ -1,4 +1,4 @@
-import type { OpeningKind } from '@/domain/cabin/types'
+import type { Opening, OpeningKind } from '@/domain/cabin/types'
 
 /**
  * Prototype limits. They are NOT verified CasaCasette construction rules:
@@ -29,6 +29,12 @@ export const OPENING_LIMITS: Record<
 > = {
   door: { widthM: { min: 0.6, max: 4.5 }, heightM: { min: 1.2, max: 2.4 }, sillHeightM: { min: 0, max: 0 } },
   window: { widthM: { min: 0.4, max: 3 }, heightM: { min: 0.4, max: 2 }, sillHeightM: { min: 0.3, max: 1.6 } },
+}
+
+const FIXED_GLAZING_LIMITS = { ...OPENING_LIMITS.window, sillHeightM: { ...OPENING_LIMITS.window.sillHeightM, min: 0 } }
+
+export function openingLimits({ kind, variant }: Pick<Opening, 'kind' | 'variant'>) {
+  return kind === 'window' && variant === 'window-sidelight' ? FIXED_GLAZING_LIMITS : OPENING_LIMITS[kind]
 }
 
 /** Provisional placement rules for openings (metres). */

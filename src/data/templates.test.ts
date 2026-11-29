@@ -53,4 +53,33 @@ describe('starting templates', () => {
       expect(validateConfiguration(cfg).issues.filter((i) => i.severity === 'error'), product.id).toEqual([])
     }
   })
+
+  it.each([3, 4])('keeps all four published Bologna %s×3 openings, including both sidelights', (widthM) => {
+    const cfg = instantiateOfficialProduct(`casetta-bologna-${widthM}x3`)
+    expect(cfg.openings).toHaveLength(4)
+    expect(cfg.openings).toMatchObject([
+      { wall: 'front', variant: 'window-sidelight', widthM: 0.45, heightM: 1.8, sillHeightM: 0.05 },
+      { wall: 'front', variant: 'door-double-glazed', widthM: 1.22, heightM: 1.77 },
+      { wall: 'front', variant: 'window-sidelight', widthM: 0.45, heightM: 1.8, sillHeightM: 0.05 },
+      { wall: 'left', variant: 'window-double-grid', widthM: 1.25, heightM: 0.78 },
+    ])
+    const [left, door, right] = cfg.openings
+    expect(left!.offsetM + left!.widthM + right!.offsetM).toBeCloseTo(widthM)
+    expect(door!.offsetM + door!.widthM / 2).toBeCloseTo(widthM / 2)
+    expect(validateConfiguration(cfg).openingIssues).toEqual({})
+  })
+
+  it.each([
+    ['casetta-venezia-3x3', 3, 1.11, 2],
+    ['casetta-padova-2-4x2-4', 2.4, 1.29, 0],
+  ] as const)('keeps the %s corner entrance and window count', (id, side, doorWidth, windowCount) => {
+    const cfg = instantiateOfficialProduct(id)
+    expect(cfg.dimensions).toMatchObject({ widthM: side, depthM: side })
+    expect(cfg.footprint?.shape).toBe('corner')
+    expect(cfg.openings.filter((opening) => opening.kind === 'window')).toHaveLength(windowCount)
+    expect(cfg.openings.filter((opening) => opening.kind === 'door')).toMatchObject([
+      { wall: 'corner', variant: 'door-double-glazed', widthM: doorWidth, heightM: 1.77 },
+    ])
+    expect(validateConfiguration(cfg).openingIssues).toEqual({})
+  })
 })

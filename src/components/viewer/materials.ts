@@ -23,7 +23,7 @@ const emissive = (m: THREE.MeshStandardMaterial, h: Highlight) => {
 export const wallMaterial = (tone: WoodTone, h: Highlight) =>
   get(`wall:${tone}:${h}`, () => {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0 })
-    const tint = { natural: '#cfc3b2', honey: '#dcae74', walnut: '#8a5f3d', grey: '#aeaca6', red: '#b02a20' }[tone]
+    const tint = { natural: '#d8cdbb', honey: '#e2bf8c', walnut: '#8a5f3d', grey: '#aeaca6', red: '#b02a20' }[tone]
     const fallback = () => {
       m.map = woodTexture(tone)
       m.color.set('#ffffff')
@@ -124,7 +124,7 @@ export const floorMaterial = (tone: WoodTone) =>
 export const endGrainMaterial = (tone: WoodTone) =>
   get(`endgrain:${tone}`, () => {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 })
-    m.color.set({ natural: '#cfc3b2', honey: '#dcae74', walnut: '#8a5f3d', grey: '#aeaca6', red: '#b02a20' }[tone])
+    m.color.set({ natural: '#d8cdbb', honey: '#e2bf8c', walnut: '#8a5f3d', grey: '#aeaca6', red: '#b02a20' }[tone])
     m.map = endGrainTexture(() => {
       m.map = woodTexture(tone)
       m.needsUpdate = true
@@ -136,7 +136,7 @@ export const endGrainMaterial = (tone: WoodTone) =>
 export const timberWallMaterial = (tone: WoodTone, highlight: Highlight) =>
   get(`jointwall:${tone}:${highlight}`, () => {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.68, metalness: 0 })
-    m.color.set({ natural: '#cfc3b2', honey: '#dcae74', walnut: '#8a5f3d', grey: '#aeaca6', red: '#b02a20' }[tone])
+    m.color.set({ natural: '#d8cdbb', honey: '#e2bf8c', walnut: '#8a5f3d', grey: '#aeaca6', red: '#b02a20' }[tone])
     m.map = jointTimberTexture(() => {
       m.map = woodTexture(tone)
       m.bumpMap = null

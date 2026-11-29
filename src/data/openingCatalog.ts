@@ -111,9 +111,12 @@ const BUILT_IN: OpeningPreset[] = [
     ...metaFor('24'),
   },
   { variant: 'door-panelled', kind: 'door', widthM: 0.77, heightM: 1.77, sillHeightM: 0, panes: 1, grid: { cols: 2, rows: 4 }, group: 'door-single', plan: 'single', builtIn: true, ...metaFor(undefined) },
+  { variant: 'door-double-glazed', kind: 'door', widthM: 1.31, heightM: 1.77, sillHeightM: 0, panes: 2, grid: { cols: 2, rows: 5 }, group: 'door-double', plan: 'double', builtIn: true, ...metaFor(undefined) },
   { variant: 'door-playhouse', kind: 'door', widthM: 0.6, heightM: 1.24, sillHeightM: 0, panes: 1, grid: { cols: 2, rows: 2 }, group: 'door-single', plan: 'single', builtIn: true, ...metaFor(undefined) },
+  { variant: 'window-sidelight', kind: 'window', widthM: 0.45, heightM: 1.8, sillHeightM: 0.05, panes: 1, grid: { cols: 2, rows: 5 }, group: 'window-standard', plan: 'window', builtIn: true, ...metaFor(undefined) },
   { variant: 'window-playhouse', kind: 'window', widthM: 0.48, heightM: 0.48, sillHeightM: 0.7, panes: 1, grid: { cols: 2, rows: 2 }, group: 'window-standard', plan: 'window', builtIn: true, ...metaFor(undefined) },
   { variant: 'window-grid', kind: 'window', widthM: 0.6, heightM: 0.8, sillHeightM: 0.95, panes: 1, grid: { cols: 2, rows: 3 }, group: 'window-standard', plan: 'window', builtIn: true, ...metaFor(undefined) },
+  { variant: 'window-double-grid', kind: 'window', widthM: 1.25, heightM: 0.78, sillHeightM: 0.9, panes: 2, grid: { cols: 2, rows: 3 }, group: 'window-standard', plan: 'window', builtIn: true, ...metaFor(undefined) },
   { variant: 'window-standard', kind: 'window', widthM: 0.9, heightM: 1, sillHeightM: 0.9, panes: 2, group: 'window-standard', plan: 'window', builtIn: true, ...metaFor(undefined) },
   { variant: 'window-large', kind: 'window', widthM: 1.5, heightM: 1.2, sillHeightM: 0.8, panes: 3, group: 'window-large', plan: 'window', builtIn: true, ...metaFor(undefined) },
 ]

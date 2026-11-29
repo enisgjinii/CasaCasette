@@ -2,7 +2,7 @@ import { floorConfig, floorPlacements, levelsOf } from '@/domain/building/levels
 import { wallErrors } from '@/domain/building/drawnWalls'
 import { stairGeometry } from '@/domain/building/stairs'
 import { roomArea } from '@/domain/building/rooms'
-import { DIMENSION_LIMITS, EXTENSION_LIMITS, OPENING_LIMITS, OPENING_RULES, ROOF_LIMITS, TECHNICAL_REVIEW_THRESHOLDS } from '@/data/limits'
+import { DIMENSION_LIMITS, EXTENSION_LIMITS, openingLimits, OPENING_RULES, ROOF_LIMITS, TECHNICAL_REVIEW_THRESHOLDS } from '@/data/limits'
 import type { CabinConfiguration, ExtensionConfig, Opening } from '@/domain/cabin/types'
 import { footprintErrors, polygonContainsRect } from '@/domain/footprint/footprint'
 import { cabinFootprint, wallSegments } from '@/domain/footprint/segments'
@@ -73,7 +73,7 @@ export function maxOpeningTop(cfg: CabinConfiguration, o: Opening): number {
 
 export function validateOpening(cfg: CabinConfiguration, o: Opening): Issue[] {
   const issues: Issue[] = []
-  const lim = OPENING_LIMITS[o.kind]
+  const lim = openingLimits(o)
   const L = wallLength(cfg, o.wall)
   const add = (code: IssueCode, params?: Issue['params']) =>
     issues.push({ code, severity: 'error', params, openingId: o.id })

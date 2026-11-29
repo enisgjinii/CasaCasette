@@ -2,7 +2,7 @@ import { clampExtension, createDefaultExtension } from '@/domain/cabin/operation
 import { wallSegments } from '@/domain/footprint/segments'
 import { wallLength } from '@/domain/geometry/walls'
 import { createDefaultConfig } from '@/data/defaults'
-import { DIMENSION_LIMITS, OPENING_LIMITS, OPENING_RULES, ROOF_LIMITS } from '@/data/limits'
+import { DIMENSION_LIMITS, openingLimits, OPENING_RULES, ROOF_LIMITS } from '@/data/limits'
 import { isKnownVariant, presetOf } from '@/data/openingCatalog'
 import { validateConfiguration } from '@/domain/validation/validate'
 import type { CabinConfiguration, Opening, WallId, WallThicknessMm } from '@/domain/cabin/types'
@@ -77,7 +77,7 @@ function wallThickness(text = ''): WallThicknessMm {
 
 function doorVariant(entry: ListedOpening): string {
   if (/portone|carrabile|garage/i.test(entry.description) || entry.widthM >= 2.2) return 'door-garage-wood'
-  if (entry.widthM >= 1.1) return 'door-double'
+  if (entry.widthM >= 1.1) return /vetr/i.test(entry.description) ? 'door-double-glazed' : 'door-double'
   return /cieca/i.test(entry.description) ? 'door-single' : 'door-panelled'
 }
 
@@ -90,7 +90,7 @@ const CORNER_PRODUCTS: Record<string, Partial<CabinConfiguration['finishes']>> =
 interface SiteLook {
   confidence: string
   look: { roofType: string; highSide?: string; covering: string; woodTone: string; frame: string; openFront: boolean; porchDepthM?: number }
-  openings: { kind: string; wall: string; variant: string; widthM: number; heightM: number; position: string }[]
+  openings: { kind: string; wall: string; variant: string; widthM: number; heightM: number; position: string; offsetM?: number }[]
 }
 const LOOKS = looks as unknown as Record<string, SiteLook>
 
@@ -99,21 +99,24 @@ function layoutObserved(config: CabinConfiguration, seen: SiteLook['openings']):
   const placed: Opening[] = []
   for (const item of seen) {
     const wall = item.wall as WallId
-    if (!isKnownVariant(item.variant) || (wall === 'corner') !== (config.footprint?.shape === 'corner' && item.wall === 'corner')) continue
+    const variant = item.variant === 'door-double' ? 'door-double-glazed' : item.variant
+    if (!isKnownVariant(variant) || (wall === 'corner') !== (config.footprint?.shape === 'corner' && item.wall === 'corner')) continue
     if (config.openFront && wall === 'front') continue
-    const kind = presetOf(item.variant).kind
+    const preset = presetOf(variant)
+    const { kind } = preset
     const run = config.footprint ? wallSegments(config).find((r) => r.wall === wall) : undefined
     const start = run?.uOffset ?? 0
     const end = start + (run?.length ?? wallLength(config, wall))
     const margin = OPENING_RULES.cornerMarginM
-    const limits = OPENING_LIMITS[kind]
+    const limits = openingLimits({ kind, variant })
     const widthM = round(clamp(Math.min(item.widthM, Math.floor((end - start - 2 * margin) * 100) / 100), limits.widthM.min, limits.widthM.max))
     const heightM = round(clamp(Math.min(item.heightM, config.dimensions.wallHeightM - OPENING_RULES.headerMarginM), limits.heightM.min, limits.heightM.max))
-    const sillHeightM = kind === 'door' ? 0 : round(clamp(config.dimensions.wallHeightM - heightM - 0.2, limits.sillHeightM.min, 0.9))
+    const sillHeightM = kind === 'door' || variant === 'window-sidelight' ? preset.sillHeightM
+      : round(clamp(config.dimensions.wallHeightM - heightM - 0.2, limits.sillHeightM.min, 0.9))
     const spots = { start: start + margin, centre: (start + end - widthM) / 2, end: end - margin - widthM }
-    const preferred = spots[item.position as keyof typeof spots] ?? spots.centre
+    const preferred = item.offsetM ?? spots[item.position as keyof typeof spots] ?? spots.centre
     for (const offset of [preferred, spots.centre, spots.start, spots.end]) {
-      const opening: Opening = { id: `site-op-${placed.length}`, kind, variant: item.variant, wall, widthM, heightM, offsetM: round(offset), sillHeightM }
+      const opening: Opening = { id: `site-op-${placed.length}`, kind, variant, wall, widthM, heightM, offsetM: round(offset), sillHeightM }
       if (validateConfiguration({ ...config, openings: [...placed, opening] }).openingIssues[opening.id]) continue
       placed.push(opening)
       break
@@ -153,8 +156,8 @@ function layout(config: CabinConfiguration, entries: { kind: 'door' | 'window'; 
   let n = 0
   for (const { kind, entry } of entries) {
     for (let copy = 0; copy < entry.count; copy++) {
-      const limits = OPENING_LIMITS[kind]
       const variant = kind === 'door' ? doorVariant(entry) : entry.widthM <= 0.9 ? 'window-grid' : 'window-standard'
+      const limits = openingLimits({ kind, variant })
       const face = kind === 'door' && config.footprint?.shape === 'corner' ? Math.floor((wallLength(config, 'corner') - 2 * margin) * 100) / 100 : Infinity
       const widthM = round(clamp(Math.min(entry.widthM, face), limits.widthM.min, limits.widthM.max))
       const heightM = round(clamp(Math.min(entry.heightM, config.dimensions.wallHeightM - OPENING_RULES.headerMarginM), limits.heightM.min, limits.heightM.max))

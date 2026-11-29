@@ -1,4 +1,4 @@
-import { DIMENSION_LIMITS, EXTENSION_LIMITS, OPENING_LIMITS, OPENING_RULES, ROOF_LIMITS } from '@/data/limits'
+import { DIMENSION_LIMITS, EXTENSION_LIMITS, openingLimits, OPENING_RULES, ROOF_LIMITS } from '@/data/limits'
 import { presetOf } from '@/data/openingCatalog'
 import { newId } from '@/lib/id'
 import { findFreeOffset, offsetRange } from '@/domain/geometry/openings'
@@ -77,7 +77,7 @@ export function addOpening(
 
 /** Clamps a single opening into its limits and wall bounds, preserving as much intent as possible. */
 export function clampOpening(cfg: CabinConfiguration, o: Opening): Opening {
-  const lim = OPENING_LIMITS[o.kind]
+  const lim = openingLimits(o)
   const L = wallLength(cfg, o.wall)
   const maxW = Math.max(lim.widthM.min, Math.min(lim.widthM.max, L - 2 * OPENING_RULES.cornerMarginM))
   const widthM = roundTo(clamp(o.widthM, lim.widthM.min, maxW))

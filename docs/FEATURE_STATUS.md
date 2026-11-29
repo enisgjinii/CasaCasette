@@ -58,3 +58,7 @@ Selecting Casetta Cremona 1,5×2 from the product catalog loads a dedicated edit
 ## 2D drawing sheets
 
 The 2D mode switches between the editable floor plan, a read-only elevation of each wall, and a foundation sheet (outer wall footprint, diagonal, opening offsets). Measurements are in metres. Elevation and foundation sheets support rectangular footprints only, do not zoom or export, and draw openings with a generic symbol rather than the catalogue model. They are demonstration drawings, not construction documents.
+
+## Product catalog glazing
+
+The Bologna 3×3 and 4×3 presets use the published 122 × 177 cm double door, two 45 × 180 cm fixed sidelights and one 125 × 78 cm double side window. The manufacturer photos inform the glazing grids and finishes. The positions and sidelight sill height are modeled estimates. The Venezia and Padova presets use glazed double doors on their angled faces. Padova's door is modeled at 129 cm wide because the published 131 cm width exceeds the available opening on the prototype's angled wall.

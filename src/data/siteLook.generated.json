@@ -496,10 +496,11 @@
    {
     "kind": "window",
     "wall": "front",
-    "variant": "window-grid",
+    "variant": "window-sidelight",
     "widthM": 0.45,
     "heightM": 1.8,
-    "position": "start"
+    "position": "start",
+    "offsetM": 0.32
    },
    {
     "kind": "door",
@@ -512,15 +513,16 @@
    {
     "kind": "window",
     "wall": "front",
-    "variant": "window-grid",
+    "variant": "window-sidelight",
     "widthM": 0.45,
     "heightM": 1.8,
-    "position": "end"
+    "position": "end",
+    "offsetM": 2.23
    },
    {
     "kind": "window",
     "wall": "left",
-    "variant": "window-grid",
+    "variant": "window-double-grid",
     "widthM": 1.25,
     "heightM": 0.78,
     "position": "centre"
@@ -542,10 +544,11 @@
    {
     "kind": "window",
     "wall": "front",
-    "variant": "window-grid",
+    "variant": "window-sidelight",
     "widthM": 0.45,
     "heightM": 1.8,
-    "position": "start"
+    "position": "start",
+    "offsetM": 0.82
    },
    {
     "kind": "door",
@@ -558,15 +561,16 @@
    {
     "kind": "window",
     "wall": "front",
-    "variant": "window-grid",
+    "variant": "window-sidelight",
     "widthM": 0.45,
     "heightM": 1.8,
-    "position": "end"
+    "position": "end",
+    "offsetM": 2.73
    },
    {
     "kind": "window",
     "wall": "left",
-    "variant": "window-grid",
+    "variant": "window-double-grid",
     "widthM": 1.25,
     "heightM": 0.78,
     "position": "centre"

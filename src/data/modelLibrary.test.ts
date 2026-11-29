@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { OPENING_LIMITS } from '@/data/limits'
+import { openingLimits } from '@/data/limits'
 import { NON_OPENING_MODELS, OPENING_CATALOG, OPENING_IDS, RATE_GROUPS, catalogByGroup } from '@/data/openingCatalog'
 import { addOpening } from '@/domain/cabin/operations'
 import { calculateEstimate } from '@/domain/pricing/calculate'
@@ -48,7 +48,7 @@ describe('imported model library', () => {
   it('every catalogue entry respects the opening limits for its kind', () => {
     for (const id of OPENING_IDS) {
       const p = OPENING_CATALOG[id]!
-      const lim = OPENING_LIMITS[p.kind]
+      const lim = openingLimits(p)
       expect(p.widthM, `${id} width`).toBeGreaterThanOrEqual(lim.widthM.min)
       expect(p.widthM, `${id} width`).toBeLessThanOrEqual(lim.widthM.max)
       expect(p.heightM, `${id} height`).toBeGreaterThanOrEqual(lim.heightM.min)
