@@ -8,6 +8,7 @@ export type Polygon = Point2[]
 const DEG = Math.PI / 180
 
 export function wallLength(cfg: CabinConfiguration, wall: WallId): number {
+  if (wall === 'corner') return cfg.footprint?.shape === 'corner' ? Math.hypot(cfg.footprint.notchXM, cfg.footprint.notchZM) : 0
   return wall === 'front' || wall === 'back' ? cfg.dimensions.widthM : cfg.dimensions.depthM
 }
 
@@ -17,8 +18,12 @@ export const wallThicknessM = (cfg: CabinConfiguration): number => cfg.wallThick
  * Local frame of a wall. Local +x runs along the wall (to the right when looking at it from
  * outside), local +z is the outward normal, local y is up. The origin is the bottom-left outer corner.
  */
-export function wallFrame(wall: WallId, widthM: number, depthM: number): { origin: Vec3; rotationY: number } {
+export function wallFrame(wall: WallId, widthM: number, depthM: number, cut?: { notchXM: number; notchZM: number }): { origin: Vec3; rotationY: number } {
   switch (wall) {
+    case 'corner': {
+      const { notchXM: x = 0, notchZM: z = 0 } = cut ?? {}
+      return { origin: [widthM / 2 - x, 0, depthM / 2], rotationY: Math.atan2(z, x) }
+    }
     case 'front':
       return { origin: [-widthM / 2, 0, depthM / 2], rotationY: 0 }
     case 'back':
@@ -46,7 +51,7 @@ export function framePlan(f: Pick<WallFrameInfo, 'origin' | 'rotationY'>, u: num
 
 /** Maps a wall-local point (u along, dOut along the outward normal) to plan coordinates [x, z]. */
 export function wallToPlan(cfg: CabinConfiguration, wall: WallId, u: number, dOut = 0): [number, number] {
-  return framePlan(wallFrame(wall, cfg.dimensions.widthM, cfg.dimensions.depthM), u, dOut)
+  return framePlan(wallFrame(wall, cfg.dimensions.widthM, cfg.dimensions.depthM, cfg.footprint), u, dOut)
 }
 
 /** Range of u actually built for a wall: side walls fit between the front and back walls. */
@@ -59,7 +64,8 @@ export function wallSpan(cfg: CabinConfiguration, wall: WallId): [number, number
 /** Underside height of the roof plane(s) above the floor at plan position (x, z). */
 export function roofHeightAt(cfg: CabinConfiguration, x: number, z: number): number {
   const { widthM: W, depthM: D, wallHeightM: H } = cfg.dimensions
-  if (cfg.flatCeiling) return H
+  // A corner cabin carries a pyramid roof on level walls.
+  if (cfg.flatCeiling || cfg.footprint?.shape === 'corner') return H
   const tan = Math.tan(cfg.roof.pitchDeg * DEG)
   if (cfg.roof.type === 'gable') return H + (W / 2 - Math.abs(x)) * tan
   switch (cfg.roof.highSide) {
@@ -84,7 +90,7 @@ export interface ProfilePoint {
  * `embed = true` raises the top so it reaches into the roof slab across the full wall thickness.
  */
 export function wallTopProfile(cfg: CabinConfiguration, wall: WallId, embed: boolean, run?: WallFrameInfo): ProfilePoint[] {
-  const frame = run ?? { ...wallFrame(wall, cfg.dimensions.widthM, cfg.dimensions.depthM), length: wallLength(cfg, wall), span: wallSpan(cfg, wall) }
+  const frame = run ?? { ...wallFrame(wall, cfg.dimensions.widthM, cfg.dimensions.depthM, cfg.footprint), length: wallLength(cfg, wall), span: wallSpan(cfg, wall) }
   const [u0, u1] = embed ? frame.span : [0, frame.length]
   const t = wallThicknessM(cfg)
   const us = [u0, u1]

@@ -115,7 +115,7 @@ function hull(points: Pt[]): Pt[] {
 function Elevation({ config, wall }: { config: CabinConfiguration; wall: WallId }) {
   const clip = useId()
   const L = wallLength(config, wall) * 100
-  const { origin, rotationY } = wallFrame(wall, config.dimensions.widthM, config.dimensions.depthM)
+  const { origin, rotationY } = wallFrame(wall, config.dimensions.widthM, config.dimensions.depthM, config.footprint)
   const profile = wallTopProfile(config, wall, false).map((p): Pt => [p.u * 100, -p.y * 100])
   const body = [[0, 0], ...profile, [L, 0]].map((p) => p.join(',')).join(' ')
   const tail = cornerProjectionM(config) * 100
@@ -140,6 +140,7 @@ function Elevation({ config, wall }: { config: CabinConfiguration; wall: WallId 
   const courses = Array.from({ length: Math.ceil(-peak / (COURSE_HEIGHT_M * 100)) }, (_, i) => -(i + 1) * COURSE_HEIGHT_M * 100)
   const line = { stroke: '#000', strokeWidth: 1, vectorEffect: 'non-scaling-stroke' as const }
   const openings = config.openings.filter((o) => o.wall === wall)
+  const open = Boolean(config.openFront) && wall === 'front'
 
   return (
     <Paper
@@ -151,8 +152,8 @@ function Elevation({ config, wall }: { config: CabinConfiguration; wall: WallId 
       {(px) => (
         <>
           <clipPath id={clip}><polygon points={body} /></clipPath>
-          <polygon points={body} fill="#efcd93" {...line} />
-          <g clipPath={`url(#${clip})`}>{courses.map((y) => <line key={y} x1={0} x2={L} y1={y} y2={y} {...line} />)}</g>
+          <polygon points={body} fill={open ? '#fff' : '#efcd93'} {...line} />
+          {!open && <g clipPath={`url(#${clip})`}>{courses.map((y) => <line key={y} x1={0} x2={L} y1={y} y2={y} {...line} />)}</g>}
           {/* log ends of the crossing walls */}
           {tail > 0 && [-tail, L].map((x) => (
             <g key={x}>

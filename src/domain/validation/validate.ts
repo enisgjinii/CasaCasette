@@ -33,6 +33,7 @@ export type IssueCode =
   | 'opening-size'
   | 'opening-out-of-bounds'
   | 'opening-corner-margin'
+  | 'opening-open-wall'
   | 'opening-overlap'
   | 'opening-too-tall'
   | 'extension-dimensions'
@@ -80,6 +81,7 @@ export function validateOpening(cfg: CabinConfiguration, o: Opening): Issue[] {
   if (!inRange(o.widthM, lim.widthM.min, lim.widthM.max) || !inRange(o.heightM, lim.heightM.min, lim.heightM.max)) {
     add('opening-size', { minW: lim.widthM.min, maxW: lim.widthM.max, minH: lim.heightM.min, maxH: lim.heightM.max })
   }
+  if (cfg.openFront && o.wall === 'front') add('opening-open-wall')
   if (o.kind === 'door' && o.sillHeightM !== 0) add('opening-sill')
   if (o.kind === 'window' && !inRange(o.sillHeightM, lim.sillHeightM.min, lim.sillHeightM.max)) {
     add('opening-sill', { min: lim.sillHeightM.min, max: lim.sillHeightM.max })
@@ -194,7 +196,7 @@ function validateFloorConfiguration(cfg: CabinConfiguration): ValidationReport {
     const resolved = cabinFootprint(cfg)
     if (footprintErrors(cfg.footprint, d.widthM, d.depthM).length || !resolved) issues.push({ code: 'footprint-invalid', severity: 'error' })
     else {
-      if (!cfg.flatCeiling && cfg.roof.type !== 'mono') issues.push({ code: 'footprint-roof', severity: 'error' })
+      if (!cfg.flatCeiling && cfg.footprint.shape !== 'corner' && cfg.roof.type !== 'mono') issues.push({ code: 'footprint-roof', severity: 'error' })
       if (cfg.partitions?.length) issues.push({ code: 'footprint-partitions', severity: 'error' })
       if (cfg.extension) issues.push({ code: 'footprint-extension', severity: 'error' })
       const poly = resolved.polygon

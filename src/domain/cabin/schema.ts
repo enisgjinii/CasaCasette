@@ -18,6 +18,7 @@ import {
   ROOF_COVERINGS,
   ROOF_TYPES,
   WALL_IDS,
+  OPENING_WALL_IDS,
   WALL_THICKNESSES_MM,
   WOOD_TONES,
   type CabinConfiguration,
@@ -34,7 +35,7 @@ const openingSchema = z.object({
   id: z.string().min(1).max(64),
   kind: z.enum(OPENING_KINDS),
   variant: z.string().max(64).refine(isKnownVariant, { message: 'Elemento sconosciuto' }),
-  wall: z.enum(WALL_IDS),
+  wall: z.enum(OPENING_WALL_IDS),
   widthM: finite(0.1, 20),
   heightM: finite(0.1, 10),
   offsetM: finite(-20, 40),
@@ -79,7 +80,7 @@ const wallOpeningSchema = z.object({
   offsetM: finite(0, 30), widthM: finite(0.5, 2.4), heightM: finite(0.4, 3), sillM: finite(0, 3),
 })
 const footprintSchema = z.object({
-  shape: z.enum(['l', 't', 'u']),
+  shape: z.enum(['l', 't', 'u', 'corner']),
   at: z.enum(['ne', 'nw', 'se', 'sw', 'n', 'e', 's', 'w']),
   notchXM: finite(0.8, 30), notchZM: finite(0.8, 30),
 })
@@ -110,6 +111,8 @@ const cabinConfigBaseSchema = z.object({
   }),
   wallThicknessMm: literalUnion(WALL_THICKNESSES_MM),
   cornerJoint: z.enum(CORNER_JOINTS).default('flush'),
+  openFront: z.boolean().optional(),
+  productId: z.string().max(80).optional(),
   roof: z.object({
     type: z.enum(ROOF_TYPES),
     pitchDeg: finite(1, 60),

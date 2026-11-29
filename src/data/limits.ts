@@ -6,7 +6,7 @@ import type { OpeningKind } from '@/domain/cabin/types'
  */
 export const DIMENSION_LIMITS = {
   widthM: { min: 1.2, max: 10, step: 0.1 },
-  depthM: { min: 1.2, max: 10, step: 0.1 },
+  depthM: { min: 1, max: 10, step: 0.1 },
   wallHeightM: { min: 1.5, max: 3.5, step: 0.05 },
 } as const
 

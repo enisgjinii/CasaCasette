@@ -7,7 +7,7 @@ import { useProjectStore } from '@/store/projectStore'
 import { ChoiceList, Group, Row } from './inspectorParts'
 
 const FRAME_SWATCH = { natural: '#8f6b45', honey: '#a9702d', walnut: '#4f3722', white: '#eeece6', anthracite: '#3a3d40' } as const
-const TONE = { natural: '#d9a367', honey: '#c98a3c', walnut: '#7a5636', grey: '#9a9893' } as const
+const TONE = { natural: '#d9a367', honey: '#c98a3c', walnut: '#7a5636', grey: '#9a9893', red: '#9c2b22' } as const
 
 export function FinishesTab() {
   const { config } = useEstimate()

@@ -141,7 +141,7 @@ export function PlanView() {
     // Screen-pixel margins: dimension lines, title and footer keep a constant size at every zoom.
     const padX = Math.min(120, size.w * 0.18)
     const padTop = 160
-    const padBottom = 100 + 17 * Math.min(config.openings.length, 6)
+    const padBottom = 117 + 17 * Math.min(config.openings.length, 6)
     const s = clampScale(Math.min((size.w - 2 * padX) / planBounds.width, (size.h - padTop - padBottom) / planBounds.height))
     return {
       s,
@@ -427,7 +427,7 @@ export function PlanView() {
       onClick={opts.edit ? () => startEdit(opts.edit!, cx, cy) : undefined}
     >
       <title>{opts.edit ? t('plan.editDim') : text}</title>
-      <text y={-px(6)} textAnchor="middle" fontSize={px(18)} fill={opts.color ?? INK} style={{ fontVariantNumeric: 'tabular-nums' }}>
+      <text y={-px(6)} textAnchor="middle" fontSize={px(18)} fill={opts.color ?? INK} stroke="#fff" strokeWidth={px(4)} paintOrder="stroke" style={{ fontVariantNumeric: 'tabular-nums' }}>
         {text}
       </text>
     </g>
@@ -444,11 +444,10 @@ export function PlanView() {
   const arrowH = (x1: number, x2: number, y: number) => dimLine(x1, y, x2, y)
   const arrowV = (y1: number, y2: number, x: number) => dimLine(x, y1, x, y2)
 
+  const roofTop = -rearOverhang
   const g = px(24) // gap from the roof outline to the outer dimension line
   const handle = px(10)
-  const roofTop = -rearOverhang
-  const roofBottom = D + frontOverhang
-  const roofReach: Record<WallId, number> = { back: rearOverhang, front: frontOverhang, left: o, right: o }
+  const roofReach: Record<WallId, number> = { corner: o, back: rearOverhang, front: frontOverhang, left: o, right: o }
   /** Distance (cm) outside each wall of its opening chain; null when the wall has no openings. */
   const chain = Object.fromEntries(WALL_IDS.map((wall) => {
     const own = config.openings.filter((op) => op.wall === wall)
@@ -461,7 +460,7 @@ export function PlanView() {
   const tags = openingTags(config.openings)
 
   // Every wall is one board running past both corners by the log-end projection, so the ends cross.
-  const wallRects: Record<WallId, { x: number; y: number; w: number; h: number }> = {
+  const wallRects: Record<(typeof WALL_IDS)[number], { x: number; y: number; w: number; h: number }> = {
     back: { x: -projCm, y: 0, w: W + 2 * projCm, h: vt },
     front: { x: -projCm, y: D - vt, w: W + 2 * projCm, h: vt },
     left: { x: 0, y: -projCm, w: vt, h: D + 2 * projCm },
@@ -472,7 +471,7 @@ export function PlanView() {
     () =>
       config.openings.map((op) => {
         const [ox, oy] = planPoint(config, op.wall, 0)
-        const th = wallFrame(op.wall, config.dimensions.widthM, config.dimensions.depthM).rotationY
+        const th = wallFrame(op.wall, config.dimensions.widthM, config.dimensions.depthM, config.footprint).rotationY
         return { op, matrix: `matrix(${Math.cos(th)} ${-Math.sin(th)} ${Math.sin(th)} ${Math.cos(th)} ${ox * CM} ${oy * CM})` }
       }),
     [config],
@@ -612,7 +611,7 @@ export function PlanView() {
           </g>
 
           {/* walls */}
-          {(['left', 'right', 'back', 'front'] as const).map((wall) => {
+          {(['left', 'right', 'back', 'front'] as const).filter((wall) => footprint?.spec.shape !== 'corner' && !(config.openFront && wall === 'front')).map((wall) => {
             const r = wallRects[wall]
             const on = selection?.kind === 'wall' && selection.wall === wall
             return (
@@ -636,7 +635,7 @@ export function PlanView() {
           })}
 
           {/* board joints along the walls */}
-          {!footprint && WALL_IDS.map((wall) => [0.25, 0.75].map((k) => {
+          {!footprint && WALL_IDS.filter((wall) => !(config.openFront && wall === 'front')).map((wall) => [0.25, 0.75].map((k) => {
             const L = wallLength(config, wall)
             const [x1, y1] = planPoint(config, wall, L * k, 0)
             const [x2, y2] = planPoint(config, wall, L * k, -wallCm / CM)
@@ -665,7 +664,7 @@ export function PlanView() {
             const ext = config.extension!
             const selected = selection?.kind === 'extension'
             const [ax, ay] = planPoint(config, ext.wall, 0, 0)
-            const th = wallFrame(ext.wall, config.dimensions.widthM, config.dimensions.depthM).rotationY
+            const th = wallFrame(ext.wall, config.dimensions.widthM, config.dimensions.depthM, config.footprint).rotationY
             const cos = Math.cos(th)
             const sin = Math.sin(th)
             const matrix = `matrix(${cos} ${-sin} ${sin} ${cos} ${ax * CM} ${ay * CM})`
@@ -821,23 +820,11 @@ export function PlanView() {
               {arrowV(-projCm, D + projCm, dimLeft)}
               {dimLabel(metres(D + 2 * projCm), dimLeft, D / 2, { rotate: true, edit: 'depthM' })}
 
-              {arrowH(-o, vt, D - vt - px(24))}
-              {dimLabel(metres(o), -o / 2, D - vt - px(24))}
-              {arrowH(vt, W - vt, D - vt - px(24))}
-              {dimLabel(metres(interiorW), W / 2, D - vt - px(24))}
-              {arrowH(W - vt, W + o, D - vt - px(24))}
-              {dimLabel(metres(o), W + o / 2, D - vt - px(24))}
-
-              {arrowV(roofTop, vt, W - vt - px(24))}
-              {rearOverhang < px(56)
-                ? dimLabel(metres(rearOverhang), W - vt - px(52), roofTop / 2 + px(12))
-                : dimLabel(metres(rearOverhang), W - vt - px(24), roofTop / 2, { rotate: true })}
-              {arrowV(vt, D - vt, W - vt - px(24))}
-              {dimLabel(metres(interiorD), W - vt - px(24), D / 2, { rotate: true })}
-              {arrowV(D - vt, roofBottom, W - vt - px(24))}
-              {frontOverhang < px(56)
-                ? dimLabel(metres(frontOverhang), W - vt - px(52), D + frontOverhang / 2 + px(12))
-                : dimLabel(metres(frontOverhang), W - vt - px(24), D + frontOverhang / 2, { rotate: true })}
+              {/* clear inside size, kept away from the walls; the two labels never share a spot */}
+              {arrowH(vt, W - vt, D * 0.4)}
+              {dimLabel(metres(interiorW), W * 0.4, D * 0.4)}
+              {arrowV(vt, D - vt, W * 0.72)}
+              {dimLabel(metres(interiorD), W * 0.72, D * 0.66, { rotate: true })}
             </g>
           )}
 
@@ -848,7 +835,7 @@ export function PlanView() {
                 const out = chain[wall]
                 const L = wallLength(config, wall)
                 const side = wall === 'left' || wall === 'right'
-                const [nx, ny] = planPoint(config, wall, L / 2, -(wallCm + px(wall === 'front' || wall === 'right' ? 46 : 20)) / CM)
+                const [nx, ny] = planPoint(config, wall, L / 2, -(wallCm + px(42)) / CM)
                 const at = (u: number, d: number) => planPoint(config, wall, u, d / CM).map((v) => v * CM) as [number, number]
                 const stops = [...new Set([0, L, ...config.openings.filter((op) => op.wall === wall).flatMap((op) => [op.offsetM, op.offsetM + op.widthM])])].sort((a, b) => a - b)
                 return (
@@ -876,7 +863,7 @@ export function PlanView() {
                 )
               })}
               {config.openings.map((op) => {
-                const [x, y] = planPoint(config, op.wall, op.offsetM + op.widthM / 2, -(wallCm + px(op.wall === 'front' || op.wall === 'right' ? 70 : 40)) / CM)
+                const [x, y] = planPoint(config, op.wall, op.offsetM + op.widthM / 2, -(wallCm + px(18)) / CM)
                 return (
                   <g key={op.id} transform={`translate(${x * CM} ${y * CM})`}>
                     <circle r={px(10)} fill="#fff" stroke={INK} {...stroke} strokeWidth={1} />
@@ -901,6 +888,9 @@ export function PlanView() {
                     <tspan dx={px(8)}>{`${openingLabel(op.variant)} · ${metres(op.widthM * CM)} × ${metres(op.heightM * CM)} m`}</tspan>
                   </text>
                 ))}
+                <text y={px(config.openings.length * 17)}>
+                  {t('plan.overhangs', { side: metres(o), back: metres(rearOverhang), front: metres(frontOverhang) })}
+                </text>
               </g>
             </g>
           )}

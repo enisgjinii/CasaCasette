@@ -1,5 +1,5 @@
 import type { CabinConfiguration, WallId } from '@/domain/cabin/types'
-import { WALL_IDS } from '@/domain/cabin/types'
+import { wallsOf } from '@/domain/footprint/segments'
 import { wallFrame, wallLength, wallToPlan } from './walls'
 
 /**
@@ -18,6 +18,12 @@ export function projectOnWall(cfg: CabinConfiguration, wall: WallId, x: number, 
   let u: number
   let across: number
   switch (wall) {
+    case 'corner': {
+      const local = planToWallLocal(cfg, wall, x, y)
+      u = local.u
+      across = local.dOut
+      break
+    }
     case 'front':
       u = x
       across = y - D
@@ -42,7 +48,7 @@ export function projectOnWall(cfg: CabinConfiguration, wall: WallId, x: number, 
 /** The wall closest to a plan point, with the position along it. */
 export function nearestWall(cfg: CabinConfiguration, x: number, y: number): { wall: WallId; u: number; distance: number } {
   let best: { wall: WallId; u: number; distance: number } = { wall: 'front', u: 0, distance: Infinity }
-  for (const wall of WALL_IDS) {
+  for (const wall of wallsOf(cfg)) {
     const p = projectOnWall(cfg, wall, x, y)
     if (p.distance < best.distance) best = { wall, ...p }
   }
@@ -55,7 +61,7 @@ export function nearestWall(cfg: CabinConfiguration, x: number, y: number): { wa
  */
 export function planToWallLocal(cfg: CabinConfiguration, wall: WallId, x: number, y: number): { u: number; dOut: number } {
   const { widthM: W, depthM: D } = cfg.dimensions
-  const { origin, rotationY: th } = wallFrame(wall, W, D)
+  const { origin, rotationY: th } = wallFrame(wall, W, D, cfg.footprint)
   const wx = x - W / 2
   const wz = y - D / 2
   const dx = wx - origin[0]

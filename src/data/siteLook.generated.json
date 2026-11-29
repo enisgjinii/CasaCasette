@@ -1,0 +1,3858 @@
+{
+ "casetta-novara-1-5x1-2": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "natural",
+   "frame": "white",
+   "openFront": false,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.77,
+    "heightM": 1.77,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-venezia-3x3": {
+  "confidence": "high",
+  "look": {
+   "roofType": "pyramid",
+   "covering": "shingles-red",
+   "woodTone": "red",
+   "frame": "white",
+   "openFront": false,
+   "highSide": "none",
+   "shape": "corner-five-sided"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "corner",
+    "variant": "door-double",
+    "widthM": 1.11,
+    "heightM": 1.77,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.63,
+    "heightM": 0.95,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.63,
+    "heightM": 0.95,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-grosseto-2-5x2-5": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "centre"
+   }
+  ]
+ },
+ "preingresso-roulotte-3x2-7-veranda-9mq": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "porchDepthM": 3.3,
+   "openFront": false,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.8,
+    "heightM": 1.85,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-veneto-4x4": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "honey",
+   "frame": "honey",
+   "porchDepthM": 1.5,
+   "openFront": false,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.8,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-cremona-1-5x2": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.77,
+    "heightM": 1.77,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-friuli-2x1-5": {
+  "confidence": "high",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "highSide": "front",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-vicenza-2-2x2-2": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-per-bambini-182x254": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "honey",
+   "frame": "honey",
+   "porchDepthM": 0.72,
+   "openFront": false,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-playhouse",
+    "widthM": 0.6,
+    "heightM": 1.24,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-playhouse",
+    "widthM": 0.48,
+    "heightM": 0.48,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-padova-2-4x2-4": {
+  "confidence": "high",
+  "look": {
+   "roofType": "pyramid",
+   "covering": "shingles-red",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "highSide": "none",
+   "shape": "corner-five-sided"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "corner",
+    "variant": "door-double",
+    "widthM": 1.29,
+    "heightM": 1.77,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-trento-2x3": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-mantova-3x2": {
+  "confidence": "high",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "highSide": "front",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-verona-3x2-5": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.77,
+    "heightM": 1.77,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-palermo-2-5x3-4": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-firenze-3-4x2-5": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "grey",
+   "frame": "white",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-modena-3x3": {
+  "confidence": "high",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "grey",
+   "frame": "white",
+   "highSide": "front",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-milano-3x3": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "grey",
+   "frame": "white",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.77,
+    "heightM": 1.77,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-bologna-3x3": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "natural",
+   "frame": "white",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.45,
+    "heightM": 1.8,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.22,
+    "heightM": 1.77,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.45,
+    "heightM": 1.8,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-bologna-4x3": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.45,
+    "heightM": 1.8,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.22,
+    "heightM": 1.77,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.45,
+    "heightM": 1.8,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-pesaro-3x2-5-portic-1": {
+  "confidence": "high",
+  "look": {
+   "roofType": "mono",
+   "covering": "steel-moro",
+   "woodTone": "natural",
+   "frame": "natural",
+   "highSide": "front",
+   "openFront": false,
+   "shape": "other",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.44,
+    "heightM": 1.8,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w9-700x1430",
+    "widthM": 0.6,
+    "heightM": 1.37,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-piacenza-3x2-5-portic-2-5": {
+  "confidence": "high",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "grey",
+   "frame": "white",
+   "highSide": "front",
+   "openFront": false,
+   "shape": "other",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.44,
+    "heightM": 1.8,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w9-700x1430",
+    "widthM": 0.6,
+    "heightM": 1.37,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-rovigo-4x2-5-vani-2": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "mono",
+   "covering": "steel-moro",
+   "woodTone": "honey",
+   "frame": "honey",
+   "highSide": "front",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.44,
+    "heightM": 1.8,
+    "position": "centre"
+   },
+   {
+    "kind": "door",
+    "wall": "left",
+    "variant": "d1-850x1980-fw",
+    "widthM": 0.8,
+    "heightM": 1.8,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w9-700x1430",
+    "widthM": 0.73,
+    "heightM": 1.41,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-roma-3x3": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-latina-3x4": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "walnut",
+   "frame": "walnut",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-roma-4x3": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "white",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 1.5,
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-1870x1400-50",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-trieste-4x4": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 1.5,
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-1870x1400-50",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-ancona-53-van2": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0,
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-1870x1400-50",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "77",
+    "widthM": 0.77,
+    "heightM": 1.77,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-ferrara-4x3": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "white",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0,
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-1870x1400-50",
+    "widthM": 1.31,
+    "heightM": 1.8,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-pisa-5x4": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "grey",
+   "frame": "anthracite",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0,
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-1870x1400-50",
+    "widthM": 1.31,
+    "heightM": 1.8,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-udine-4x5": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0,
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-1870x1400-50",
+    "widthM": 1.31,
+    "heightM": 1.8,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-perugia-4x3": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0,
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "centre"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "d6-1600x1980-100",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-pordenone-5x5": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 1,
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-1870x1400-50",
+    "widthM": 1.31,
+    "heightM": 1.8,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-gorizia-6x3": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0,
+   "highSide": "front"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "d6-1600x1980-100",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-rimini-4x3": {
+  "confidence": "high",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0,
+   "highSide": "front"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "d6-1600x1980-100",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "84",
+    "widthM": 0.57,
+    "heightM": 1.85,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "84",
+    "widthM": 0.57,
+    "heightM": 1.85,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-lombardia-6x6": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 1,
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-1870x1400-50",
+    "widthM": 1.31,
+    "heightM": 1.8,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-lucca-6x4": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "shape": "rectangle",
+   "porchDepthM": 0,
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "centre"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "d6-1600x1980-100",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-napoli-5x3": {
+  "confidence": "high",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "highSide": "front",
+   "openFront": false,
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "d6-1600x1980-100",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-siracusa-5x4": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "honey",
+   "frame": "honey",
+   "highSide": "none",
+   "openFront": false,
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "d6-1600x1980-100",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-pistoia-5x4": {
+  "confidence": "high",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "highSide": "front",
+   "openFront": false,
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "d6-1600x1980-100",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-pescara-6x4": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "grey",
+   "frame": "natural",
+   "highSide": "front",
+   "openFront": false,
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "d6-1600x1980-100",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w9-700x1430",
+    "widthM": 0.55,
+    "heightM": 1.45,
+    "position": "centre"
+   }
+  ]
+ },
+ "preingresso-roulotte-470x320": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "highSide": "none",
+   "openFront": false,
+   "shape": "other"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.77,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "box-cavalli-7x3": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "highSide": "front",
+   "openFront": false,
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 1.3,
+    "heightM": 2.36,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 1.3,
+    "heightM": 2.36,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.87,
+    "heightM": 0.65,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.87,
+    "heightM": 0.65,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-monza-6-2x4-7": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "honey",
+   "frame": "honey",
+   "highSide": "none",
+   "porchDepthM": 1.2,
+   "openFront": false,
+   "shape": "L"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-playhouse",
+    "widthM": 0.48,
+    "heightM": 0.48,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-cuneo-6x5-2": {
+  "confidence": "low",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "honey",
+   "frame": "honey",
+   "highSide": "none",
+   "openFront": false,
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 1,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.8,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "door",
+    "wall": "back",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.8,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w6a-700x390",
+    "widthM": 0.65,
+    "heightM": 0.13,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w6a-700x390",
+    "widthM": 0.65,
+    "heightM": 0.13,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-merano-6x6-v-1-v-2": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "highSide": "none",
+   "porchDepthM": 1.5,
+   "openFront": false,
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-bolzano-6x6": {
+  "confidence": "low",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "honey",
+   "frame": "honey",
+   "highSide": "none",
+   "porchDepthM": 1.5,
+   "openFront": false,
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-brescia-6x6": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "honey",
+   "frame": "honey",
+   "highSide": "none",
+   "porchDepthM": 3,
+   "openFront": false,
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.8,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w8-500x520",
+    "widthM": 0.6,
+    "heightM": 0.6,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   }
+  ]
+ },
+ "casetta-puglia-5x10": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "white",
+   "highSide": "none",
+   "porchDepthM": 2,
+   "openFront": false,
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-marche-5x10": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "porchDepthM": 2,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-treviso-42mq": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "steel-moro",
+   "woodTone": "grey",
+   "frame": "white",
+   "openFront": false,
+   "porchDepthM": 0,
+   "highSide": "none",
+   "shape": "L"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-lazio-50mq": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "steel-moro",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "porchDepthM": 1.5,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-arezzo-10x7": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "porchDepthM": 0,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-torino-10x7": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "porchDepthM": 0,
+   "highSide": "none",
+   "shape": "other"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.8,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-siena-12x7": {
+  "confidence": "low",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "porchDepthM": 0,
+   "highSide": "none",
+   "shape": "other"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-grid",
+    "widthM": 0.5,
+    "heightM": 0.5,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-parma-10x7": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "honey",
+   "frame": "walnut",
+   "openFront": false,
+   "porchDepthM": 0,
+   "highSide": "none",
+   "shape": "other"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-viareggio-75mq": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "porchDepthM": 0,
+   "highSide": "none",
+   "shape": "other"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.95,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-portofino-50mq": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "porchDepthM": 1.5,
+   "highSide": "none",
+   "shape": "other"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.8,
+    "heightM": 1.95,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   }
+  ]
+ },
+ "casetta-sanremo-36mq": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "mono",
+   "covering": "shingles-green",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "porchDepthM": 1.5,
+   "highSide": "right",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-panelled",
+    "widthM": 0.8,
+    "heightM": 1.95,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   }
+  ]
+ },
+ "casetta-rapallo-60mq-v2-con-veranda": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "porchDepthM": 2.15,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.95,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-rapallo-60mq-v1-no-veranda": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "porchDepthM": 0,
+   "highSide": "none",
+   "shape": "L"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.95,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-andorra-90mq": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "shape": "other",
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-standard",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-double",
+    "widthM": 1.31,
+    "heightM": 1.95,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   }
+  ]
+ },
+ "garage-bergamo-6x6": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "shape": "rectangle",
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-garage-wood",
+    "widthM": 2.31,
+    "heightM": 1.88,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-garage-wood",
+    "widthM": 2.31,
+    "heightM": 1.88,
+    "position": "end"
+   },
+   {
+    "kind": "door",
+    "wall": "left",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "garage-como-3-2x5-2": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "steel-moro",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "shape": "rectangle",
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-garage-wood",
+    "widthM": 2.31,
+    "heightM": 1.88,
+    "position": "centre"
+   },
+   {
+    "kind": "door",
+    "wall": "right",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   }
+  ]
+ },
+ "garage-genova-3-2x5-2": {
+  "confidence": "high",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "shape": "rectangle",
+   "highSide": "right"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-garage-wood",
+    "widthM": 2.31,
+    "heightM": 1.88,
+    "position": "centre"
+   },
+   {
+    "kind": "door",
+    "wall": "left",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "garage-lecco-3-2x5-2": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "shape": "rectangle",
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-garage-wood",
+    "widthM": 2.31,
+    "heightM": 1.88,
+    "position": "centre"
+   },
+   {
+    "kind": "door",
+    "wall": "left",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   }
+  ]
+ },
+ "garage-ravenna-6-6x5-4": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "shape": "other",
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-garage-wood",
+    "widthM": 2.31,
+    "heightM": 1.88,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "right",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.8,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-grid",
+    "widthM": 0.6,
+    "heightM": 0.8,
+    "position": "end"
+   }
+  ]
+ },
+ "garage-varese-4x6": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "steel-moro",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "shape": "rectangle",
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-garage-wood",
+    "widthM": 2.31,
+    "heightM": 1.88,
+    "position": "centre"
+   },
+   {
+    "kind": "door",
+    "wall": "left",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "garage-sondrio-6x6": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "shape": "rectangle",
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-garage-wood",
+    "widthM": 2.31,
+    "heightM": 1.88,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-garage-wood",
+    "widthM": 2.31,
+    "heightM": 1.88,
+    "position": "end"
+   },
+   {
+    "kind": "door",
+    "wall": "left",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "right",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   }
+  ]
+ },
+ "garage-pavia-6x6": {
+  "confidence": "low",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "shape": "rectangle",
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-garage-wood",
+    "widthM": 2.31,
+    "heightM": 1.88,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "door-garage-wood",
+    "widthM": 2.31,
+    "heightM": 1.88,
+    "position": "end"
+   },
+   {
+    "kind": "door",
+    "wall": "left",
+    "variant": "door-panelled",
+    "widthM": 0.7,
+    "heightM": 1.85,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "wall": "back",
+    "variant": "window-standard",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   }
+  ]
+ },
+ "tettoia-carport-6x6": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": true,
+   "shape": "open-on-posts",
+   "highSide": "front"
+  },
+  "openings": []
+ },
+ "tettoia-carport-5x6": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": true,
+   "shape": "open-on-posts",
+   "highSide": "front"
+  },
+  "openings": []
+ },
+ "tettoia-carport-3x5": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": true,
+   "shape": "open-on-posts",
+   "highSide": "front"
+  },
+  "openings": []
+ },
+ "legnaia-2x1": {
+  "confidence": "high",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": true,
+   "porchDepthM": 0,
+   "highSide": "front",
+   "shape": "rectangle"
+  },
+  "openings": []
+ },
+ "legnaia-3x1": {
+  "confidence": "high",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": true,
+   "porchDepthM": 0,
+   "highSide": "front",
+   "shape": "rectangle"
+  },
+  "openings": []
+ },
+ "legnaia-4x1": {
+  "confidence": "high",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": true,
+   "porchDepthM": 0,
+   "highSide": "front",
+   "shape": "rectangle"
+  },
+  "openings": []
+ },
+ "chiosco-fisso-3x2-5": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "porchDepthM": 0,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "variant": "135",
+    "wall": "front",
+    "widthM": 1.6,
+    "heightM": 0.8,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "back",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "variant": "door-single",
+    "wall": "back",
+    "widthM": 0.77,
+    "heightM": 1.77,
+    "position": "end"
+   }
+  ]
+ },
+ "chiosco-smontabile-3x2": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "walnut",
+   "openFront": false,
+   "porchDepthM": 0,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "variant": "135",
+    "wall": "front",
+    "widthM": 2.31,
+    "heightM": 0.8,
+    "position": "centre"
+   },
+   {
+    "kind": "door",
+    "variant": "door-single",
+    "wall": "left",
+    "widthM": 0.77,
+    "heightM": 1.77,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-3-2x5-2-portic-5-5": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "honey",
+   "openFront": false,
+   "porchDepthM": 5.5,
+   "highSide": "right",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "variant": "door-single",
+    "wall": "front",
+    "widthM": 0.8,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "right",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "legnaia-4x5": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "steel-moro",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "porchDepthM": 0,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "variant": "door-garage-wood",
+    "wall": "front",
+    "widthM": 2.31,
+    "heightM": 1.88,
+    "position": "centre"
+   }
+  ]
+ },
+ "casetta-10x7-vani-4": {
+  "confidence": "high",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "honey",
+   "openFront": false,
+   "porchDepthM": 1.75,
+   "highSide": "none",
+   "shape": "L"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "variant": "door-double",
+    "wall": "front",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "front",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "left",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "left",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "variant": "window-standard",
+    "wall": "back",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "back",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "right",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "clubhouse-8x6-vani-4": {
+  "confidence": "low",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "porchDepthM": 0,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "variant": "door-panelled",
+    "wall": "front",
+    "widthM": 0.8,
+    "heightM": 1.95,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "variant": "window-standard",
+    "wall": "front",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "variant": "window-standard",
+    "wall": "front",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "left",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "variant": "door-panelled",
+    "wall": "left",
+    "widthM": 0.8,
+    "heightM": 1.95,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "right",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "right",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   }
+  ]
+ },
+ "prefabbricato-14x6-vani-5": {
+  "confidence": "low",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-red",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "porchDepthM": 2,
+   "highSide": "none",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "variant": "door-double",
+    "wall": "front",
+    "widthM": 1.4,
+    "heightM": 1.95,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "front",
+    "widthM": 0.6,
+    "heightM": 0.8,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "front",
+    "widthM": 0.6,
+    "heightM": 0.8,
+    "position": "centre"
+   },
+   {
+    "kind": "door",
+    "variant": "door-panelled",
+    "wall": "front",
+    "widthM": 0.8,
+    "heightM": 1.95,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "variant": "window-standard",
+    "wall": "right",
+    "widthM": 1.2,
+    "heightM": 0.9,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "back",
+    "widthM": 0.6,
+    "heightM": 0.8,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "back",
+    "widthM": 0.6,
+    "heightM": 0.8,
+    "position": "centre"
+   },
+   {
+    "kind": "door",
+    "variant": "door-panelled",
+    "wall": "back",
+    "widthM": 0.8,
+    "heightM": 1.95,
+    "position": "end"
+   }
+  ]
+ },
+ "casetta-3x3-70-portico-4": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "porchDepthM": 4,
+   "highSide": "right",
+   "shape": "rectangle"
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "variant": "door-panelled",
+    "wall": "front",
+    "widthM": 0.7,
+    "heightM": 1.83,
+    "position": "start"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "front",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "variant": "window-grid",
+    "wall": "right",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "fioriera-12x12": {
+  "confidence": "high",
+  "look": {
+   "roofType": "other",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "porchDepthM": 0,
+   "highSide": "none",
+   "shape": "other"
+  },
+  "openings": []
+ },
+ "tettoia-carport-4x6": {
+  "confidence": "high",
+  "look": {
+   "roofType": "mono",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": true,
+   "shape": "open-on-posts",
+   "highSide": "front",
+   "porchDepthM": 0
+  },
+  "openings": []
+ },
+ "vittoria-cube-4x3": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "flat",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "anthracite",
+   "openFront": false,
+   "shape": "rectangle",
+   "highSide": "none",
+   "porchDepthM": 0.5
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "d6-1600x1980-100",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w1-700x920",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "vittoria-cube-4x4": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "flat",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "anthracite",
+   "openFront": false,
+   "shape": "rectangle",
+   "highSide": "none",
+   "porchDepthM": 0.5
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "d6-1600x1980-100",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w1-700x920",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "vittoria-cube-5x4": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "flat",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "anthracite",
+   "openFront": false,
+   "shape": "rectangle",
+   "highSide": "none",
+   "porchDepthM": 0.5
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "d6-1600x1980-100",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w1-700x920",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "vittoria-cube-2-5x2-5": {
+  "confidence": "high",
+  "look": {
+   "roofType": "flat",
+   "covering": "timber",
+   "woodTone": "walnut",
+   "frame": "anthracite",
+   "openFront": false,
+   "shape": "rectangle",
+   "highSide": "none",
+   "porchDepthM": 0.5
+  },
+  "openings": [
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "d6-1600x1980-100",
+    "widthM": 1.31,
+    "heightM": 1.85,
+    "position": "centre"
+   }
+  ]
+ },
+ "preingresso-roulotte-6-2x3-7-tettoia-2-6": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "shingles-green",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "shape": "other",
+   "porchDepthM": 1.2,
+   "highSide": "none"
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "start"
+   },
+   {
+    "kind": "door",
+    "wall": "front",
+    "variant": "d1-850x1980-fw",
+    "widthM": 0.8,
+    "heightM": 1.85,
+    "position": "centre"
+   },
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "w1-700x920",
+    "widthM": 0.6,
+    "heightM": 0.78,
+    "position": "end"
+   },
+   {
+    "kind": "window",
+    "wall": "left",
+    "variant": "w2-1300x920",
+    "widthM": 1.25,
+    "heightM": 0.78,
+    "position": "centre"
+   }
+  ]
+ },
+ "chiosco-garda-1-7x1-76": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "honey",
+   "frame": "honey",
+   "openFront": false,
+   "shape": "rectangle",
+   "highSide": "none",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "135",
+    "widthM": 1.25,
+    "heightM": 1,
+    "position": "centre"
+   },
+   {
+    "kind": "door",
+    "wall": "back",
+    "variant": "d1-850x1980-fw",
+    "widthM": 0.91,
+    "heightM": 1.75,
+    "position": "centre"
+   }
+  ]
+ },
+ "chiosco-cortina-3x2-18mm": {
+  "confidence": "medium",
+  "look": {
+   "roofType": "gable",
+   "covering": "timber",
+   "woodTone": "natural",
+   "frame": "natural",
+   "openFront": false,
+   "shape": "rectangle",
+   "highSide": "none",
+   "porchDepthM": 0
+  },
+  "openings": [
+   {
+    "kind": "window",
+    "wall": "front",
+    "variant": "135",
+    "widthM": 1.99,
+    "heightM": 1,
+    "position": "centre"
+   },
+   {
+    "kind": "door",
+    "wall": "back",
+    "variant": "d1-850x1980-fw",
+    "widthM": 1.08,
+    "heightM": 1.82,
+    "position": "centre"
+   }
+  ]
+ }
+}

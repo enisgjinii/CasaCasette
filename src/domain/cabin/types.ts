@@ -9,7 +9,9 @@ import type { FootprintSpec } from '@/domain/footprint/footprint'
  */
 
 export const WALL_IDS = ['front', 'back', 'left', 'right'] as const
-export type WallId = (typeof WALL_IDS)[number]
+/** `corner` is the angled front-right face of a five-sided corner cabin; it exists only with that footprint. */
+export type WallId = (typeof WALL_IDS)[number] | 'corner'
+export const OPENING_WALL_IDS = [...WALL_IDS, 'corner'] as const
 
 export const WALL_THICKNESSES_MM = [28, 35, 45, 58] as const
 export type WallThicknessMm = (typeof WALL_THICKNESSES_MM)[number]
@@ -32,7 +34,7 @@ export type FloorThicknessMm = (typeof FLOOR_THICKNESSES_MM)[number]
 export const GLAZINGS = ['single', 'double', 'premium'] as const
 export type Glazing = (typeof GLAZINGS)[number]
 
-export const WOOD_TONES = ['natural', 'honey', 'walnut', 'grey'] as const
+export const WOOD_TONES = ['natural', 'honey', 'walnut', 'grey', 'red'] as const
 export type WoodTone = (typeof WOOD_TONES)[number]
 
 export const FRAME_FINISHES = ['natural', 'honey', 'walnut', 'white', 'anthracite'] as const
@@ -96,7 +98,7 @@ export interface RoofConfig {
   boardThicknessM?: number
   covering: RoofCovering
   /** Mono-pitch only: the wall carrying the high edge of the roof. */
-  highSide: WallId
+  highSide: (typeof WALL_IDS)[number]
 }
 
 export interface Opening {
@@ -240,6 +242,10 @@ export interface CabinConfiguration {
   dimensions: Dimensions
   wallThicknessMm: WallThicknessMm
   cornerJoint: CornerJoint
+  /** Catalogue product this design started from; drives illustrative objects in the 3D view. */
+  productId?: string
+  /** The front side has no wall, only narrow corner returns (woodsheds). */
+  openFront?: boolean
   roof: RoofConfig
   openings: Opening[]
   finishes: Finishes

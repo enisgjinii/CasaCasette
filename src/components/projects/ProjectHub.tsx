@@ -77,25 +77,43 @@ export function ProjectHub({ open, onOpenChange, initialTab = 'projects', onMess
 
   return (
     <>
-      <Sheet open={open} onOpenChange={onOpenChange} title={t('hub.title')} className="max-w-3xl">
-        <div className="px-5 pb-6 pt-5">
-          <p className="eyebrow">{t('hub.kicker')}</p>
-
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Segmented<HubTab>
-              label={t('hub.title')}
-              hideLabel
-              size="sm"
-              value={tab}
-              onChange={setTab}
-              options={[
-                { value: 'projects', label: t('hub.projects') },
-                { value: 'templates', label: t('hub.templates') },
-              ]}
-            />
-            <div className="flex-1" />
-            <Button size="sm" variant="secondary" icon={<Plus size={14} />} onClick={newProject}>{t('proj.new')}</Button>
-            <Button size="sm" variant="primary" icon={<Save size={14} />} onClick={saveCurrent}>{t('proj.saveCurrent')}</Button>
+      <Sheet open={open} onOpenChange={onOpenChange} title={t('hub.title')} className="max-w-5xl sm:rounded-[28px]">
+        <div className="px-5 pb-6">
+          {/* Toolbar stays in reach while the catalogue scrolls. */}
+          <div className="sticky top-0 z-10 -mx-5 space-y-3 border-b border-black/[0.06] bg-paper/85 px-5 py-3 backdrop-blur-xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <Segmented<HubTab>
+                label={t('hub.title')}
+                hideLabel
+                size="sm"
+                value={tab}
+                onChange={setTab}
+                options={[
+                  { value: 'projects', label: t('hub.projects') },
+                  { value: 'templates', label: t('hub.templates') },
+                ]}
+              />
+              <div className="flex-1" />
+              <Button size="sm" variant="secondary" icon={<Plus size={14} />} onClick={newProject}>{t('proj.new')}</Button>
+              <Button size="sm" variant="primary" icon={<Save size={14} />} onClick={saveCurrent}>{t('proj.saveCurrent')}</Button>
+            </div>
+            {tab === 'templates' && (
+              <>
+                <label className="relative block">
+                  <span className="sr-only">{t('tpl.search')}</span>
+                  <Search size={15} aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" />
+                  <input type="search" value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)} placeholder={t('tpl.search')} className="h-10 w-full rounded-full bg-black/[0.05] pl-10 pr-4 text-sm outline-none placeholder:text-faint focus:bg-white focus:ring-2 focus:ring-secondary" />
+                </label>
+                <div role="group" aria-label={t('tpl.category')} className="flex gap-1.5 overflow-x-auto p-0.5 [scrollbar-width:none]">
+                  {['all', 'cabin', 'garage', 'carport', 'kiosk', 'woodshed', 'accessory'].map((key) => (
+                    <button key={key} type="button" aria-pressed={catalogCategory === key} onClick={() => setCatalogCategory(key)}
+                      className="h-8 shrink-0 rounded-full bg-black/[0.05] px-3.5 text-[12.5px] font-bold text-muted transition-colors hover:text-ink aria-pressed:bg-deep aria-pressed:text-paper">
+                      {t(`tpl.filter.${key}` as TranslationKey)}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
 
           {error && (
@@ -156,17 +174,8 @@ export function ProjectHub({ open, onOpenChange, initialTab = 'projects', onMess
             </section>
           ) : (
             <section className="mt-5" aria-label={t('hub.templates')}>
-              <div className="mb-4 flex flex-wrap gap-2">
-                <label className="relative min-w-48 flex-1">
-                  <span className="sr-only">{t('tpl.search')}</span>
-                  <Search size={14} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
-                  <input value={catalogSearch} onChange={(e) => setCatalogSearch(e.target.value)} placeholder={t('tpl.search')} className="h-10 w-full rounded-[9px] bg-field pl-9 pr-3 text-sm ring-1 ring-inset ring-black/[0.035] outline-none placeholder:text-faint focus:bg-paper focus:ring-2 focus:ring-secondary" />
-                </label>
-                <select value={catalogCategory} onChange={(e) => setCatalogCategory(e.target.value)} aria-label={t('tpl.category')} className="h-10 rounded-[9px] bg-field px-3 text-sm font-semibold ring-1 ring-inset ring-black/[0.035] outline-none focus:ring-2 focus:ring-secondary">
-                  {['all', 'cabin', 'garage', 'carport', 'kiosk', 'woodshed', 'accessory'].map((key) => <option key={key} value={key}>{t(`tpl.filter.${key}` as TranslationKey)}</option>)}
-                </select>
-              </div>
-              <ul className="grid gap-4 sm:grid-cols-2">
+              {filteredProducts.length === 0 && <p role="status" className="py-12 text-center text-sm text-muted">{t('tpl.noResults')}</p>}
+              <ul className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredProducts.map((product) => (
                   <li key={product.id}>
                     <ProductCard product={product} onCustomize={() => loadOfficialProduct(product.id)} />

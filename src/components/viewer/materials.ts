@@ -17,13 +17,13 @@ export type Highlight = 'none' | 'hover' | 'selected'
 
 const emissive = (m: THREE.MeshStandardMaterial, h: Highlight) => {
   m.emissive = new THREE.Color(ACCENT)
-  m.emissiveIntensity = h === 'selected' ? 0.55 : h === 'hover' ? 0.22 : 0
+  m.emissiveIntensity = h === 'selected' ? 0.16 : h === 'hover' ? 0.08 : 0
 }
 
 export const wallMaterial = (tone: WoodTone, h: Highlight) =>
   get(`wall:${tone}:${h}`, () => {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0 })
-    const tint = { natural: '#cfc3b2', honey: '#dcae74', walnut: '#8a5f3d', grey: '#aeaca6' }[tone]
+    const tint = { natural: '#cfc3b2', honey: '#dcae74', walnut: '#8a5f3d', grey: '#aeaca6', red: '#b02a20' }[tone]
     const fallback = () => {
       m.map = woodTexture(tone)
       m.color.set('#ffffff')
@@ -91,7 +91,7 @@ export const frameMaterial = (finish: FrameFinish, state: 'normal' | 'hover' | '
       m.emissiveIntensity = 0.35
     } else {
       m.emissive = new THREE.Color(ACCENT)
-      m.emissiveIntensity = state === 'selected' ? 0.5 : state === 'hover' ? 0.22 : 0
+      m.emissiveIntensity = state === 'selected' ? 0.14 : state === 'hover' ? 0.07 : 0
     }
     return m
   })
@@ -124,7 +124,7 @@ export const floorMaterial = (tone: WoodTone) =>
 export const endGrainMaterial = (tone: WoodTone) =>
   get(`endgrain:${tone}`, () => {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 })
-    m.color.set({ natural: '#cfc3b2', honey: '#dcae74', walnut: '#8a5f3d', grey: '#aeaca6' }[tone])
+    m.color.set({ natural: '#cfc3b2', honey: '#dcae74', walnut: '#8a5f3d', grey: '#aeaca6', red: '#b02a20' }[tone])
     m.map = endGrainTexture(() => {
       m.map = woodTexture(tone)
       m.needsUpdate = true
@@ -136,7 +136,7 @@ export const endGrainMaterial = (tone: WoodTone) =>
 export const timberWallMaterial = (tone: WoodTone, highlight: Highlight) =>
   get(`jointwall:${tone}:${highlight}`, () => {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.68, metalness: 0 })
-    m.color.set({ natural: '#cfc3b2', honey: '#dcae74', walnut: '#8a5f3d', grey: '#aeaca6' }[tone])
+    m.color.set({ natural: '#cfc3b2', honey: '#dcae74', walnut: '#8a5f3d', grey: '#aeaca6', red: '#b02a20' }[tone])
     m.map = jointTimberTexture(() => {
       m.map = woodTexture(tone)
       m.bumpMap = null

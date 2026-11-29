@@ -20,6 +20,7 @@ const TONES: Record<WoodTone, [number, number, number]> = {
   natural: [34, 46, 62],
   honey: [31, 58, 52],
   walnut: [26, 34, 34],
+  red: [4, 62, 32],
   grey: [40, 4, 58],
 }
 

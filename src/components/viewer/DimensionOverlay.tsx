@@ -7,45 +7,60 @@ import type { CabinConfiguration } from '@/domain/cabin/types'
 import { formatNumber } from '@/lib/format'
 import { t } from '@/lib/i18n'
 import { CalloutLayer, type CalloutItem } from './CalloutLayer'
-import { framePlan, wallFrame } from '@/domain/geometry/walls'
+import { framePlan, wallFrame, wallLength } from '@/domain/geometry/walls'
+import { useProjectStore } from '@/store/projectStore'
 
-const COLOR = '#2f3128'
+const COLOR = '#4a5233'
 const cm = (m: number) => `${formatNumber(m * 100, 0)} cm`
 
 function ExtensionLine({ from, to }: { from: Vec3; to: Vec3 }) {
-  return <Line points={[from, to]} color="#4b4e43" lineWidth={0.8} />
+  return <Line points={[from, to]} color={COLOR} lineWidth={0.8} transparent opacity={0.45} />
 }
 
-function Arrowhead({ at, dir }: { at: Vec3; dir: Vec3 }) {
-  const len = Math.hypot(...dir) || 1
-  const d: Vec3 = [dir[0] / len, dir[1] / len, dir[2] / len]
-  // Two short strokes forming a clean, open arrowhead.
-  const side: Vec3 = Math.abs(d[1]) > 0.9 ? [0.045, 0, 0] : [0, 0.045, 0]
-  const back: Vec3 = [at[0] - d[0] * 0.11, at[1] - d[1] * 0.11, at[2] - d[2] * 0.11]
+function EndDot({ at }: { at: Vec3 }) {
   return (
-    <>
-      <Line points={[at, [back[0] + side[0], back[1] + side[1], back[2] + side[2]]]} color={COLOR} lineWidth={1.4} />
-      <Line points={[at, [back[0] - side[0], back[1] - side[1], back[2] - side[2]]]} color={COLOR} lineWidth={1.4} />
-    </>
+    <mesh position={at}>
+      <sphereGeometry args={[0.022, 12, 12]} />
+      <meshBasicMaterial color={COLOR} toneMapped={false} />
+    </mesh>
   )
 }
 
-function Dim({ from, to, name, value }: { from: Vec3; to: Vec3; name: string; value: number }) {
+function Dim({ from, to, name, value }: { from: Vec3; to: Vec3; name?: string; value: number }) {
   const mid: Vec3 = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2]
-  const dir: Vec3 = [to[0] - from[0], to[1] - from[1], to[2] - from[2]]
   return (
     <group>
-      <Line points={[from, to]} color={COLOR} lineWidth={1} />
-      <Arrowhead at={to} dir={dir} />
-      <Arrowhead at={from} dir={[-dir[0], -dir[1], -dir[2]]} />
+      <Line points={[from, to]} color={COLOR} lineWidth={1.2} />
+      <EndDot at={from} />
+      <EndDot at={to} />
       <Html position={mid} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
-        <span className="dim-label"><span className="dim-name">{name}</span>{cm(value)}</span>
+        <span className="dim-label anim-fade">{name && <span className="dim-name">{name}</span>}{cm(value)}</span>
       </Html>
     </group>
   )
 }
 
 /** Three named measurements; the detailed mode adds wall height, roof slope and pitch. */
+/** Distances from the selected opening to both corners of its wall, drawn just in front of it. */
+function Clearances({ config }: { config: CabinConfiguration }) {
+  const selection = useProjectStore((s) => s.selection)
+  const op = selection?.kind === 'opening' ? config.openings.find((o) => o.id === selection.id) : undefined
+  if (!op) return null
+  const frame = wallFrame(op.wall, config.dimensions.widthM, config.dimensions.depthM)
+  const L = wallLength(config, op.wall)
+  const y = op.sillHeightM + op.heightM / 2
+  const at = (u: number): Vec3 => {
+    const [x, z] = framePlan(frame, u, 0.09)
+    return [x, y, z]
+  }
+  const spans: [number, number][] = [[0, op.offsetM], [op.offsetM + op.widthM, L]]
+  return (
+    <>
+      {spans.filter(([a, b]) => b - a > 0.08).map(([a, b]) => <Dim key={a} from={at(a)} to={at(b)} value={b - a} />)}
+    </>
+  )
+}
+
 export function DimensionOverlay({ config, detailed = false, insetRight = 0 }: { config: CabinConfiguration; detailed?: boolean; insetRight?: number }) {
   const { widthM: W, depthM: D, wallHeightM: H } = config.dimensions
   const { overhangM: o, pitchDeg, type } = config.roof
@@ -87,6 +102,7 @@ export function DimensionOverlay({ config, detailed = false, insetRight = 0 }: {
   }, [detailed, config, W, D, H, o, front, total, pitchDeg, type])
   return (
     <group>
+      <Clearances config={config} />
       <Dim from={[-W / 2, 0.02, zf]} to={[W / 2, 0.02, zf]} name={t('dim.width')} value={W} />
       <Dim from={[xf, 0.02, D / 2]} to={[xf, 0.02, -D / 2]} name={t('dim.depth')} value={D} />
       <Dim from={[xh, 0, zf + 0.14]} to={[xh, total, zf + 0.14]} name={t('measure.height')} value={total} />

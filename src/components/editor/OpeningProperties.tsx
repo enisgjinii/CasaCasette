@@ -1,13 +1,16 @@
+import { wallsOf } from '@/domain/footprint/segments'
 import { AlertCircle, Trash2, Wrench, X } from 'lucide-react'
 import { ModelThumb } from '@/components/catalog/ModelThumb'
 import { presetOf } from '@/data/openingCatalog'
 import { Button } from '@/components/ui/Button'
 import { NumberField } from '@/components/ui/NumberField'
+import { SliderRow } from '@/components/ui/SliderRow'
+import { PositionButtons } from './PositionButtons'
 import { OPENING_LIMITS, OPENING_RULES } from '@/data/limits'
 import { openingLabel } from '@/data/openingCatalog'
 import { scaleOf } from '@/domain/cabin/operations'
 import { useViewerStore } from '@/store/viewerStore'
-import { WALL_IDS, type Opening, type WallId } from '@/domain/cabin/types'
+import { type Opening, type WallId } from '@/domain/cabin/types'
 import { offsetRange } from '@/domain/geometry/openings'
 import { wallLength } from '@/domain/geometry/walls'
 import type { Issue } from '@/domain/validation/validate'
@@ -31,7 +34,7 @@ const select = 'h-9 w-full rounded-[8px] bg-field px-2.5 text-[13px] font-bold r
 
 export function OpeningProperties({ opening }: { opening: Opening }) {
   const { config, validation } = useEstimate()
-  const { updateOpening, setOpeningWall, resetOpeningSize, removeOpening, fixOpenings, select: choose } = useProjectStore()
+  const { moveOpening, updateOpening, setOpeningWall, resetOpeningSize, removeOpening, fixOpenings, select: choose } = useProjectStore()
   const setCatalogOpen = useViewerStore((s) => s.setCatalogOpen)
   const scale = scaleOf(opening)
   const lim = OPENING_LIMITS[opening.kind]
@@ -41,7 +44,7 @@ export function OpeningProperties({ opening }: { opening: Opening }) {
   const issues = validation.openingIssues[opening.id] ?? []
 
   return (
-    <section aria-label={t('prop.title')} className="mb-3.5 overflow-hidden rounded-[14px] border border-line bg-paper">
+    <section aria-label={t('prop.title')} className="anim-fade mb-3.5 overflow-hidden rounded-[14px] border border-line bg-paper">
       <div className="flex items-center justify-between gap-3 border-b border-line/80 bg-wash/50 px-3.5 py-2">
         <h3 className="font-mono text-[9.5px] font-bold uppercase tracking-[0.14em] text-muted">{t('prop.title')}</h3>
         <button type="button" aria-label={t('op.deselect')} onClick={() => choose(null)} className="grid size-6 place-items-center rounded-[6px] text-muted transition-colors hover:bg-black/5 hover:text-ink"><X size={13} /></button>
@@ -72,7 +75,7 @@ export function OpeningProperties({ opening }: { opening: Opening }) {
           <label className="block text-[12.5px] font-bold">
             <span className="mb-1 block">{t('op.wall')}</span>
             <select value={opening.wall} onChange={(e) => setOpeningWall(opening.id, e.target.value as WallId)} className={select}>
-              {WALL_IDS.map((w) => <option key={w} value={w}>{t(`wallName.${w}Long`)}</option>)}
+              {wallsOf(config).map((w) => <option key={w} value={w}>{t(`wallName.${w}Long`)}</option>)}
             </select>
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -82,7 +85,10 @@ export function OpeningProperties({ opening }: { opening: Opening }) {
               <Cm label={t('op.sill')} value={opening.sillHeightM} min={lim.sillHeightM.min} max={lim.sillHeightM.max} onChange={(v) => updateOpening(opening.id, { sillHeightM: v })} />
             )}
             {range ? (
-              <Cm label={t('op.offset')} value={opening.offsetM} min={range.min} max={range.max} onChange={(v) => updateOpening(opening.id, { offsetM: v })} />
+              <div className="col-span-2">
+                <SliderRow label={t('op.offset')} unit="cm" decimals={0} step={1} min={Math.ceil(cm(range.min))} max={Math.floor(cm(range.max))} value={cm(opening.offsetM)} onChange={(v) => moveOpening(opening.id, v / 100)} />
+                <div className="flex justify-center"><PositionButtons opening={opening} /></div>
+              </div>
             ) : (
               <p className="col-span-2 text-xs text-danger">{t('val.opening-out-of-bounds', { wallLength: formatNumber(L, 2) })}</p>
             )}

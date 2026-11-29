@@ -1,4 +1,7 @@
-import { ChevronDown, Footprints, Maximize, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react'
+import { contextPlacements } from '@/domain/context/context'
+import { useProjectStore } from '@/store/projectStore'
+import { Car, ChevronDown, Footprints, House, Maximize, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { MenuContent, MenuItem, MenuRadio, MenuRoot, MenuSeparator, MenuTrigger } from '@/components/ui/Menu'
 import { cn } from '@/lib/cn'
@@ -7,7 +10,7 @@ import { useViewerStore, type ViewPreset } from '@/store/viewerStore'
 
 type Measures = 'off' | 'main' | 'all'
 
-const button = 'flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[12.5px] font-bold text-ink transition-colors hover:bg-black/5 aria-pressed:bg-deep aria-pressed:text-paper'
+const button = 'flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-[12.5px] font-bold text-ink transition-[color,background-color,transform] duration-200 hover:bg-black/5 active:scale-95 aria-pressed:bg-deep aria-pressed:text-paper'
 const Divider = () => <span aria-hidden className="mx-1 h-5 w-px shrink-0 bg-line" />
 
 function IconButton({ label, onClick, pressed, children }: { label: string; onClick(): void; pressed?: boolean; children: ReactNode }) {
@@ -22,6 +25,8 @@ function IconButton({ label, onClick, pressed, children }: { label: string; onCl
 export function ViewBar({ onReplay }: { onReplay?(): void }) {
   const viewer = useViewerStore()
   const three = viewer.mode === '3d'
+  const reduced = useReducedMotion() || !viewer.animations
+  const hasContext = useProjectStore((s) => contextPlacements(s.config).length > 0)
   const views: { value: ViewPreset; label: string }[] = [
     { value: 'iso', label: t('cam.iso') },
     { value: 'top', label: t('arch.top') },
@@ -71,12 +76,21 @@ export function ViewBar({ onReplay }: { onReplay?(): void }) {
           <div role="radiogroup" aria-label={t('viewbar.sizes')} className="flex shrink-0 rounded-full bg-field p-0.5">
             {(['off', 'main', 'all'] as const).map((value) => (
               <button key={value} type="button" role="radio" aria-checked={measures === value} onClick={() => setMeasures(value)}
-                className="h-8 rounded-full px-3 text-[12px] font-bold text-muted aria-checked:bg-paper aria-checked:text-ink aria-checked:shadow-soft">
-                {t(`viewbar.${value}`)}
+                className="relative h-8 rounded-full px-3 text-[12px] font-bold text-muted transition-colors aria-checked:text-ink">
+                {measures === value && <motion.span aria-hidden layoutId="measure-pill" transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 38 }} className="absolute inset-0 rounded-full bg-paper shadow-soft" />}
+                <span className="relative">{t(`viewbar.${value}`)}</span>
               </button>
             ))}
           </div>
           <Divider />
+          <IconButton label={t('viewmenu.roof')} pressed={viewer.showRoof} onClick={() => viewer.toggle('showRoof')}>
+            <House size={15} aria-hidden />
+          </IconButton>
+          {hasContext && (
+            <IconButton label={t('viewmenu.context')} pressed={viewer.showContext} onClick={() => viewer.toggle('showContext')}>
+              <Car size={15} aria-hidden />
+            </IconButton>
+          )}
           <IconButton label={t(viewer.animations ? 'motion.off' : 'motion.on')} pressed={viewer.animations} onClick={viewer.toggleAnimations}>
             <Sparkles size={15} aria-hidden />
           </IconButton>

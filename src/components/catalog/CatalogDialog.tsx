@@ -1,3 +1,4 @@
+import { wallsOf } from '@/domain/footprint/segments'
 import * as Dialog from '@radix-ui/react-dialog'
 import { ArrowLeft, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
@@ -7,7 +8,7 @@ import { EMPTY_FILTER, filterCatalog, type CatalogFilter } from '@/data/catalogF
 import library from '@/data/modelLibrary.generated.json'
 import { RATE_GROUPS, SELECTABLE_PRESETS, openingLabel, presetOf, type OpeningPreset } from '@/data/openingCatalog'
 import { previewModel } from '@/domain/cabin/operations'
-import { WALL_IDS, type WallId } from '@/domain/cabin/types'
+import { type WallId } from '@/domain/cabin/types'
 import { wallLength } from '@/domain/geometry/walls'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/cn'
@@ -115,7 +116,7 @@ function Detail({ p, onBack }: { p: OpeningPreset; onBack?: () => void }) {
             <label className="mb-2.5 flex items-center justify-between gap-3">
               <span className="text-muted">{t('cat.target')}</span>
               <select value={wall} onChange={(e) => setWall(e.target.value as WallId)} className="h-8 rounded-[7px] border border-line bg-paper px-2 font-bold outline-none focus:ring-2 focus:ring-secondary">
-                {WALL_IDS.map((w) => (
+                {wallsOf(config).map((w) => (
                   <option key={w} value={w}>{t(`wallName.${w}Long`)}</option>
                 ))}
               </select>

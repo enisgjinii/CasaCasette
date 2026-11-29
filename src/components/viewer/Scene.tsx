@@ -1,3 +1,6 @@
+import { ContextObjects } from './ContextObjects'
+import { contextPlacements } from '@/domain/context/context'
+import { useViewerStore } from '@/store/viewerStore'
 import { SceneReadiness } from './SceneReadiness'
 import { Canvas, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment } from '@react-three/drei'
@@ -62,10 +65,17 @@ export default function Scene({
   const inside = walkthrough || view === 'interior'
   // Frame the camera on everything that is actually visible, extension included.
   useEffect(() => () => registerCapture(null), [])
-  const bounds = useMemo(
-    () => (deferred.extension ? extensionPlanBounds(deferred, deferred.extension) : undefined),
-    [deferred],
-  )
+  const showContext = useViewerStore((s) => s.showContext)
+  const context = useMemo(() => (showContext && !showcase ? contextPlacements(deferred) : []), [deferred, showContext, showcase])
+  const bounds = useMemo(() => {
+    const base = deferred.extension ? extensionPlanBounds(deferred, deferred.extension) : undefined
+    if (!context.length) return base
+    const { widthM: W, depthM: D } = deferred.dimensions
+    return context.reduce((b, i) => ({
+      minX: Math.min(b.minX, i.x - i.sizeX / 2), maxX: Math.max(b.maxX, i.x + i.sizeX / 2),
+      minZ: Math.min(b.minZ, i.z - i.sizeZ / 2), maxZ: Math.max(b.maxZ, i.z + i.sizeZ / 2),
+    }), base ?? { minX: -W / 2, maxX: W / 2, minZ: -D / 2, maxZ: D / 2 })
+  }, [deferred, context])
 
   return (
     <Canvas
@@ -146,6 +156,7 @@ export default function Scene({
         onSelect={onSelect}
         onMoveOpening={onMoveOpening}
       />
+      {!inside && <ContextObjects items={context} />}
       {assembly && !reduced && !inside && <AssemblyRig replay={assembly.replay} onStage={assembly.onStage} />}
       {showDimensions && !inside && floors.length === 1 && (
         <DimensionOverlay config={deferred} detailed={detailedDimensions} insetRight={insetRight} />

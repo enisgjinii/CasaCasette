@@ -1,9 +1,13 @@
+import { clampExtension, createDefaultExtension } from '@/domain/cabin/operations'
+import { wallSegments } from '@/domain/footprint/segments'
+import { wallLength } from '@/domain/geometry/walls'
 import { createDefaultConfig } from '@/data/defaults'
 import { DIMENSION_LIMITS, OPENING_LIMITS, OPENING_RULES, ROOF_LIMITS } from '@/data/limits'
-import { presetOf } from '@/data/openingCatalog'
+import { isKnownVariant, presetOf } from '@/data/openingCatalog'
 import { validateConfiguration } from '@/domain/validation/validate'
 import type { CabinConfiguration, Opening, WallId, WallThicknessMm } from '@/domain/cabin/types'
 import specs from './siteSpecs.generated.json'
+import looks from './siteLook.generated.json'
 
 /** One product's spec table as printed on casacasette.it (see scripts/import-site-specs.py). */
 export interface SiteSpec {
@@ -77,6 +81,71 @@ function doorVariant(entry: ListedOpening): string {
   return /cieca/i.test(entry.description) ? 'door-single' : 'door-panelled'
 }
 
+const CORNER_PRODUCTS: Record<string, Partial<CabinConfiguration['finishes']>> = {
+  'casetta-venezia-3x3': { woodTone: 'red', frame: 'white' },
+  'casetta-padova-2-4x2-4': {},
+}
+
+/** What the product photos show, reviewed per product (scripts cannot read this from the spec table). */
+interface SiteLook {
+  confidence: string
+  look: { roofType: string; highSide?: string; covering: string; woodTone: string; frame: string; openFront: boolean; porchDepthM?: number }
+  openings: { kind: string; wall: string; variant: string; widthM: number; heightM: number; position: string }[]
+}
+const LOOKS = looks as unknown as Record<string, SiteLook>
+
+/** Puts the openings seen in the photos on their walls; anything that breaks a placement rule is left out. */
+function layoutObserved(config: CabinConfiguration, seen: SiteLook['openings']): Opening[] {
+  const placed: Opening[] = []
+  for (const item of seen) {
+    const wall = item.wall as WallId
+    if (!isKnownVariant(item.variant) || (wall === 'corner') !== (config.footprint?.shape === 'corner' && item.wall === 'corner')) continue
+    if (config.openFront && wall === 'front') continue
+    const kind = presetOf(item.variant).kind
+    const run = config.footprint ? wallSegments(config).find((r) => r.wall === wall) : undefined
+    const start = run?.uOffset ?? 0
+    const end = start + (run?.length ?? wallLength(config, wall))
+    const margin = OPENING_RULES.cornerMarginM
+    const limits = OPENING_LIMITS[kind]
+    const widthM = round(clamp(Math.min(item.widthM, Math.floor((end - start - 2 * margin) * 100) / 100), limits.widthM.min, limits.widthM.max))
+    const heightM = round(clamp(Math.min(item.heightM, config.dimensions.wallHeightM - OPENING_RULES.headerMarginM), limits.heightM.min, limits.heightM.max))
+    const sillHeightM = kind === 'door' ? 0 : round(clamp(config.dimensions.wallHeightM - heightM - 0.2, limits.sillHeightM.min, 0.9))
+    const spots = { start: start + margin, centre: (start + end - widthM) / 2, end: end - margin - widthM }
+    const preferred = spots[item.position as keyof typeof spots] ?? spots.centre
+    for (const offset of [preferred, spots.centre, spots.start, spots.end]) {
+      const opening: Opening = { id: `site-op-${placed.length}`, kind, variant: item.variant, wall, widthM, heightM, offsetM: round(offset), sillHeightM }
+      if (validateConfiguration({ ...config, openings: [...placed, opening] }).openingIssues[opening.id]) continue
+      placed.push(opening)
+      break
+    }
+  }
+  return placed
+}
+
+/** Roof, colours, open front and porch as photographed. Unsupported shapes keep the published-figure defaults. */
+function applyLook(config: CabinConfiguration, { look }: SiteLook, ridge: number, eave: number): CabinConfiguration {
+  const corner = config.footprint?.shape === 'corner'
+  const finishes = { ...config.finishes, woodTone: look.woodTone as CabinConfiguration['finishes']['woodTone'], frame: look.frame as CabinConfiguration['finishes']['frame'] }
+  let roof = { ...config.roof, covering: look.covering as CabinConfiguration['roof']['covering'] }
+  if (!corner && (look.roofType === 'mono' || look.roofType === 'flat')) {
+    const highSide = (['front', 'back', 'left', 'right'] as const).find((side) => side === look.highSide) ?? 'front'
+    const run = highSide === 'left' || highSide === 'right' ? config.dimensions.widthM : config.dimensions.depthM
+    // A flat roof is drawn at the smallest pitch the model supports.
+    const slope = look.roofType === 'flat' ? ROOF_LIMITS.pitchDeg.min
+      : clamp(Math.atan2(Math.max(0, ridge - eave), run) * 180 / Math.PI, ROOF_LIMITS.pitchDeg.min, ROOF_LIMITS.pitchDeg.max)
+    roof = { ...roof, type: 'mono', highSide, pitchDeg: slope, frontOverhangM: undefined }
+  }
+  return { ...config, roof, finishes, openFront: !corner && look.openFront ? true : undefined }
+}
+
+function withPorch(config: CabinConfiguration, depthM = 0): CabinConfiguration {
+  if (depthM <= 0 || config.footprint) return config
+  const base = createDefaultExtension(config, 'veranda', 'front')
+  const extension = clampExtension(config, { ...base, offsetM: 0, widthM: config.dimensions.widthM, depthM, covered: true, roofCovering: config.roof.covering })
+  const next = { ...config, extension }
+  return validateConfiguration(next).issues.some((i) => i.severity === 'error' && i.code.startsWith('extension')) ? config : next
+}
+
 /** Places listed openings on the walls, keeping the corner and gap rules; what does not fit is left out. */
 function layout(config: CabinConfiguration, entries: { kind: 'door' | 'window'; entry: ListedOpening }[]): Opening[] {
   const placed: Opening[] = []
@@ -86,19 +155,24 @@ function layout(config: CabinConfiguration, entries: { kind: 'door' | 'window'; 
     for (let copy = 0; copy < entry.count; copy++) {
       const limits = OPENING_LIMITS[kind]
       const variant = kind === 'door' ? doorVariant(entry) : entry.widthM <= 0.9 ? 'window-grid' : 'window-standard'
-      const widthM = round(clamp(entry.widthM, limits.widthM.min, limits.widthM.max))
+      const face = kind === 'door' && config.footprint?.shape === 'corner' ? Math.floor((wallLength(config, 'corner') - 2 * margin) * 100) / 100 : Infinity
+      const widthM = round(clamp(Math.min(entry.widthM, face), limits.widthM.min, limits.widthM.max))
       const heightM = round(clamp(Math.min(entry.heightM, config.dimensions.wallHeightM - OPENING_RULES.headerMarginM), limits.heightM.min, limits.heightM.max))
       const sillHeightM = kind === 'door' ? 0 : round(clamp(config.dimensions.wallHeightM - heightM - 0.2, limits.sillHeightM.min, 0.9))
       const walls: WallId[] = kind === 'door' ? ['front', 'right', 'left', 'back'] : ['left', 'right', 'front', 'back']
       // Spread windows over the walls instead of filling one first.
-      const order = kind === 'door' ? walls : [...walls.slice(n % 3), ...walls.slice(0, n % 3)]
+      // A corner cabin has its door on the angled face and one window either side of it.
+      if (config.footprint?.shape === 'corner') walls.splice(0, walls.length, ...(kind === 'door' ? (['corner'] as const) : (['front', 'right', 'left', 'back'] as const)))
+      const order = kind === 'door' || config.footprint?.shape === 'corner' ? (config.footprint?.shape === 'corner' && kind === 'window' ? [walls[copy % walls.length]!, ...walls] : walls) : [...walls.slice(n % 3), ...walls.slice(0, n % 3)]
       n++
       for (const wall of order) {
-        const length = wall === 'front' || wall === 'back' ? config.dimensions.widthM : config.dimensions.depthM
+        const run = config.footprint ? wallSegments(config).find((r) => r.wall === wall) : undefined
+        const start = run?.uOffset ?? 0
+        const length = start + (run?.length ?? (wall === 'front' || wall === 'back' ? config.dimensions.widthM : config.dimensions.depthM))
         const taken = placed.filter((o) => o.wall === wall)
-        const free = (offset: number) => offset >= margin - 1e-6 && offset + widthM <= length - margin + 1e-6
+        const free = (offset: number) => offset >= start + margin - 1e-6 && offset + widthM <= length - margin + 1e-6
           && taken.every((o) => offset + widthM + OPENING_RULES.minGapM <= o.offsetM || offset >= o.offsetM + o.widthM + OPENING_RULES.minGapM)
-        const candidates = [round((length - widthM) / 2), margin, round(length - margin - widthM), ...taken.map((o) => round(o.offsetM + o.widthM + OPENING_RULES.minGapM))]
+        const candidates = [round((start + length - widthM) / 2), round(start + margin), round(length - margin - widthM), ...taken.map((o) => round(o.offsetM + o.widthM + OPENING_RULES.minGapM))]
         const offsetM = candidates.find(free)
         if (offsetM === undefined) continue
         const opening: Opening = { id: `site-op-${placed.length}`, kind: presetOf(variant).kind, variant, wall, widthM, heightM, offsetM, sillHeightM }
@@ -129,7 +203,7 @@ export function configFromSite(id: string, name: string): CabinConfiguration | n
   const pitchDeg = clamp(Math.atan2(Math.max(0, ridge - eave), widthM / 2) * 180 / Math.PI, ROOF_LIMITS.pitchDeg.min, ROOF_LIMITS.pitchDeg.max)
   const overhang = parseOverhang(spec.overhang)
   const overhangM = round(clamp(overhang.sideM ?? 0.2, ROOF_LIMITS.overhangM.min, ROOF_LIMITS.overhangM.max))
-  const config: CabinConfiguration = {
+  let config: CabinConfiguration = {
     ...base,
     id,
     name: name.slice(0, 60),
@@ -140,9 +214,30 @@ export function configFromSite(id: string, name: string): CabinConfiguration | n
       frontOverhangM: round(clamp(overhang.frontM ?? overhangM, 0, ROOF_LIMITS.frontOverhang.maxM)) },
     openings: [],
   }
-  config.openings = layout(config, [
+  // Corner cabins: five sides under a pyramid roof. Walls and trim colours follow the product photos.
+  const cornerShape = CORNER_PRODUCTS[id]
+  if (cornerShape) {
+    const side = Math.min(widthM, depthM)
+    // The published pages give no angled-face size: this cut is an estimate that fits the listed door.
+    const cut = round(Math.min(1.3, side - 1.2))
+    config.footprint = { shape: 'corner', at: 'se', notchXM: cut, notchZM: cut }
+    config.cornerJoint = 'flush'
+    config.roof = { ...config.roof, covering: 'shingles-red', frontOverhangM: undefined,
+      pitchDeg: clamp(Math.atan2(Math.max(0, ridge - eave), side / 2) * 180 / Math.PI, ROOF_LIMITS.pitchDeg.min, ROOF_LIMITS.pitchDeg.max) }
+    config.finishes = { ...config.finishes, ...cornerShape }
+  }
+  const observed = LOOKS[id]
+  if (observed) config = applyLook(config, observed, ridge, eave)
+  // Woodsheds: open front under a single slope that falls from the front to the back.
+  if (id.startsWith('legnaia')) {
+    const slope = clamp(Math.atan2(Math.max(0, ridge - eave), depthM) * 180 / Math.PI, ROOF_LIMITS.pitchDeg.min, ROOF_LIMITS.pitchDeg.max)
+    return { ...config, openFront: true, roof: { ...config.roof, type: 'mono', highSide: 'front', pitchDeg: slope, frontOverhangM: undefined } }
+  }
+  // A low-confidence reading only fills in where the page lists nothing usable.
+  const seen = observed && observed.confidence !== 'low' ? layoutObserved(config, observed.openings) : []
+  config.openings = seen.length ? seen : layout(config, [
     ...parseOpenings(spec.doors).map((entry) => ({ kind: 'door' as const, entry })),
     ...parseOpenings(spec.windows).map((entry) => ({ kind: 'window' as const, entry })),
   ])
-  return config
+  return withPorch(config, observed?.look.porchDepthM)
 }

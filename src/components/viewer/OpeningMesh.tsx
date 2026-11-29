@@ -183,9 +183,9 @@ export function OpeningMesh({ opening, hole, thicknessM: t, tone, selected, inva
 
       {(selected || invalid) && (
         <mesh position={[cx, cy, zc]}>
-          <boxGeometry args={[w + 0.1, h + 0.1, depth + 0.08]} />
-          <meshBasicMaterial color={invalid ? INVALID : SELECTION} transparent opacity={0.26} depthWrite={false} />
-          <Edges color={invalid ? INVALID : SELECTION} />
+          <boxGeometry args={[w + 0.06, h + 0.06, depth + 0.05]} />
+          <meshBasicMaterial color={invalid ? INVALID : SELECTION} transparent opacity={invalid ? 0.18 : 0.05} depthWrite={false} />
+          <Edges color={invalid ? INVALID : SELECTION} lineWidth={2.5} />
         </mesh>
       )}
     </group>

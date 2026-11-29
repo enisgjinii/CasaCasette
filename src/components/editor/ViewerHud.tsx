@@ -1,5 +1,6 @@
 import { Pencil, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
+import { PositionButtons } from './PositionButtons'
 import { openingLabel } from '@/data/openingCatalog'
 import { formatNumber } from '@/lib/format'
 import { t } from '@/lib/i18n'
@@ -53,6 +54,7 @@ export function SelectionCard() {
         <span className="block truncate font-bold text-ink">{title}</span>
         {detail && <span className="tnum block truncate text-[11px] text-muted">{detail}</span>}
       </span>
+      {selection.kind === 'opening' && config.openings.filter((o) => o.id === selection.id).map((o) => <PositionButtons key={o.id} opening={o} />)}
       <button type="button" onClick={edit} className={`${action} text-secondary`}><Pencil size={14} aria-hidden />{t('hud.edit')}</button>
       {remove && <button type="button" onClick={() => { remove(); select(null) }} className={`${action} text-danger`}><Trash2 size={14} aria-hidden />{t('op.remove')}</button>}
       <button type="button" aria-label={t('common.close')} onClick={() => select(null)} className="grid size-8 place-items-center rounded-full text-muted hover:bg-black/5"><X size={15} aria-hidden /></button>

@@ -32,6 +32,19 @@ function footprintRoofSlabs(cfg: CabinConfiguration, footprint: Footprint): Roof
   }) satisfies RoofSlab)
 }
 
+/** Pyramid roof of a corner cabin: one triangle from each eave edge to a central apex. */
+function cornerRoofSlabs(cfg: CabinConfiguration, footprint: Footprint): RoofSlab[] {
+  const t = cfg.roof.boardThicknessM ?? ROOF_LIMITS.slabThicknessM
+  const H = cfg.dimensions.wallHeightM
+  const apex: Vec3 = [0, H + roofRise(cfg), 0]
+  const eaves = offsetPolygon(footprint.polygon, footprintOverhang(cfg, footprint))
+  return eaves.map((a, i) => {
+    const b = eaves[(i + 1) % eaves.length]!
+    // The fourth corner repeats the apex, so the slab closes into a triangle.
+    return { corners: [[a.x, H, a.z], [b.x, H, b.z], apex, apex], thicknessM: t } satisfies RoofSlab
+  })
+}
+
 /** The front canopy applies to rectangular gable roofs. */
 export function frontRoofOverhang(cfg: CabinConfiguration): number {
   return cfg.roof.type === 'gable' && !cfg.footprint
@@ -103,7 +116,7 @@ export function gableTimbers(cfg: CabinConfiguration): { center: Vec3; size: Vec
 
 export function buildRoofSlabs(cfg: CabinConfiguration): RoofSlab[] {
   const footprint = cabinFootprint(cfg)
-  if (footprint) return footprintRoofSlabs(cfg, footprint)
+  if (footprint) return footprint.spec.shape === 'corner' ? cornerRoofSlabs(cfg, footprint) : footprintRoofSlabs(cfg, footprint)
   const { widthM: W, depthM: D } = cfg.dimensions
   const o = cfg.roof.overhangM
   const t = cfg.roof.boardThicknessM ?? ROOF_LIMITS.slabThicknessM
@@ -156,6 +169,7 @@ export function roofSurfaceArea(cfg: CabinConfiguration): number {
 export function roofRise(cfg: CabinConfiguration): number {
   const { widthM: W, depthM: D } = cfg.dimensions
   const tan = Math.tan(cfg.roof.pitchDeg * DEG)
+  if (cfg.footprint?.shape === 'corner') return (Math.min(W, D) / 2) * tan
   if (cfg.roof.type === 'gable') return (W / 2) * tan
   return (cfg.roof.highSide === 'left' || cfg.roof.highSide === 'right' ? W : D) * tan
 }
@@ -167,6 +181,7 @@ export function gutterLength(cfg: CabinConfiguration): number {
   const { widthM: W, depthM: D } = cfg.dimensions
   const o = cfg.roof.overhangM
   const footprint = cabinFootprint(cfg)
+  if (footprint?.spec.shape === 'corner') return footprint.perimeterM
   if (footprint) {
     // Mono-pitch only: gutters run along every wall face looking down-slope.
     const low = { right: [-1, 0], left: [1, 0], front: [0, -1], back: [0, 1] }[cfg.roof.highSide]

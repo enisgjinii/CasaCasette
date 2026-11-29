@@ -1,5 +1,6 @@
 import { OPENING_RULES } from '@/data/limits'
 import type { CabinConfiguration, Opening, WallId } from '@/domain/cabin/types'
+import { wallSegments } from '@/domain/footprint/segments'
 import { minTopOver, wallLength, wallSpan, wallTopProfile, type ProfilePoint } from './walls'
 
 export interface OpeningRect {
@@ -59,8 +60,10 @@ export function wallHoles(cfg: CabinConfiguration, wall: WallId, embed: boolean)
 /** Usable horizontal range for an opening's left edge, given its width. Returns null if the wall is too short. */
 export function offsetRange(cfg: CabinConfiguration, wall: WallId, widthM: number): { min: number; max: number } | null {
   const L = wallLength(cfg, wall)
-  const min = OPENING_RULES.cornerMarginM
-  const max = L - OPENING_RULES.cornerMarginM - widthM
+  // On a corner cabin the front and right walls stop where the angled face begins.
+  const run = cfg.footprint?.shape === 'corner' ? wallSegments(cfg).find((r) => r.wall === wall) : undefined
+  const min = (run?.uOffset ?? 0) + OPENING_RULES.cornerMarginM
+  const max = (run ? run.uOffset + run.length : L) - OPENING_RULES.cornerMarginM - widthM
   return max >= min ? { min, max } : null
 }
 

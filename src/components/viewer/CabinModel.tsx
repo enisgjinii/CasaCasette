@@ -2,12 +2,16 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useState } from 'react'
 import { FLOOR_DECK_FALLBACK } from './constants'
 import type { CabinConfiguration, WallId } from '@/domain/cabin/types'
-import { WALL_IDS } from '@/domain/cabin/types'
+import { OPENING_WALL_IDS, WALL_IDS } from '@/domain/cabin/types'
 import { buildRoofSlabs } from '@/domain/geometry/roofs'
 import { buildWallModel, type WallSegment } from '@/domain/geometry/wallModel'
 import { cabinFootprint, wallSegments } from '@/domain/footprint/segments'
-import { wallFrame } from '@/domain/geometry/walls'
+import { wallFrame, roofHeightAt, wallThicknessM } from '@/domain/geometry/walls'
 import type { ValidationReport } from '@/domain/validation/validate'
+import { ExtrudeGeometry, Quaternion, Shape, Vector2, Vector3 } from 'three'
+import type { Footprint } from '@/domain/footprint/footprint'
+import type { RoofSlab } from '@/domain/geometry/roofs'
+import { Firewood } from './Firewood'
 import { buildSlabGeometry, buildWallGeometry } from './buildGeometry'
 import { CornerPosts, Purlins } from './LogDetails'
 import { assemblyPart } from './assembly'
@@ -28,6 +32,9 @@ interface Props {
   onSelect(selection: Selection): void
   onMoveOpening?(id: string, offsetM: number, sillHeightM?: number): void
 }
+
+/** Width of the short wall returns either side of an open front (m). */
+const OPEN_FRONT_RETURN_M = 0.1
 
 function useDisposable<T extends { dispose(): void }>(make: () => T, deps: unknown[]): T {
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -66,7 +73,7 @@ function Wall({ config, wall, segment, validation, selection, interactive, onSel
 
   return (
     <group position={frame.origin} rotation={[0, frame.rotationY, 0]}>
-      <group userData={assemblyPart(1, WALL_IDS.indexOf(wall), [0, 2.6, 1.6])}>
+      <group userData={assemblyPart(1, (OPENING_WALL_IDS as readonly string[]).indexOf(wall), [0, 2.6, 1.6])}>
       <mesh
         geometry={geometry}
         material={material}
@@ -103,7 +110,7 @@ function Wall({ config, wall, segment, validation, selection, interactive, onSel
         const opening = config.openings.find((o) => o.id === hole.id)
         if (!opening) return null
         return (
-          <group key={hole.id} userData={assemblyPart(2, WALL_IDS.indexOf(wall), [0, 0.5, 2.2])}>
+          <group key={hole.id} userData={assemblyPart(2, (OPENING_WALL_IDS as readonly string[]).indexOf(wall), [0, 0.5, 2.2])}>
           <OpeningMesh
             opening={opening}
             hole={hole}
@@ -124,6 +131,25 @@ function Wall({ config, wall, segment, validation, selection, interactive, onSel
   )
 }
 
+function CornerFloor({ footprint, thicknessM, tone }: { footprint: Footprint; thicknessM: number; tone: CabinConfiguration['finishes']['woodTone'] }) {
+  const geometry = useDisposable(() => {
+    // Shape is drawn in (x, -z) and laid flat, so its top ends up at y = 0.
+    const shape = new Shape(footprint.polygon.map((p) => new Vector2(p.x, -p.z)))
+    return new ExtrudeGeometry(shape, { depth: thicknessM, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, -thicknessM, 0)
+  }, [footprint.polygon.map((p) => `${p.x},${p.z}`).join(), thicknessM])
+  return <mesh geometry={geometry} material={floorMaterial(tone)} receiveShadow />
+}
+
+/** Capping along one hip of a pyramid roof (from the eave corner to the apex). */
+function HipRidge({ slab, covering }: { slab: RoofSlab; covering: CabinConfiguration['roof']['covering'] }) {
+  const from = new Vector3(...slab.corners[0])
+  const along = new Vector3(...slab.corners[2]).sub(from)
+  const rotation = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), along.clone().normalize())
+  return <mesh position={from.clone().addScaledVector(along, 0.5).setY(from.y + along.y / 2 + slab.thicknessM + 0.01)} quaternion={rotation} material={roofEdgeMaterial(covering)} castShadow>
+    <cylinderGeometry args={[0.035, 0.035, along.length(), 8]} />
+  </mesh>
+}
+
 function Roof({ config }: { config: CabinConfiguration }) {
   const { dimensions, roof } = config
   const slabs = useMemo(() => buildRoofSlabs(config), [dimensions, roof, config.footprint]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -135,7 +161,8 @@ function Roof({ config }: { config: CabinConfiguration }) {
       {geometries.map((g, i) => (
         <group key={i} userData={assemblyPart(3, i + 1, [0, 3.2, 0])}>
           <mesh geometry={g} material={materials} castShadow receiveShadow />
-          <RoofRelief slab={slabs[i]!} covering={roof.covering} />
+          {config.footprint?.shape !== 'corner' && <RoofRelief slab={slabs[i]!} covering={roof.covering} />}
+          {config.footprint?.shape === 'corner' && <HipRidge slab={slabs[i]!} covering={roof.covering} />}
         </group>
       ))}
     </>
@@ -147,21 +174,31 @@ export function CabinModel({ config, validation, selection, showRoof, showBase =
   const ft = config.finishes.floorThicknessMm / 1000 || FLOOR_DECK_FALLBACK
   const footprint = cabinFootprint(config)
   // A rectangle is a single slab; footprints are tiled by their rectangle decomposition.
-  const slabs = footprint?.rects ?? [{ x0: -W / 2, x1: W / 2, z0: -D / 2, z1: D / 2 }]
+  const corner = footprint?.spec.shape === 'corner' ? footprint : null
+  const slabs = corner ? [] : footprint?.rects ?? [{ x0: -W / 2, x1: W / 2, z0: -D / 2, z1: D / 2 }]
   return (
     <group>
       <group userData={assemblyPart(0, 0, [0, 2, 0])}>
       {showBase && slabs.map((r, i) => <mesh key={`f${i}`} position={[(r.x0 + r.x1) / 2, -ft / 2, (r.z0 + r.z1) / 2]} material={floorMaterial(config.finishes.woodTone)} receiveShadow>
         <boxGeometry args={[r.x1 - r.x0, ft, r.z1 - r.z0]} />
       </mesh>)}
+      {showBase && corner && <CornerFloor footprint={corner} thicknessM={ft} tone={config.finishes.woodTone} />}
       </group>
       {!cutaway && (footprint
         ? wallSegments(config).map((segment) => (
           <Wall key={segment.key} wall={segment.wall ?? 'front'} segment={segment} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
         ))
-        : WALL_IDS.map((wall) => (
+        : WALL_IDS.filter((wall) => !(config.openFront && wall === 'front')).map((wall) => (
           <Wall key={wall} wall={wall} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
         )))}
+      {!cutaway && !footprint && config.openFront && [-1, 1].map((side) => {
+        const height = roofHeightAt(config, 0, D / 2)
+        const t = wallThicknessM(config)
+        return <mesh key={side} position={[side * (W / 2 - OPEN_FRONT_RETURN_M / 2), height / 2, D / 2 - t / 2]} material={timberWallMaterial(config.finishes.woodTone, 'none')} castShadow receiveShadow>
+          <boxGeometry args={[OPEN_FRONT_RETURN_M, height, t]} />
+        </mesh>
+      })}
+      {!footprint && config.openFront && <Firewood config={config} />}
       {!cutaway && !footprint && config.cornerJoint === 'flush' && <group userData={assemblyPart(1, WALL_IDS.length, [0, 3.5, 0])}><CornerPosts config={config} /></group>}
       {config.extension && !footprint && <group userData={assemblyPart(3, 10, [0, 2.4, 1])}><ExtensionModel config={config} extension={config.extension} /></group>}
       {showRoof && (

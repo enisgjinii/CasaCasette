@@ -1,4 +1,4 @@
-import { cabinFootprint, slabRects, wallSegments } from '@/domain/footprint/segments'
+import { cabinFootprint, slabRects, wallSegments, wallsOf } from '@/domain/footprint/segments'
 import { rectArea, stairGeometry } from '@/domain/building/stairs'
 import { floorConfig, floorPlacements } from '@/domain/building/levels'
 import type { CabinConfiguration, OpeningVariant, WallId } from '@/domain/cabin/types'
@@ -69,7 +69,7 @@ export function calculateQuantities(cfg: CabinConfiguration): CabinQuantities {
   if (footprint) {
     // One run per footprint edge. Per-wall figures aggregate the runs on each bounding-box wall; faces created
     // by the footprint (inside corners) count only in the totals.
-    for (const wall of WALL_IDS) walls[wall] = { lengthM: 0, grossAreaM2: 0, openingsAreaM2: 0, netAreaM2: 0 }
+    for (const wall of wallsOf(cfg)) walls[wall] = { lengthM: 0, grossAreaM2: 0, openingsAreaM2: 0, netAreaM2: 0 }
     for (const run of wallSegments(cfg)) {
       const profile = wallTopProfile(cfg, run.wall ?? 'front', false, run)
       const gross = profileArea(profile, 0, run.length)
@@ -84,6 +84,11 @@ export function calculateQuantities(cfg: CabinConfiguration): CabinQuantities {
     }
   } else {
     for (const wall of WALL_IDS) {
+      if (cfg.openFront && wall === 'front') {
+        walls[wall] = { lengthM: 0, grossAreaM2: 0, openingsAreaM2: 0, netAreaM2: 0 }
+        all.push(walls[wall])
+        continue
+      }
       const L = wallLength(cfg, wall)
       const profile = wallTopProfile(cfg, wall, false)
       const gross = profileArea(profile, 0, L)

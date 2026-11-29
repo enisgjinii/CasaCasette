@@ -8,7 +8,7 @@ import type { Rect } from '@/domain/building/stairs'
  */
 export interface Pt { x: number; z: number }
 
-export type FootprintShape = 'l' | 't' | 'u'
+export type FootprintShape = 'l' | 't' | 'u' | 'corner'
 export type FootprintAt = 'ne' | 'nw' | 'se' | 'sw' | 'n' | 'e' | 's' | 'w'
 
 /** Parametric non-rectangular footprint, always expressed inside the floor's bounding rectangle. */
@@ -29,7 +29,7 @@ const round = (v: number) => Math.round(v * 1e6) / 1e6
 
 const CORNERS: readonly FootprintAt[] = ['ne', 'nw', 'se', 'sw']
 const SIDES: readonly FootprintAt[] = ['n', 'e', 's', 'w']
-export const footprintOrientations = (shape: FootprintShape): readonly FootprintAt[] => (shape === 'l' ? CORNERS : SIDES)
+export const footprintOrientations = (shape: FootprintShape): readonly FootprintAt[] => (shape === 'corner' ? ['se'] : shape === 'l' ? CORNERS : SIDES)
 
 /** Allowed notch range along each axis for a spec in a W × D box; null when the box is too small for the shape. */
 export function notchLimits(shape: FootprintShape, at: FootprintAt, W: number, D: number): { x: [number, number]; z: [number, number] } | null {
@@ -37,7 +37,7 @@ export function notchLimits(shape: FootprintShape, at: FootprintAt, W: number, D
   const arm = FOOTPRINT_MIN_ARM_M
   const alongX = at === 'n' || at === 's'
   let x: [number, number], z: [number, number]
-  if (shape === 'l') { x = [lo, W - arm]; z = [lo, D - arm] }
+  if (shape === 'l' || shape === 'corner') { x = [lo, W - arm]; z = [lo, D - arm] }
   else if (shape === 't') { x = alongX ? [lo, (W - arm) / 2] : [lo, W - arm]; z = alongX ? [lo, D - arm] : [lo, (D - arm) / 2] }
   else { x = alongX ? [arm, W - 2 * arm] : [lo, W - arm]; z = alongX ? [lo, D - arm] : [arm, D - 2 * arm] }
   return x[1] >= x[0] - EPS && z[1] >= z[0] - EPS ? { x, z } : null
@@ -69,6 +69,7 @@ export function footprintCutouts(spec: FootprintSpec, W: number, D: number): Rec
     x0: c.includes('e') ? hx - nx : -hx, x1: c.includes('e') ? hx : -hx + nx,
     z0: c.includes('n') ? -hz : hz - nz, z1: c.includes('n') ? -hz + nz : hz,
   })
+  if (spec.shape === 'corner') return [] // a diagonal cut, not a rectangle: see cornerPolygon
   if (spec.shape === 'l') return [corner(spec.at as 'ne' | 'nw' | 'se' | 'sw')]
   if (spec.shape === 't') {
     const pair = { n: ['nw', 'ne'], s: ['sw', 'se'], e: ['ne', 'se'], w: ['nw', 'sw'] } as const
@@ -159,6 +160,12 @@ export function polygonEdges(poly: Pt[]): FootprintEdge[] {
   }))
 }
 
+/** Square box with the front-right corner cut off diagonally (five sides). */
+export function cornerPolygon(W: number, D: number, cutX: number, cutZ: number): Pt[] {
+  const hx = W / 2, hz = D / 2
+  return [{ x: -hx, z: hz }, { x: round(hx - cutX), z: hz }, { x: hx, z: round(hz - cutZ) }, { x: hx, z: -hz }, { x: -hx, z: -hz }]
+}
+
 /** Even-odd containment; points on the boundary count as inside. */
 export function polygonContains(poly: Pt[], x: number, z: number): boolean {
   const n = poly.length
@@ -211,8 +218,8 @@ export function polygonRects(poly: Pt[]): Rect[] {
   return merged
 }
 
-/** Area of the polygon grown outward by `o` (rectilinear: A + P·o + 4·o²), used for overhanging roofs. */
-export const offsetArea = (poly: Pt[], o: number) => polygonArea(poly) + polygonPerimeter(poly) * o + 4 * o * o
+/** Area of the polygon grown outward by `o`, used for overhanging roofs. */
+export const offsetArea = (poly: Pt[], o: number) => polygonArea(offsetPolygon(poly, o))
 
 export interface Footprint {
   spec: FootprintSpec
@@ -226,7 +233,9 @@ export interface Footprint {
 /** Resolved geometry of a spec, or null when the spec is invalid for the box. */
 export function resolveFootprint(spec: FootprintSpec | undefined, W: number, D: number): Footprint | null {
   if (!spec || footprintErrors(spec, W, D).length) return null
-  const polygon = polygonFromCutouts(W, D, footprintCutouts(spec, W, D))
+  const polygon = spec.shape === 'corner'
+    ? cornerPolygon(W, D, spec.notchXM, spec.notchZM)
+    : polygonFromCutouts(W, D, footprintCutouts(spec, W, D))
   if (!polygon) return null
   return { spec, polygon, edges: polygonEdges(polygon), rects: polygonRects(polygon), areaM2: polygonArea(polygon), perimeterM: polygonPerimeter(polygon) }
 }
@@ -243,6 +252,8 @@ export function offsetPolygon(poly: Pt[], d: number): Pt[] {
   const edges = polygonEdges(poly)
   return poly.map((p, i) => {
     const prev = edges[(i + edges.length - 1) % edges.length]!, next = edges[i]!
-    return { x: round(p.x + d * (prev.normal.x + next.normal.x)), z: round(p.z + d * (prev.normal.z + next.normal.z)) }
+    // Mitre length; equals 1 on right angles.
+    const k = d / (1 + prev.normal.x * next.normal.x + prev.normal.z * next.normal.z)
+    return { x: round(p.x + k * (prev.normal.x + next.normal.x)), z: round(p.z + k * (prev.normal.z + next.normal.z)) }
   })
 }

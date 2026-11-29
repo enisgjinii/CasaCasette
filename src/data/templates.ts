@@ -195,6 +195,10 @@ export const OFFICIAL_PRODUCTS: OfficialProduct[] = [
 }))
 
 export function instantiateOfficialProduct(id: string): CabinConfiguration {
+  return { ...buildOfficialProduct(id), productId: id }
+}
+
+function buildOfficialProduct(id: string): CabinConfiguration {
   const product = SITE_CATALOG.find((item) => item.id === id)
   if (!product) throw new Error(`Unknown official product: ${id}`)
   if (id === CREMONA_PRODUCT_ID) return { ...createCremonaConfig(), id: newId('prj') }

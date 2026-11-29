@@ -35,6 +35,8 @@ interface ViewerState {
   detailedDimensions: boolean
   toggleDetailedDimensions(): void
   showRoof: boolean
+  /** Illustrative objects (vehicles, animals, furniture) around catalogue products. */
+  showContext: boolean
   showGrid: boolean
   /** Internal (demo) view showing costs and commercial margin. */
   showCosts: boolean
@@ -49,7 +51,7 @@ interface ViewerState {
   setToast(message: string | null): void
   setMode(mode: ViewMode): void
   setView(view: ViewPreset): void
-  toggle(key: 'showDimensions' | 'showRoof' | 'showGrid' | 'inspectorOpen' | 'priceOpen'): void
+  toggle(key: 'showContext' | 'showDimensions' | 'showRoof' | 'showGrid' | 'inspectorOpen' | 'priceOpen'): void
   setShowCosts(show: boolean): void
   setTab(tab: InspectorTab): void
   requestZoom(kind: ZoomKind): void
@@ -83,6 +85,7 @@ export const useViewerStore = create<ViewerState>((set) => ({
   // Asking for detail also switches measurements on if they were hidden.
   toggleDetailedDimensions: () => set((s) => ({ detailedDimensions: !(s.detailedDimensions && s.showDimensions), showDimensions: true })),
   showRoof: true,
+  showContext: true,
   showGrid: true,
   showCosts: false,
   inspectorOpen: true,
