@@ -1,3 +1,4 @@
+import { yawOf } from './yaw'
 import { useThree } from '@react-three/fiber'
 import { useProjectStore, type Selection } from '@/store/projectStore'
 import { useViewerStore } from '@/store/viewerStore'
@@ -7,6 +8,7 @@ import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNo
 import * as THREE from 'three'
 import { canPlaceContext, CONTEXT_ASSETS, contextInstances, type ContextPlacement } from '@/domain/context/context'
 import { GROUND_Y } from './Ground'
+import { normalizeHeading } from '@/domain/geometry/rotation'
 
 /** A missing or broken file leaves the object out; the cabin keeps rendering. */
 class Optional extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -27,6 +29,8 @@ function Model({ item, interactive, selected, onSelect }: {
 }) {
   const root = useRef<THREE.Group>(null!)
   const tool = useViewerStore((state) => state.viewportTool)
+  const snap = useViewerStore((state) => Number(state.rotationSnap))
+  const grid = useViewerStore((state) => Number(state.translationSnap) / 100)
   const controls = useThree((state) => state.controls) as { enabled: boolean } | null
   const invalidate = useThree((state) => state.invalidate)
   const active = selected && interactive && (tool === 'move' || tool === 'rotate')
@@ -52,8 +56,8 @@ function Model({ item, interactive, selected, onSelect }: {
     const current = contextInstances(useProjectStore.getState().config).find((value) => value.id === item.id)
     if (!current || !root.current) return null
     const { x, z } = root.current.position
-    const degrees = Math.round((root.current.rotation.y * 180 / Math.PI - asset.rotationDeg) / 90) * 90
-    return { ...current, x, z, facing: ((degrees % 360 + 360) % 360) as typeof current.facing }
+    const degrees = yawOf(root.current) * 180 / Math.PI - asset.rotationDeg
+    return { ...current, x, z, facing: normalizeHeading(degrees) }
   }
 
   useEffect(() => {
@@ -62,7 +66,7 @@ function Model({ item, interactive, selected, onSelect }: {
       if ((event && event.key !== 'Escape') || !moving.current) return
       moving.current = false
       root.current?.position.set(item.x, y, item.z)
-      if (root.current) root.current.rotation.y = item.rotationY
+      if (root.current) root.current.rotation.set(0, item.rotationY, 0)
       if (controls) controls.enabled = true
       setInvalid(false)
       invalidate()
@@ -91,7 +95,7 @@ function Model({ item, interactive, selected, onSelect }: {
       object={root}
       mode={tool === 'rotate' ? 'rotate' : 'translate'}
       showX={tool === 'move'} showY={tool === 'rotate'} showZ={tool === 'move'}
-      size={0.65} translationSnap={0.05} rotationSnap={Math.PI / 2}
+      size={0.65} translationSnap={grid || null} rotationSnap={snap * Math.PI / 180 || null}
       onMouseDown={() => { moving.current = true }}
       onObjectChange={() => {
         root.current.position.y = y
@@ -106,7 +110,7 @@ function Model({ item, interactive, selected, onSelect }: {
           useViewerStore.getState().setToast(t('viewtool.invalidContext'))
         }
         root.current.position.set(item.x, y, item.z)
-        root.current.rotation.y = item.rotationY
+        root.current.rotation.set(0, item.rotationY, 0)
         setInvalid(false)
       }}
     />}

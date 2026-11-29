@@ -1,5 +1,5 @@
-import { carportFrame, caravanShelter } from '@/domain/geometry/shelter'
-import { frontRoofOverhang, rearRoofOverhang } from '@/domain/geometry/roofs'
+import { carportFrame, caravanShelter, sidePorchFrame } from '@/domain/geometry/shelter'
+import { frontRoofOverhang, leftPorchWidth, rearRoofOverhang } from '@/domain/geometry/roofs'
 import { furnitureDefinition } from '@/domain/furniture/catalog'
 import { asFloor, createWall, snapPoint, wallHorizontal, wallOrigin, wallLength as drawnLength, type Point, type Snap as WallSnap, type WallError } from '@/domain/building/drawnWalls'
 import { cabinFootprint } from '@/domain/footprint/segments'
@@ -108,11 +108,13 @@ export function PlanView() {
   const rearOverhang = rearRoofOverhang(config) * CM
   const projCm = cornerProjectionM(config) * CM
   const frontOverhang = frontRoofOverhang(config) * CM
+  const porch = leftPorchWidth(config) * CM
   const ext = Math.max(o, frontOverhang, projCm)
+  const compact = size.w < 640 || size.h < 460
 
   /** Everything that must stay in view: cabin, roof outline and the optional extension. */
   const planBounds = useMemo(() => {
-    let minX = -ext
+    let minX = Math.min(-ext, -porch - o)
     let maxX = W + (config.caravanBay?.widthM ?? 0) * CM + ext
     let minY = -ext
     let maxY = D + ext
@@ -136,20 +138,20 @@ export function PlanView() {
       }
     }
     return { minX, minY, width: maxX - minX, height: maxY - minY }
-  }, [config, W, D, ext])
+  }, [config, W, D, ext, o, porch])
 
   const fit = useCallback((): PlanViewport => {
     // Screen-pixel margins: dimension lines, title and footer keep a constant size at every zoom.
     const padX = Math.min(120, size.w * 0.18)
-    const padTop = 160
-    const padBottom = 117 + 17 * Math.min(config.openings.length, 6)
+    const padTop = compact ? Math.min(165, size.h * 0.52) : 160
+    const padBottom = compact ? Math.min(64, size.h * 0.2) : 117 + 17 * Math.min(config.openings.length, 6)
     const s = clampScale(Math.min((size.w - 2 * padX) / planBounds.width, (size.h - padTop - padBottom) / planBounds.height))
     return {
       s,
       x: (size.w - planBounds.width * s) / 2 - planBounds.minX * s,
       y: padTop + (size.h - padTop - padBottom - planBounds.height * s) / 2 - planBounds.minY * s,
     }
-  }, [size.w, size.h, planBounds, config.openings.length])
+  }, [size.w, size.h, planBounds, config.openings.length, compact])
 
   const vp = stored ?? fit()
 
@@ -449,15 +451,15 @@ export function PlanView() {
   const roofTop = -rearOverhang
   const g = px(24) // gap from the roof outline to the outer dimension line
   const handle = px(10)
-  const roofReach: Record<WallId, number> = { corner: o, back: rearOverhang, front: frontOverhang, left: o, right: o }
+  const roofReach: Record<WallId, number> = { corner: o, back: rearOverhang, front: frontOverhang, left: o + porch, right: o }
   /** Distance (cm) outside each wall of its opening chain; null when the wall has no openings. */
   const chain = Object.fromEntries(WALL_IDS.map((wall) => {
     const own = config.openings.filter((op) => op.wall === wall)
     const reach = Math.max(roofReach[wall], projCm, ...own.map((op) => doorSwing(op) * CM))
-    return [wall, showDimensions && own.length ? reach + px(26) : null]
+    return [wall, showDimensions && !compact && own.length ? reach + px(26) : null]
   })) as Record<WallId, number | null>
   const dimTop = Math.min(roofTop - g, chain.back === null ? Infinity : -chain.back - px(34))
-  const dimLeft = Math.min(-ext - g, chain.left === null ? Infinity : -chain.left - px(34))
+  const dimLeft = Math.min(-Math.max(ext, porch + o) - g, chain.left === null ? Infinity : -chain.left - px(34))
   const sheetBottom = Math.max(planBounds.minY + planBounds.height, chain.front === null ? -Infinity : D + chain.front)
   const tags = openingTags(config.openings)
 
@@ -522,15 +524,15 @@ export function PlanView() {
           {/* roof outline with overhang */}
           {footprint
             ? <polygon points={offsetPolygon(footprint.polygon, footprintOverhang(config, footprint)).map((p) => `${(p.x + W / 200) * CM},${(p.z + D / 200) * CM}`).join(' ')} fill="none" stroke={ROOF}  {...stroke} strokeWidth={0.7} />
-            : <rect x={-o} y={-rearOverhang} width={W + 2 * o} height={D + rearOverhang + frontOverhang} fill="none" stroke={ROOF}  {...stroke} strokeWidth={0.7} />}
+            : <rect x={-o - porch} y={-rearOverhang} width={W + 2 * o + porch} height={D + rearOverhang + frontOverhang} fill="none" stroke={ROOF}  {...stroke} strokeWidth={0.7} />}
           <rect x={vt} y={vt} width={W - 2 * vt} height={D - 2 * vt} fill="#fff" fillOpacity={0} />
-          <g textAnchor="middle" fontSize={px(21)} fill={INK} pointerEvents="none">
+          {!compact && <g textAnchor="middle" fontSize={px(21)} fill={INK} pointerEvents="none">
             <text x={W / 2} y={dimTop - px(66)}>{t(config.carport ? 'carport.plan' : config.bareFloor ? 'plan.groundFloor' : 'plan.floorTitle')}</text>
             {!config.carport && !config.bareFloor && <text x={W / 2} y={dimTop - px(41)}>{t('plan.floorThickness', { mm: config.finishes.floorThicknessMm })}</text>}
-          </g>
-          <g fontSize={px(12)} fill={INK} pointerEvents="none">
+          </g>}
+          {!compact && <g fontSize={px(12)} fill={INK} pointerEvents="none">
             {FOOTER.map((line, i) => <text key={line} x={-o} y={sheetBottom + px(28 + i * 16)}>{line}</text>)}
-          </g>
+          </g>}
 
           <g transform={`translate(${W / 2} ${D / 2}) scale(100)`}>
             {(config.rooms ?? []).map((r, i) => <g key={r.id} onPointerDown={(e) => { if (planTool !== 'select') return; e.stopPropagation(); select({ kind: 'room', id: r.id }) }}>
@@ -614,6 +616,10 @@ export function PlanView() {
 
           {config.carport && carportFrame(config).posts.map((post) => (
             <rect key={`${post.x}:${post.z}`} x={W / 2 + (post.x - post.size / 2) * CM} y={D / 2 + (post.z - post.size / 2) * CM}
+              width={post.size * CM} height={post.size * CM} fill={WALL} stroke={WALL_EDGE} {...stroke} />
+          ))}
+          {porch > 0 && sidePorchFrame(config).posts.map((post) => (
+            <rect key={post.z} x={W / 2 + (post.x - post.size / 2) * CM} y={D / 2 + (post.z - post.size / 2) * CM}
               width={post.size * CM} height={post.size * CM} fill={WALL} stroke={WALL_EDGE} {...stroke} />
           ))}
           {annex && <g pointerEvents="none">
@@ -836,15 +842,17 @@ export function PlanView() {
               {dimLabel(metres(D + 2 * projCm), dimLeft, D / 2, { rotate: true, edit: 'depthM' })}
 
               {/* clear inside size, kept away from the walls; the two labels never share a spot */}
-              {arrowH(vt, W - vt, D * 0.4)}
-              {dimLabel(metres(interiorW), W * 0.4, D * 0.4)}
-              {arrowV(vt, D - vt, W * 0.72)}
-              {dimLabel(metres(interiorD), W * 0.72, D * 0.66, { rotate: true })}
+              {!compact && <>
+                {arrowH(vt, W - vt, D * 0.4)}
+                {dimLabel(metres(interiorW), W * 0.4, D * 0.4)}
+                {arrowV(vt, D - vt, W * 0.72)}
+                {dimLabel(metres(interiorD), W * 0.72, D * 0.66, { rotate: true })}
+              </>}
             </g>
           )}
 
           {/* opening chains, tags, wall names, scale bar and schedule */}
-          {showDimensions && (
+          {showDimensions && !compact && (
             <g fill={INK} pointerEvents="none">
               {WALL_IDS.map((wall) => {
                 const out = chain[wall]

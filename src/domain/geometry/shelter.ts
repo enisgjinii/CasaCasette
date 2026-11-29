@@ -1,8 +1,9 @@
 import type { CabinConfiguration } from '@/domain/cabin/types'
 import { roofHeightAt, type Vec3 } from './walls'
+import { leftPorchWidth } from './roofs'
 
-export function shelterPitchMin(config: Pick<CabinConfiguration, 'carport'>, cabinMin: number) {
-  return config.carport ? 1 : cabinMin
+export function shelterPitchMin(config: CabinConfiguration, cabinMin: number) {
+  return config.carport || leftPorchWidth(config) > 0 ? 1 : cabinMin
 }
 
 /** Six posts around the outside of an unobstructed bay, in cabin-centred ground coordinates. */
@@ -36,6 +37,32 @@ export function carportFrame(config: CabinConfiguration) {
     })
   }).flat()
   return { posts, beams, rafters, clearWidthM: width - 2 * size, clearHeightM: config.dimensions.wallHeightM - beamDepthM - rafterDepthM }
+}
+
+/** Two outer posts carry a beam and the rafters seat into the cabin wall. */
+export function sidePorchFrame(config: CabinConfiguration) {
+  const width = leftPorchWidth(config)
+  const { widthM, depthM } = config.dimensions
+  const size = 0.12
+  const x = -widthM / 2 - width + size / 2
+  const zEdge = (depthM - size) / 2
+  const rafterDepth = 0.09
+  const beamDepth = 0.14
+  const verticalDepth = beamDepth / Math.cos(config.roof.pitchDeg * Math.PI / 180)
+  const beamTopAt = (z: number) => roofHeightAt(config, x, z) - rafterDepth
+  const posts = [-zEdge, zEdge].map((z) => ({ x, z, size, height: beamTopAt(z) - verticalDepth }))
+  const beams = [{
+    from: [x, beamTopAt(-depthM / 2) - verticalDepth / 2, -depthM / 2] as Vec3,
+    to: [x, beamTopAt(depthM / 2) - verticalDepth / 2, depthM / 2] as Vec3,
+    width: size, depth: beamDepth,
+  }]
+  const count = Math.max(2, Math.ceil(depthM / 0.6) + 1)
+  const rafters = Array.from({ length: count }, (_, i) => {
+    const z = -zEdge + 2 * zEdge * i / (count - 1)
+    const y = roofHeightAt(config, x, z) - rafterDepth / 2
+    return { from: [x - size / 2, y, z] as Vec3, to: [-widthM / 2, y, z] as Vec3, width: 0.055, depth: rafterDepth }
+  })
+  return { posts, beams, rafters }
 }
 
 /** The caravan bay runs alongside the enclosed module, separated from any customer-added deck. */

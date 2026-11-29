@@ -2,7 +2,7 @@ import { projectFloor } from '@/domain/building/levels'
 import { describe, expect, it } from 'vitest'
 import { makeConfig, win, door } from '@/tests/helpers'
 import { validateConfiguration, technicalReviewNeeded } from './validate'
-import { addOpening, autoFixOpenings, clampDimension, clampOpening, moveOpeningToWall } from '@/domain/cabin/operations'
+import { addOpening, autoFixOpenings, clampDimension, clampOpening, duplicateOpening, moveOpeningToWall } from '@/domain/cabin/operations'
 import { calculateQuantities } from '@/domain/geometry/quantities'
 import { parseCabinConfig, deserializeCabinConfig, serializeCabinConfig } from '@/domain/cabin/schema'
 import { configReference } from '@/domain/cabin/reference'
@@ -97,6 +97,17 @@ describe('opening validation', () => {
 })
 
 describe('opening operations', () => {
+  it('duplicates an opening with its edited size and sill in a validated free spot', () => {
+    const original = win('source', 'front', 0.5, { widthM: 0.7, heightM: 0.52, sillHeightM: 1.1 })
+    const cfg = makeConfig({ openings: [original] })
+    const result = duplicateOpening(cfg, original.id)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.opening).toMatchObject({ widthM: 0.7, heightM: 0.52, sillHeightM: 1.1, wall: 'front' })
+    expect(result.opening.id).not.toBe(original.id)
+    expect(validateConfiguration(result.config).openingIssues[result.opening.id]).toBeUndefined()
+    expect(cfg.openings).toEqual([original])
+  })
   it('adds an opening in free space and reports when a wall set is full', () => {
     const cfg = makeConfig()
     const res = addOpening(cfg, 'window-large')

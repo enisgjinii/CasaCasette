@@ -1,6 +1,7 @@
 import { newId } from '@/lib/id'
 import type { BuildingFloor, FurnitureItem, Room } from '@/domain/cabin/types'
 import { furnitureDefinition } from './catalog'
+import { normalizeHeading, rotatedFootprint } from '@/domain/geometry/rotation'
 
 export const MAX_FURNITURE_PER_FLOOR = 60
 
@@ -10,21 +11,20 @@ type FloorShape = Pick<BuildingFloor, 'dimensions' | 'wallThicknessMm' | 'rooms'
 export function footprintHalf(item: Pick<FurnitureItem, 'kind' | 'rotation'>): [number, number] {
   const def = furnitureDefinition(item.kind)
   if (!def) return [0, 0]
-  const swap = item.rotation === 90 || item.rotation === 270
-  return [(swap ? def.depthM : def.widthM) / 2, (swap ? def.widthM : def.depthM) / 2]
+  return rotatedFootprint(def.widthM / 2, def.depthM / 2, item.rotation)
 }
 
 /** Clamp the item centre so its whole footprint stays inside the interior of the floor. */
-export function clampToFloor(floor: FloorShape, item: FurnitureItem): FurnitureItem {
+export function clampToFloor(floor: FloorShape, item: FurnitureItem, stepM = 0.05): FurnitureItem {
   const t = floor.wallThicknessMm / 1000
   const [hx, hz] = footprintHalf(item)
   const mx = floor.dimensions.widthM / 2 - t - hx
   const mz = floor.dimensions.depthM / 2 - t - hz
-  const snap = (v: number) => Math.round(v * 20) / 20
+  const snap = (v: number) => Math.round(Math.round(v / stepM) * stepM * 100) / 100
   return {
     ...item,
-    xM: snap(Math.max(-Math.max(mx, 0), Math.min(Math.max(mx, 0), item.xM))),
-    zM: snap(Math.max(-Math.max(mz, 0), Math.min(Math.max(mz, 0), item.zM))),
+    xM: Math.max(-Math.max(mx, 0), Math.min(Math.max(mx, 0), snap(item.xM))),
+    zM: Math.max(-Math.max(mz, 0), Math.min(Math.max(mz, 0), snap(item.zM))),
   }
 }
 
@@ -48,7 +48,7 @@ export function duplicateFurniture(floor: FloorShape, item: FurnitureItem): Furn
 }
 
 export const rotateFurniture = (item: FurnitureItem): FurnitureItem =>
-  ({ ...item, rotation: ((item.rotation + 90) % 360) as FurnitureItem['rotation'] })
+  ({ ...item, rotation: normalizeHeading(item.rotation + 90) })
 
 /** Ids are regenerated when a floor is duplicated so entities never collide across floors. */
 export const cloneFurniture = (items: readonly FurnitureItem[] | undefined): FurnitureItem[] =>

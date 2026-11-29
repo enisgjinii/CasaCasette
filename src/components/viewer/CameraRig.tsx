@@ -5,6 +5,8 @@ import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { Selection } from '@/store/projectStore'
 import { useViewerStore, type ViewPreset } from '@/store/viewerStore'
+import { registerCameraReader } from '@/lib/cameraBookmarks'
+import { viewportSpace } from './viewportSpace'
 
 export interface FramingBounds {
   minX: number
@@ -25,11 +27,13 @@ interface Props {
   nonce: number
   animate: boolean
   autoRotate?: boolean
+  turntable?: boolean
   framingScale?: number
   enabled?: boolean
   bounds?: FramingBounds
   buildingBounds: FramingBounds
   insetRight: number
+  compactChrome: boolean
   selection: Selection
   projectId: string
   productId?: string
@@ -104,6 +108,8 @@ export function CameraRig(props: Props) {
   const projection = useViewerStore((s) => s.projection)
   const orbitDirection = useViewerStore((s) => s.orbitDirection)
   const zoomCommand = useViewerStore((s) => s.zoom)
+  const recall = useViewerStore((s) => s.cameraRecall)
+  const rotationSpeed = useViewerStore((s) => s.turntableSpeed)
   const [perspective] = useState(() => get().camera as THREE.PerspectiveCamera)
   const [orthographic] = useState(() => Object.assign(new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 200), { manual: true }))
   const controls = useRef<OrbitControlsImpl>(null)
@@ -111,10 +117,13 @@ export function CameraRig(props: Props) {
   const transition = useRef<Transition | null>(null)
   const first = useRef(true)
   const lastZoom = useRef(zoomCommand.nonce)
+  const lastRecall = useRef(recall?.nonce)
   const latest = useRef(props)
   latest.current = props
   const aspect = width / Math.max(1, height)
-  const usableAspect = Math.max(0.1, (width - props.insetRight) / Math.max(1, height))
+  const usable = viewportSpace(width, height, props.insetRight, props.compactChrome)
+  const usableAspect = Math.max(0.1, usable.width / usable.height)
+  const verticalScale = Math.max(1, height / usable.height)
   const span = Math.max(props.widthM, props.depthM, props.totalHeightM, (props.bounds?.maxX ?? 0) - (props.bounds?.minX ?? 0), (props.bounds?.maxZ ?? 0) - (props.bounds?.minZ ?? 0))
 
   useLayoutEffect(() => () => {
@@ -149,8 +158,36 @@ export function CameraRig(props: Props) {
     }
   }, [camera])
 
-  const frame = useRef(usableAspect)
-  frame.current = usableAspect
+  const frame = useRef({ aspect: usableAspect, verticalScale })
+  frame.current = { aspect: usableAspect, verticalScale }
+  const fittedAspect = useRef(usableAspect)
+  const resizeScale = useRef(1)
+  useLayoutEffect(() => {
+    const orbit = controls.current
+    if (!orbit || first.current || !enabled) return
+    const nextScale = Math.max(1, fittedAspect.current / usableAspect)
+    const factor = nextScale / resizeScale.current
+    resizeScale.current = nextScale
+    if (Math.abs(factor - 1) < 0.002) return
+    const lens = get().camera as Lens
+    const scale = (pose: Pose) => {
+      pose.offset.multiplyScalar(factor)
+      pose.halfHeight *= factor
+    }
+    const pose = { target: orbit.target.clone(), offset: lens.position.clone().sub(orbit.target), halfHeight: spanAtTarget(lens, orbit.target) }
+    if (transition.current) {
+      scale(transition.current.from)
+      scale(transition.current.to)
+    }
+    scale(pose)
+    applyPose(lens, orbit, pose)
+    invalidate()
+  }, [usableAspect, enabled, get, invalidate])
+
+  const reframe = () => {
+    fittedAspect.current = frame.current.aspect
+    resizeScale.current = 1
+  }
   const go = (pose: Pose, immediate: boolean) => {
     const c = controls.current
     if (!c) return
@@ -174,7 +211,8 @@ export function CameraRig(props: Props) {
 
   useEffect(() => {
     const direction = new THREE.Vector3(...(orbitDirection ?? viewDirection(view, latest.current.productId))).normalize()
-    go(poseForBox(boxFor(true), direction, frame.current, framingScale), first.current || !animate)
+    reframe()
+    go(poseForBox(boxFor(true), direction, frame.current.aspect, framingScale * frame.current.verticalScale), first.current || !animate)
     first.current = false
     // A geometry edit and a projection-only switch preserve the current orbit pose.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -192,10 +230,37 @@ export function CameraRig(props: Props) {
       go({ target: c.target.clone(), offset: offset.multiplyScalar(factor), halfHeight: spanAtTarget(lens, c.target) * factor }, !animate)
     } else {
       const box = zoomCommand.kind === 'focus' ? selectedBounds(get().scene, latest.current.selection) : boxFor(zoomCommand.kind === 'fit')
-      if (!box.isEmpty()) go(poseForBox(box, direction, frame.current), !animate)
+      if (!box.isEmpty()) {
+        reframe()
+        go(poseForBox(box, direction, frame.current.aspect, frame.current.verticalScale), !animate)
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoomCommand])
+
+  useEffect(() => {
+    if (!enabled) return
+    return registerCameraReader(() => {
+      const lens = get().camera as Lens
+      const centre = controls.current?.target
+      if (!centre) return null
+      return {
+        target: centre.toArray(), offset: lens.position.clone().sub(centre).toArray(),
+        halfHeight: spanAtTarget(lens, centre),
+        projection: isOrtho(lens) ? 'orthographic' : 'perspective',
+      }
+    })
+  }, [enabled, get])
+
+  useEffect(() => {
+    if (!enabled || !recall || lastRecall.current === recall.nonce) return
+    lastRecall.current = recall.nonce
+    const { target, offset, halfHeight } = recall.pose
+    reframe()
+    go({ target: new THREE.Vector3(...target), offset: new THREE.Vector3(...offset), halfHeight }, !animate)
+    // The desired camera changes only when the user recalls a saved view.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, recall])
 
   useFrame((_, dt) => {
     const g = transition.current
@@ -231,9 +296,12 @@ export function CameraRig(props: Props) {
     minZoom={1 / Math.max(20, span * 4)}
     maxZoom={25}
     maxPolarAngle={Math.PI / 2}
-    autoRotate={autoRotate}
-    autoRotateSpeed={0.7}
-    onStart={() => { transition.current = null }}
+    autoRotate={autoRotate || props.turntable}
+    autoRotateSpeed={props.turntable ? rotationSpeed : 0.7}
+    onStart={() => {
+      transition.current = null
+      if (props.turntable) useViewerStore.getState().setTurntable(false)
+    }}
     onChange={() => { if (controls.current) target.current.copy(controls.current.target) }}
   />
 }

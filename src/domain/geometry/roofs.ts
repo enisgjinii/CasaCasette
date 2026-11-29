@@ -52,6 +52,12 @@ export function frontRoofOverhang(cfg: CabinConfiguration): number {
     : cfg.roof.overhangM
 }
 
+/** A side porch shares the cabin's rectangular, front-to-back roof plane. */
+export function leftPorchWidth(cfg: CabinConfiguration): number {
+  return !cfg.footprint && !cfg.flatCeiling && cfg.roof.type === 'mono' &&
+    (cfg.roof.highSide === 'front' || cfg.roof.highSide === 'back') ? cfg.leftPorchM ?? 0 : 0
+}
+
 /**
  * A rectangular gable only extends at the front. At the back the roof stops just past the wall,
  * far enough to cover protruding log ends, and never further than the side overhang.
@@ -127,13 +133,14 @@ export function buildRoofSlabs(cfg: CabinConfiguration): RoofSlab[] {
   const h = (x: number, z: number) => roofHeightAt(cfg, x, z)
 
   if (cfg.roof.type === 'mono') {
+    const left = -xe - leftPorchWidth(cfg)
     return [
       {
         corners: [
-          [-xe, h(-xe, -zBack), -zBack],
+          [left, h(left, -zBack), -zBack],
           [xe, h(xe, -zBack), -zBack],
           [xe, h(xe, zFront), zFront],
-          [-xe, h(-xe, zFront), zFront],
+          [left, h(left, zFront), zFront],
         ],
         thicknessM: t,
       },
@@ -161,7 +168,7 @@ export function roofSurfaceArea(cfg: CabinConfiguration): number {
   const o = cfg.roof.overhangM
   const footprint = cabinFootprint(cfg)
   if (footprint) return offsetArea(footprint.polygon, footprintOverhang(cfg, footprint)) / Math.cos(cfg.roof.pitchDeg * DEG)
-  return ((W + 2 * o) * (D + rearRoofOverhang(cfg) + frontRoofOverhang(cfg))) / Math.cos(cfg.roof.pitchDeg * DEG)
+  return ((W + leftPorchWidth(cfg) + 2 * o) * (D + rearRoofOverhang(cfg) + frontRoofOverhang(cfg))) / Math.cos(cfg.roof.pitchDeg * DEG)
 }
 
 /** Vertical rise of the roof above the eave line. */
@@ -187,5 +194,5 @@ export function gutterLength(cfg: CabinConfiguration): number {
     return footprint.edges.filter((e) => Math.round(e.normal.x) === low[0] && Math.round(e.normal.z) === low[1]).reduce((s, e) => s + e.lengthM + 2 * footprintOverhang(cfg, footprint), 0)
   }
   if (cfg.roof.type === 'gable') return 2 * (D + rearRoofOverhang(cfg) + frontRoofOverhang(cfg))
-  return cfg.roof.highSide === 'left' || cfg.roof.highSide === 'right' ? D + rearRoofOverhang(cfg) + frontRoofOverhang(cfg) : W + 2 * o
+  return cfg.roof.highSide === 'left' || cfg.roof.highSide === 'right' ? D + rearRoofOverhang(cfg) + frontRoofOverhang(cfg) : W + leftPorchWidth(cfg) + 2 * o
 }

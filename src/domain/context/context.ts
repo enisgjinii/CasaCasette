@@ -8,6 +8,7 @@ import { extensionPlanBounds, EXTENSION_ROOF_OVERHANG_M } from '@/domain/geometr
 import { roofHeightAt, wallThicknessM, wallToPlan } from '@/domain/geometry/walls'
 import assets from '@/data/contextAssets.json'
 import catalog from '@/data/officialCatalog.json'
+import { normalizeHeading, rotatedFootprint } from '@/domain/geometry/rotation'
 
 export const CONTEXT_ASSETS = assets
 export type ContextAssetId = keyof typeof assets
@@ -17,7 +18,7 @@ export interface ContextInstance {
   asset: ContextAssetId
   x: number
   z: number
-  facing: 0 | 90 | 180 | 270
+  facing: number
   surface: 'ground' | 'floor'
   hidden?: boolean
 }
@@ -74,15 +75,15 @@ const HALL_DEPTH = 0.85
 const STAGING_GAP = 0.42
 const VEHICLE_MARGIN = 0.1
 
-function place(asset: ContextAssetId, x: number, z: number, facing: 0 | 90 | 180 | 270, surface: ContextPlacement['surface']): ContextPlacement {
+function place(asset: ContextAssetId, x: number, z: number, facing: number, surface: ContextPlacement['surface']): ContextPlacement {
   const { bounds, rotationDeg, scale } = assets[asset]
   const rotation = facing + rotationDeg
   const width = (bounds.max[0]! - bounds.min[0]!) * scale
   const depth = (bounds.max[2]! - bounds.min[2]!) * scale
-  const sideways = rotation % 180 !== 0
+  const [sizeX, sizeZ] = rotatedFootprint(width, depth, rotation)
   return {
     id: asset, asset, x, z, surface, rotationY: rotation * Math.PI / 180,
-    sizeX: sideways ? depth : width, sizeZ: sideways ? width : depth,
+    sizeX, sizeZ,
     height: (bounds.max[1]! - bounds.min[1]!) * scale,
   }
 }
@@ -322,13 +323,13 @@ export function contextInstances(config: CabinConfiguration): ContextInstance[] 
     counts.set(item.asset, n + 1)
     const turn = Math.round(item.rotationY * 180 / Math.PI) - assets[item.asset].rotationDeg
     return { id: `default:${item.asset}:${n}`, asset: item.asset, x: item.x, z: item.z, surface: item.surface,
-      facing: (((turn % 360) + 360) % 360) as ContextInstance['facing'] }
+      facing: normalizeHeading(turn) }
   })
 }
 
 function customPlacement(config: CabinConfiguration, instance: ContextInstance, placed: ContextPlacement[]) {
   const { asset, x, z, facing, surface, id } = instance
-  if (![x, z].every((v) => Number.isFinite(v) && Math.abs(v) <= 15)) return null
+  if (!Number.isFinite(facing) || ![x, z].every((v) => Number.isFinite(v) && Math.abs(v) <= 15)) return null
   const item = { ...place(asset, x, z, facing, surface), id }
   const rect = itemRect(item, 0.025)
   if (placed.some((p) => p.surface === surface && overlaps(itemRect(p), rect))) return null

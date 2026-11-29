@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { FLOOR_DECK_FALLBACK } from './constants'
 import type { CabinConfiguration, WallId } from '@/domain/cabin/types'
 import { OPENING_WALL_IDS, WALL_IDS } from '@/domain/cabin/types'
-import { buildRoofSlabs } from '@/domain/geometry/roofs'
+import { buildRoofSlabs, leftPorchWidth } from '@/domain/geometry/roofs'
 import { buildWallModel, type WallSegment } from '@/domain/geometry/wallModel'
 import { cabinFootprint, wallSegments } from '@/domain/footprint/segments'
 import { wallFrame, roofHeightAt, wallThicknessM } from '@/domain/geometry/walls'
@@ -21,6 +21,7 @@ import { OpeningMesh } from './OpeningMesh'
 import { ExtensionModel } from './ExtensionModel'
 import { timberWallMaterial, endGrainMaterial, floorMaterial, roofEdgeMaterial, roofMaterial, wallMaterial } from './materials'
 import type { Selection } from '@/store/projectStore'
+import type { Props as SceneProps } from './sceneProps'
 
 interface Props {
   config: CabinConfiguration
@@ -32,6 +33,7 @@ interface Props {
   interactive: boolean
   onSelect(selection: Selection): void
   onMoveOpening?(id: string, offsetM: number, sillHeightM?: number): void
+  hiddenLayers?: SceneProps['hiddenLayers']
 }
 
 /** Width of the short wall returns either side of an open front (m). */
@@ -44,7 +46,7 @@ function useDisposable<T extends { dispose(): void }>(make: () => T, deps: unkno
   return value
 }
 
-function Wall({ config, wall, segment, validation, selection, interactive, onSelect, onMoveOpening }: Omit<Props, 'showRoof'> & { wall: WallId; segment?: WallSegment }) {
+function Wall({ config, wall, segment, validation, selection, interactive, onSelect, onMoveOpening, hiddenLayers }: Omit<Props, 'showRoof'> & { wall: WallId; segment?: WallSegment }) {
   const [hover, setHover] = useState(false)
   const owner = segment ? segment.wall : wall
   const wallOpeningsKey = JSON.stringify(config.openings.filter((o) => o.wall === owner))
@@ -74,7 +76,7 @@ function Wall({ config, wall, segment, validation, selection, interactive, onSel
 
   return (
     <group position={frame.origin} rotation={[0, frame.rotationY, 0]}>
-      <group userData={assemblyPart(1, (OPENING_WALL_IDS as readonly string[]).indexOf(wall), [0, 2.6, 1.6])}>
+      {!hiddenLayers?.walls && <group userData={assemblyPart(1, (OPENING_WALL_IDS as readonly string[]).indexOf(wall), [0, 2.6, 1.6])}>
       <mesh
         geometry={geometry}
         userData={owner ? { selection: { kind: 'wall', wall: owner } } : undefined}
@@ -107,13 +109,14 @@ function Wall({ config, wall, segment, validation, selection, interactive, onSel
             : undefined
         }
       />
-      </group>
-      {model.holes.map((hole) => {
+      </group>}
+      {!hiddenLayers?.openings && model.holes.map((hole) => {
         const opening = config.openings.find((o) => o.id === hole.id)
         if (!opening) return null
         return (
           <group key={hole.id} userData={{ ...assemblyPart(2, (OPENING_WALL_IDS as readonly string[]).indexOf(wall), [0, 0.5, 2.2]), selection: { kind: 'opening', id: hole.id } }}>
           <OpeningMesh
+            projectId={config.id}
             opening={opening}
             hole={hole}
             thicknessM={model.thicknessM}
@@ -145,7 +148,8 @@ function CornerFloor({ footprint, thicknessM, tone }: { footprint: Footprint; th
 
 function Roof({ config }: { config: CabinConfiguration }) {
   const { dimensions, roof } = config
-  const slabs = useMemo(() => buildRoofSlabs(config), [dimensions, roof, config.footprint]) // eslint-disable-line react-hooks/exhaustive-deps
+  const porchWidth = leftPorchWidth(config)
+  const slabs = useMemo(() => buildRoofSlabs(config), [dimensions, roof, config.footprint, porchWidth]) // eslint-disable-line react-hooks/exhaustive-deps
   const geometries = useMemo(() => slabs.map(buildSlabGeometry), [slabs])
   useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries])
   const materials = useMemo(() => [roofMaterial(roof.covering), roofEdgeMaterial()], [roof.covering])
@@ -164,9 +168,9 @@ function Roof({ config }: { config: CabinConfiguration }) {
   )
 }
 
-export function CabinModel({ config, validation, selection, showRoof, showBase = true, cutaway = false, interactive, onSelect, onMoveOpening }: Props) {
+export function CabinModel({ config, validation, selection, showRoof, showBase = true, cutaway = false, interactive, onSelect, onMoveOpening, hiddenLayers }: Props) {
   if (config.carport) return <>
-    <ShelterFrame config={config} />
+    {!hiddenLayers?.structure && <group userData={assemblyPart(1, 0, [0, 0, 0])}><ShelterFrame config={config} /></group>}
     {showRoof && <Roof config={config} />}
   </>
   const { widthM: W, depthM: D } = config.dimensions
@@ -186,12 +190,12 @@ export function CabinModel({ config, validation, selection, showRoof, showBase =
       </group>
       {!cutaway && (footprint
         ? wallSegments(config).map((segment) => (
-          <Wall key={segment.key} wall={segment.wall ?? 'front'} segment={segment} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
+          <Wall key={segment.key} wall={segment.wall ?? 'front'} segment={segment} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} hiddenLayers={hiddenLayers} />
         ))
         : WALL_IDS.filter((wall) => !(config.openFront && wall === 'front')).map((wall) => (
-          <Wall key={wall} wall={wall} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
+          <Wall key={wall} wall={wall} config={config} validation={validation} selection={selection} interactive={interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} hiddenLayers={hiddenLayers} />
         )))}
-      {!cutaway && !footprint && config.openFront && [-1, 1].map((side) => {
+      {!hiddenLayers?.walls && !cutaway && !footprint && config.openFront && [-1, 1].map((side) => {
         const height = roofHeightAt(config, 0, D / 2)
         const t = wallThicknessM(config)
         return <mesh key={side} position={[side * (W / 2 - OPEN_FRONT_RETURN_M / 2), height / 2, D / 2 - t / 2]} material={timberWallMaterial(config.finishes.woodTone, 'none')} castShadow receiveShadow>
@@ -199,17 +203,20 @@ export function CabinModel({ config, validation, selection, showRoof, showBase =
         </mesh>
       })}
       {!footprint && config.openFront && !config.productId && <Firewood config={config} />}
-      {!cutaway && !footprint && config.cornerJoint === 'flush' && <group userData={assemblyPart(1, WALL_IDS.length, [0, 3.5, 0])}><CornerPosts config={config} /></group>}
-      {config.extension && !footprint && <group userData={{ ...assemblyPart(3, 10, [0, 2.4, 1]), selection: { kind: 'extension' } }}><ExtensionModel config={config} extension={config.extension} /></group>}
-      {annex && <group position={[annex.x, 0, 0]}>
-        <ShelterFrame config={annex.bay} attached />
+      {!hiddenLayers?.walls && !cutaway && !footprint && config.cornerJoint === 'flush' && <group userData={assemblyPart(1, WALL_IDS.length, [0, 3.5, 0])}><CornerPosts config={config} /></group>}
+      {!hiddenLayers?.extension && config.extension && !footprint && <group userData={{ ...assemblyPart(4, 0, [0, 1.2, 0.65]), selection: { kind: 'extension' } }}><ExtensionModel config={config} extension={config.extension} /></group>}
+      {!hiddenLayers?.structure && leftPorchWidth(config) > 0 && <group userData={assemblyPart(3, 0, [0, 2.4, 0])}>
+        <ShelterFrame config={config} porch />
+      </group>}
+      {!hiddenLayers?.extension && annex && <group position={[annex.x, 0, 0]}>
+        {!hiddenLayers?.structure && <group userData={assemblyPart(1, 5, [0, 0, 0])}><ShelterFrame config={annex.bay} attached /></group>}
         {showRoof && <Roof config={annex.bay} />}
       </group>}
       {showRoof && (
         <>
           <Roof config={config} />
           <group userData={assemblyPart(3, 9, [0, 2.4, 0])}><RoofTrim config={config} /></group>
-          {!footprint && <group userData={assemblyPart(3, 0, [0, 2.4, 0])}><Purlins config={config} /></group>}
+          {!hiddenLayers?.structure && !footprint && <group userData={assemblyPart(3, 0, [0, 2.4, 0])}><Purlins config={config} /></group>}
         </>
       )}
     </group>

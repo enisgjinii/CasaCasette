@@ -1,14 +1,11 @@
 import { useThree } from '@react-three/fiber'
 import { gsap } from 'gsap'
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect } from 'react'
 import * as THREE from 'three'
-import { ASSEMBLY_STAGES, type AssemblyPart } from './assembly'
+import type { AssemblyPart } from './assembly'
 
 /** Visual height of one timber course while the walls rise. Presentation only. */
 const COURSE_M = 0.12
-/** How far round the cabin the camera travels while it is built, in radians. */
-const SWEEP_RAD = 0.85
-const UP = new THREE.Vector3(0, 1, 0)
 const GLOW = '#9dc63b'
 
 interface Tagged { object: THREE.Object3D; part: AssemblyPart }
@@ -93,69 +90,64 @@ function effects(box: THREE.Box3) {
 
 /**
  * Presentation-only build-up: the site is drawn, the floor unrolls, walls rise course by course,
- * joinery swings in and the roof lands while the camera sweeps round.
+ * joinery swings in and the roof lands while the user controls the camera.
  * Only wrapper transforms, visibility and a temporary clipping plane change; geometry is untouched.
  */
-export function AssemblyRig({ replay, onStage }: { replay: number; onStage?(stage: number): void }) {
+export function AssemblyRig({ onTimeline }: { onTimeline(timeline: gsap.core.Timeline | null): void }) {
   const scene = useThree((s) => s.scene)
   const gl = useThree((s) => s.gl)
-  const get = useThree((s) => s.get)
   const invalidate = useThree((s) => s.invalidate)
-  const notify = useRef(onStage)
-  useEffect(() => { notify.current = onStage }, [onStage])
 
   useLayoutEffect(() => {
     const parts: Tagged[] = []
-    scene.traverse((object) => {
+    scene.traverseVisible((object) => {
       const part = object.userData.assemble as AssemblyPart | undefined
-      if (part) parts.push({ object, part })
+      if (part && object.children.length > 0) parts.push({ object, part })
     })
     const stageOf = (stage: number) => parts.filter((p) => p.part.stage === stage).sort((a, b) => a.part.order - b.part.order)
-    const [floor, walls, openings, roof] = [stageOf(0), stageOf(1), stageOf(2), stageOf(3)]
+    const [floor, walls, openings, roof, extension, context] = [stageOf(0), stageOf(1), stageOf(2), stageOf(3), stageOf(4), stageOf(5)]
     if (!parts.length) return
 
     scene.updateMatrixWorld(true)
     const box = new THREE.Box3()
     walls.forEach(({ object }) => box.expandByObject(object))
-    if (box.isEmpty()) floor.forEach(({ object }) => box.expandByObject(object))
+    if (box.isEmpty()) parts.forEach(({ object }) => box.expandByObject(object))
     const fx = effects(box)
     scene.add(...fx.objects)
 
     // Walls are revealed by a rising plane. Their materials are shared, so everything is restored afterwards.
     const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0)
-    const clipped = new Set<THREE.Material>()
+    const clipped = new Map<THREE.Material, Pick<THREE.Material, 'clippingPlanes' | 'clipShadows'>>()
     walls.forEach(({ object }) => object.traverse((child) => {
-      if (child instanceof THREE.Mesh) ([] as THREE.Material[]).concat(child.material).forEach((m) => clipped.add(m))
+      if (child instanceof THREE.Mesh) ([] as THREE.Material[]).concat(child.material).forEach((material) => {
+        if (!clipped.has(material)) clipped.set(material, { clippingPlanes: material.clippingPlanes, clipShadows: material.clipShadows })
+      })
     }))
     const clipping = gl.localClippingEnabled
     gl.localClippingEnabled = true
-    const unclip = () => clipped.forEach((m) => { m.clippingPlanes = null; m.clipShadows = false })
-    clipped.forEach((m) => { m.clippingPlanes = [plane]; m.clipShadows = true })
-
-    // Camera sweep, applied as increments so it ends exactly on the pose the view had chosen.
-    const sweep = { left: 0 }
-    let applied = 0
-    const orbit = () => {
-      const { camera, controls } = get()
-      const target = (controls as unknown as { target?: THREE.Vector3 } | null)?.target
-      if (!target || sweep.left === applied) return
-      camera.position.sub(target).applyAxisAngle(UP, sweep.left - applied).add(target)
-      camera.lookAt(target)
-      applied = sweep.left
+    // Materials are shared with the roof and joinery, so the clip exists only while the walls are rising.
+    let clipOn = false
+    const setClip = (on: boolean) => {
+      if (on === clipOn) return
+      clipOn = on
+      clipped.forEach((original, material) => {
+        if (on) { material.clippingPlanes = [...(original.clippingPlanes ?? []), plane]; material.clipShadows = true }
+        else Object.assign(material, original)
+        material.needsUpdate = true
+      })
     }
+    setClip(walls.length > 0)
 
-    const hide = ({ object }: Tagged) => { object.visible = false }
-    parts.forEach(hide)
+    const originalTransforms = parts.map(({ object }) => ({ object, position: object.position.clone(), quaternion: object.quaternion.clone(), scale: object.scale.clone() }))
+    parts.forEach(({ object }) => { object.visible = false })
     scene.userData.assembling = true
     const timeline = gsap.timeline({
-      delay: 0.35,
-      onUpdate: () => { orbit(); invalidate() },
-      onComplete: () => { unclip(); scene.userData.assembling = false; invalidate() },
+      paused: true, onUpdate: invalidate,
     })
     const show = (object: THREE.Object3D, at: number) => timeline.set(object, { visible: true }, at)
 
     // 1. Draw the site, then unroll the floor outwards.
-    timeline.call(() => notify.current?.(0), [], 0)
+    timeline.addLabel('base', 0)
     const drawn = { points: 0 }
     fx.outline.geometry.setDrawRange(0, 0)
     ;(fx.outline.material as THREE.LineBasicMaterial).opacity = 1
@@ -175,13 +167,14 @@ export function AssemblyRig({ replay, onStage }: { replay: number; onStage?(stag
     const wallsAt = 1.35
     const top = box.isEmpty() ? 2.5 : box.max.y + 0.05
     const courses = Math.max(1, Math.ceil(top / COURSE_M))
-    const wallsFor = 2.4
-    timeline.call(() => notify.current?.(1), [], wallsAt)
+    const wallsFor = walls.length ? 2.4 : 0
+    if (walls.length) timeline.addLabel('walls', wallsAt)
     walls.forEach(({ object }) => show(object, wallsAt))
     const level = { y: 0 }
-    timeline.to(level, {
+    if (walls.length) timeline.to(level, {
       y: courses, duration: wallsFor, ease: 'sine.inOut',
       onUpdate: () => {
+        setClip(level.y < courses)
         const whole = Math.floor(level.y)
         // Each course snaps up quickly, then rests, so the stacking is readable.
         const y = Math.min(top, (whole + Math.min(1, (level.y - whole) * 2.2)) * COURSE_M)
@@ -193,7 +186,7 @@ export function AssemblyRig({ replay, onStage }: { replay: number; onStage?(stag
 
     // 3. Doors and windows swing in from outside and click into their openings.
     let at = wallsAt + wallsFor * 0.82
-    timeline.call(() => notify.current?.(2), [], at)
+    if (openings.length) timeline.addLabel('openings', at)
     openings.forEach(({ object, part }) => {
       const [x, y, z] = part.from
       show(object, at)
@@ -204,7 +197,7 @@ export function AssemblyRig({ replay, onStage }: { replay: number; onStage?(stag
     at += openings.length ? 0.55 : 0
 
     // 4. The roof comes down, lands with weight and settles.
-    timeline.call(() => notify.current?.(3), [], at)
+    if (roof.length) timeline.addLabel('roof', at)
     roof.forEach(({ object, part }, i) => {
       const start = at + i * 0.14
       const [x, y, z] = part.from
@@ -213,29 +206,40 @@ export function AssemblyRig({ replay, onStage }: { replay: number; onStage?(stag
       timeline.to(object.position, { y: 0.07, duration: 0.14, ease: 'power2.out' }, start + 0.75)
       timeline.to(object.position, { y: 0, duration: 0.35, ease: 'bounce.out' }, start + 0.89)
     })
-    dust(fx.roofDust, at + 0.75)
-    const end = at + Math.max(0, roof.length - 1) * 0.14 + 1.3
-    timeline.call(() => notify.current?.(ASSEMBLY_STAGES), [], end)
-    timeline.fromTo(sweep, { left: -SWEEP_RAD }, { left: 0, duration: end, ease: 'power2.inOut', immediateRender: false }, 0)
+    if (roof.length) dust(fx.roofDust, at + 0.75)
+    at = timeline.duration()
+    if (extension.length) timeline.addLabel('extension', at)
+    extension.forEach(({ object, part }) => {
+      const [x, y, z] = part.from
+      show(object, at)
+      timeline.fromTo(object.position, { x, y, z }, { x: 0, y: 0, z: 0, duration: 0.7, ease: 'power2.out', immediateRender: false }, at)
+    })
+    if (context.length) {
+      const finish = timeline.duration()
+      timeline.addLabel('context', finish)
+      context.forEach(({ object }) => show(object, finish))
+      timeline.to({}, { duration: 0.35 }, finish)
+    }
+    onTimeline(timeline)
+    timeline.play()
     invalidate()
 
     return () => {
       timeline.kill()
-      sweep.left = 0
-      orbit()
-      unclip()
+      onTimeline(null)
+      clipped.forEach((original, material) => { Object.assign(material, original) })
       gl.localClippingEnabled = clipping
       fx.dispose()
       scene.userData.assembling = false
-      parts.forEach(({ object }) => {
+      originalTransforms.forEach(({ object, position, quaternion, scale }) => {
         object.visible = true
-        object.position.set(0, 0, 0)
-        object.rotation.set(0, 0, 0)
-        object.scale.set(1, 1, 1)
+        object.position.copy(position)
+        object.quaternion.copy(quaternion)
+        object.scale.copy(scale)
       })
       invalidate()
     }
-  }, [scene, gl, get, invalidate, replay])
+  }, [scene, gl, invalidate, onTimeline])
 
   return null
 }

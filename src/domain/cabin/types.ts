@@ -180,7 +180,7 @@ export interface FurnitureItem {
   /** Centre of the footprint, plan metres from the floor centre. */
   xM: number
   zM: number
-  rotation: 0 | 90 | 180 | 270
+  rotation: number
 }
 
 export interface Staircase {
@@ -248,6 +248,8 @@ export interface CabinConfiguration {
   /** Freestanding timber shelter with no walls or deck. */
   carport?: { postSizeM: number }
   caravanBay?: { widthM: number }
+  /** Width of an open left-side porch carried by the main roof. */
+  leftPorchM?: number
   bareFloor?: boolean
   contextObjects?: ContextInstance[]
   /** The front side has no wall, only narrow corner returns (woodsheds). */

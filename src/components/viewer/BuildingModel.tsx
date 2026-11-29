@@ -44,7 +44,7 @@ function ExplodedGroup({ baseY, offsetY, children }: { baseY: number; offsetY: n
   return <group ref={ref} position={[0, baseY, 0]}>{children}</group>
 }
 
-export function BuildingModel({ exploded = false, isolatedFloorId, cutaway, config, selection = null, showRoof = true, interactive = true, onSelect = () => undefined, onMoveOpening }: Props) {
+export function BuildingModel({ explosion = 0, isolatedFloorId, cutaway, config, hiddenLayers, selection = null, showRoof = true, interactive = true, onSelect = () => undefined, onMoveOpening }: Props) {
   const activeId = levelsOf(config).activeFloorId
   const stairs = (levelsOf(config).stairs ?? []).map((stair) => ({ stair, geometry: stairGeometry(config, stair) }))
   const finishMaterials = useMemo(() => ({ tile: new MeshStandardMaterial({ color: '#d8d6cf', roughness: 0.45 }), concrete: new MeshStandardMaterial({ color: '#aaa9a3', roughness: 0.95 }), steel: new MeshStandardMaterial({ color: '#67717a', roughness: 0.3, metalness: 0.8 }) }), [])
@@ -53,18 +53,18 @@ export function BuildingModel({ exploded = false, isolatedFloorId, cutaway, conf
     if ((!floor.visible && floor.id !== isolatedFloorId) || (isolatedFloorId && floor.id !== isolatedFloorId)) return null
     const local = floorConfig(config, floor, topmost)
     const active = floor.id === activeId
-    return <ExplodedGroup key={floor.id} baseY={elevationM} offsetY={exploded ? index * EXPLODE_GAP_M : 0}>
-      {index > 0 && slabRects(floor,
+    return <ExplodedGroup key={floor.id} baseY={elevationM} offsetY={explosion / 100 * index * EXPLODE_GAP_M}>
+      {!hiddenLayers?.floor && index > 0 && slabRects(floor,
         stairs.filter(({ stair, geometry }) => stair.toFloorId === floor.id && !geometry.errors.length).map(({ geometry }) => geometry.opening)).map((r, i) =>
         <mesh key={i} position={[(r.x0 + r.x1) / 2, -floor.slabThicknessM / 2, (r.z0 + r.z1) / 2]} material={floorMaterial(floor.finishes.woodTone)} receiveShadow castShadow>
           <boxGeometry args={[r.x1 - r.x0, floor.slabThicknessM, r.z1 - r.z0]} />
         </mesh>)}
-      {(floor.rooms ?? []).filter((r) => r.material !== 'wood').flatMap((room) =>
+      {!hiddenLayers?.floor && (floor.rooms ?? []).filter((r) => r.material !== 'wood').flatMap((room) =>
         cutSlab(room, stairs.filter(({ stair, geometry }) => stair.toFloorId === floor.id && !geometry.errors.length).map(({ geometry }) => geometry.opening)).map((r, i) =>
           <mesh key={`${room.id}:${i}`} position={[(r.x0 + r.x1) / 2, 0.003, (r.z0 + r.z1) / 2]} material={finishMaterials[room.material === 'tile' ? 'tile' : 'concrete']} receiveShadow>
             <boxGeometry args={[r.x1 - r.x0, 0.006, r.z1 - r.z0]} />
           </mesh>))}
-      {(floor.partitions ?? []).map((p) => {
+      {!hiddenLayers?.interior && (floor.partitions ?? []).map((p) => {
         const alongZ = p.axis === 'x'
         const span = (alongZ ? floor.dimensions.depthM : floor.dimensions.widthM) - 2 * floor.wallThicknessMm / 1000
         const height = floor.dimensions.wallHeightM
@@ -82,7 +82,7 @@ export function BuildingModel({ exploded = false, isolatedFloorId, cutaway, conf
           </mesh>)}
         </group>
       })}
-      {(floor.walls ?? []).map((w) => {
+      {!hiddenLayers?.interior && (floor.walls ?? []).map((w) => {
         const horizontal = wallHorizontal(w)
         const origin = wallOrigin(w)
         const at = (a: number, b: number) => (a + b) / 2
@@ -97,7 +97,7 @@ export function BuildingModel({ exploded = false, isolatedFloorId, cutaway, conf
           })}
         </group>
       })}
-      {(floor.furniture ?? []).map((item) => {
+      {!hiddenLayers?.furniture && (floor.furniture ?? []).map((item) => {
         const def = furnitureDefinition(item.kind)
         if (!def) return null
         const Fixture = item.kind === 'toilet' ? Toilet : item.kind === 'sink' ? Washbasin : null
@@ -110,7 +110,7 @@ export function BuildingModel({ exploded = false, isolatedFloorId, cutaway, conf
             </mesh>} />}
         </FurnitureTransform>
       })}
-      {stairs.filter(({ stair, geometry }) => stair.fromFloorId === floor.id && !geometry.errors.length).map(({ stair, geometry }) =>
+      {!hiddenLayers?.interior && stairs.filter(({ stair, geometry }) => stair.fromFloorId === floor.id && !geometry.errors.length).map(({ stair, geometry }) =>
         <group key={stair.id} userData={{ selection: { kind: 'stair', id: stair.id } }} onClick={active && interactive ? (e) => { e.stopPropagation(); onSelect({ kind: 'stair', id: stair.id }) } : undefined}>
           {geometry.boxes.map((b, i) => <group key={i}>
             <mesh position={[(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2]} material={stair.material === 'wood' ? floorMaterial(floor.finishes.woodTone) : finishMaterials.steel} castShadow receiveShadow>
@@ -121,8 +121,8 @@ export function BuildingModel({ exploded = false, isolatedFloorId, cutaway, conf
             </mesh>}
           </group>)}
         </group>)}
-      <CabinModel config={local} validation={validateConfiguration(local)} selection={active ? selection : null}
-        showRoof={topmost && showRoof && !cutaway} cutaway={cutaway} showBase={index === 0} interactive={active && interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
+      <CabinModel config={local} validation={validateConfiguration(local)} selection={active ? selection : null} hiddenLayers={hiddenLayers}
+        showRoof={topmost && showRoof && !cutaway} cutaway={cutaway} showBase={index === 0 && !hiddenLayers?.floor} interactive={active && interactive} onSelect={onSelect} onMoveOpening={onMoveOpening} />
     </ExplodedGroup>
   })}</>
 }

@@ -1,3 +1,4 @@
+import { yawOf } from './yaw'
 import { Edges, TransformControls } from '@react-three/drei'
 import { useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useRef, type ReactNode } from 'react'
@@ -16,6 +17,8 @@ export function FurnitureTransform({ item, definition, interactive, selected, se
   children: ReactNode
 }) {
   const tool = useViewerStore((state) => state.viewportTool)
+  const snap = useViewerStore((state) => Number(state.rotationSnap))
+  const grid = useViewerStore((state) => Number(state.translationSnap) / 100)
   const controls = useThree((state) => state.controls) as { enabled: boolean } | null
   const invalidate = useThree((state) => state.invalidate)
   const root = useRef<Group>(null!)
@@ -30,7 +33,7 @@ export function FurnitureTransform({ item, definition, interactive, selected, se
       if (!dragging.current || !root.current) return
       dragging.current = false
       root.current.position.set(item.xM, 0, item.zM)
-      root.current.rotation.y = angle
+      root.current.rotation.set(0, angle, 0)
       if (controls) controls.enabled = true
       invalidate()
     }
@@ -58,8 +61,8 @@ export function FurnitureTransform({ item, definition, interactive, selected, se
       showX={tool === 'move'}
       showY={tool === 'rotate'}
       showZ={tool === 'move'}
-      translationSnap={0.05}
-      rotationSnap={Math.PI / 2}
+      translationSnap={grid || null}
+      rotationSnap={snap * Math.PI / 180 || null}
       onMouseDown={() => { dragging.current = true }}
       onObjectChange={() => { if (root.current) root.current.position.y = 0 }}
       onMouseUp={() => {
@@ -68,13 +71,10 @@ export function FurnitureTransform({ item, definition, interactive, selected, se
         dragging.current = false
         const store = useProjectStore.getState()
         if (tool === 'move') store.moveFurniture(item.id, object.position.x, object.position.z, true)
-        else {
-          const turn = ((Math.round(-object.rotation.y / (Math.PI / 2)) % 4) + 4) % 4
-          store.rotateFurniture(item.id, ([0, 90, 180, 270] as const)[turn]!)
-        }
+        else store.rotateFurniture(item.id, -yawOf(object) * 180 / Math.PI)
         // Reset the preview even when the allowed transform resolves to the previous position.
         object.position.set(item.xM, 0, item.zM)
-        object.rotation.y = angle
+        object.rotation.set(0, angle, 0)
       }}
     />}
   </>

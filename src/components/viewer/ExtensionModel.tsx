@@ -4,6 +4,8 @@ import { EXTENSION_ROOF_OVERHANG_M } from '@/domain/geometry/extension'
 import { LeanToRoof } from './LeanToRoof'
 import { LogRailing } from './LogRailing'
 import { beamMaterial, timberWallMaterial, floorMaterial, roofEdgeMaterial, roofMaterial } from './materials'
+import { deckPieces } from './deckGeometry'
+import { GROUND_Y } from './Ground'
 
 interface Props {
   config: CabinConfiguration
@@ -16,7 +18,6 @@ const BALUSTER = 0.026
 const RAIL = 0.05
 const ROOF_T = 0.06
 const ROOF_OVERHANG = EXTENSION_ROOF_OVERHANG_M
-const WALL_TUCK = 0.08
 
 /**
  * Procedural exterior extension: deck with rim joists, posts and rafters, a lean-to / flat cover,
@@ -33,9 +34,7 @@ export function ExtensionModel({ config, extension: ext }: Props) {
   const cx = (u0 + u1) / 2
 
   const deckTop = ext.deckElevationM + ext.deckThicknessM
-  const deckZ0 = -WALL_TUCK
-  const deckDepth = ext.depthM + WALL_TUCK
-  const deckCz = deckZ0 + deckDepth / 2
+  const { deck, rim } = deckPieces(ext, GROUND_Y)
   const covered = ext.covered
   const flat = ext.roofStyle === 'flat'
   const gable = ext.roofStyle === 'gable'
@@ -64,6 +63,9 @@ export function ExtensionModel({ config, extension: ext }: Props) {
   const gap = Math.min(Math.max(0, ext.railing.entryGapM), Math.max(0, inner1 - inner0 - 0.2))
   const gap0 = (inner0 + inner1) / 2 - gap / 2
   const gap1 = gap0 + gap
+  const frontRuns: [number, number][] = gap > 0.04 ? [[inner0, gap0], [gap1, inner1]] : [[inner0, inner1]]
+  // Side rails meet the rear face of the front rail, so their tops never overlap.
+  const sideEnd = frontZ - RAIL / 2
 
   const balustersX = (from: number, to: number, z: number, key: string) => {
     const len = to - from
@@ -83,8 +85,8 @@ export function ExtensionModel({ config, extension: ext }: Props) {
     const len = to - from
     if (len <= 0.05) return null
     const count = Math.max(1, Math.round(len / 0.14))
-    return Array.from({ length: count + 1 }, (_, i) => {
-      const z = from + (len * i) / count
+    return Array.from({ length: count }, (_, i) => {
+      const z = from + (len * (i + 0.5)) / count
       return (
         <mesh key={`${key}-b${i}`} position={[x, deckTop + RAIL + (ext.railing.heightM - RAIL) / 2, z]} material={beam} castShadow>
           <boxGeometry args={[BALUSTER, ext.railing.heightM - RAIL, BALUSTER]} />
@@ -96,29 +98,22 @@ export function ExtensionModel({ config, extension: ext }: Props) {
   return (
     <group position={frame.origin} rotation={[0, frame.rotationY, 0]}>
       {/* deck and rim */}
-      <mesh position={[cx, ext.deckElevationM + ext.deckThicknessM / 2, deckCz]} castShadow receiveShadow material={floorMaterial(wood)}>
-        <boxGeometry args={[ext.widthM, ext.deckThicknessM, deckDepth]} />
+      <mesh position={deck.position} castShadow receiveShadow material={floorMaterial(wood)}>
+        <boxGeometry args={deck.size} />
       </mesh>
-      {/* rim joist around the three exposed sides */}
-      <mesh position={[cx, deckTop - 0.09, ext.depthM - 0.03]} material={beam} castShadow>
-        <boxGeometry args={[ext.widthM, 0.18, 0.06]} />
-      </mesh>
-      <mesh position={[u0 + 0.03, deckTop - 0.09, deckCz]} material={beam} castShadow>
-        <boxGeometry args={[0.06, 0.18, deckDepth]} />
-      </mesh>
-      <mesh position={[u1 - 0.03, deckTop - 0.09, deckCz]} material={beam} castShadow>
-        <boxGeometry args={[0.06, 0.18, deckDepth]} />
-      </mesh>
-      {ext.deckElevationM > 0.04 && (
+      {rim.map(({ position, size }, index) => <mesh key={index} position={position} material={beam} castShadow receiveShadow>
+        <boxGeometry args={size} />
+      </mesh>)}
+      {ext.deckElevationM - GROUND_Y > 0.18 && (
         <>
           {([
-            [u0 + 0.1, deckZ0 + 0.1],
-            [u1 - 0.1, deckZ0 + 0.1],
+            [u0 + 0.1, 0.1],
+            [u1 - 0.1, 0.1],
             [u0 + 0.1, ext.depthM - 0.1],
             [u1 - 0.1, ext.depthM - 0.1],
           ] as const).map(([x, z], i) => (
-            <mesh key={`leg-${i}`} position={[x, ext.deckElevationM / 2, z]} material={beam} castShadow>
-              <boxGeometry args={[0.1, ext.deckElevationM + 0.02, 0.1]} />
+            <mesh key={`leg-${i}`} position={[x, (ext.deckElevationM + GROUND_Y) / 2, z]} material={beam} castShadow>
+              <boxGeometry args={[0.1, ext.deckElevationM - GROUND_Y, 0.1]} />
             </mesh>
           ))}
         </>
@@ -171,32 +166,29 @@ export function ExtensionModel({ config, extension: ext }: Props) {
               </mesh>
             ))}
 
-          {[
-            { from: inner0, to: gap > 0.04 ? gap0 : (inner0 + inner1) / 2, key: 'front-l' },
-            { from: gap > 0.04 ? gap1 : inner1, to: inner1, key: 'front-r' },
-          ].map((s) =>
-            s.to - s.from > 0.04 ? (
-              <group key={s.key}>
-                <mesh position={[(s.from + s.to) / 2, railTop, frontZ]} material={beam} castShadow>
-                  <boxGeometry args={[s.to - s.from, RAIL, RAIL]} />
+          {frontRuns.map(([from, to], index) =>
+            to - from > 0.04 ? (
+              <group key={`front-${index}`}>
+                <mesh position={[(from + to) / 2, railTop, frontZ]} material={beam} castShadow>
+                  <boxGeometry args={[to - from, RAIL, RAIL]} />
                 </mesh>
-                <mesh position={[(s.from + s.to) / 2, deckTop + RAIL, frontZ]} material={beam} castShadow>
-                  <boxGeometry args={[s.to - s.from, RAIL, RAIL]} />
+                <mesh position={[(from + to) / 2, deckTop + RAIL, frontZ]} material={beam} castShadow>
+                  <boxGeometry args={[to - from, RAIL, RAIL]} />
                 </mesh>
-                {balustersX(s.from, s.to, frontZ, s.key)}
+                {balustersX(from, to, frontZ, `front-${index}`)}
               </group>
             ) : null,
           )}
 
           {[u0 + INSET, u1 - INSET].map((x, i) => (
             <group key={`side-${i}`}>
-              <mesh position={[x, railTop, ext.depthM / 2 - INSET / 2]} material={beam} castShadow>
-                <boxGeometry args={[RAIL, RAIL, ext.depthM - INSET]} />
+              <mesh position={[x, railTop, sideEnd / 2]} material={beam} castShadow>
+                <boxGeometry args={[RAIL, RAIL, sideEnd]} />
               </mesh>
-              <mesh position={[x, deckTop + RAIL, ext.depthM / 2 - INSET / 2]} material={beam} castShadow>
-                <boxGeometry args={[RAIL, RAIL, ext.depthM - INSET]} />
+              <mesh position={[x, deckTop + RAIL, sideEnd / 2]} material={beam} castShadow>
+                <boxGeometry args={[RAIL, RAIL, sideEnd]} />
               </mesh>
-              {balustersZ(0, ext.depthM - INSET, x, `side-${i}`)}
+              {balustersZ(0, sideEnd, x, `side-${i}`)}
             </group>
           ))}
         </>

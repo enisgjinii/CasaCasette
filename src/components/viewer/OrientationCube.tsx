@@ -20,8 +20,9 @@ function chooseDirection(event: ThreeEvent<MouseEvent>): null {
 }
 
 export function OrientationCube({ insetRight }: { insetRight: number }) {
-  const narrow = useThree((state) => state.size.width < 1024)
-  return <GizmoHelper alignment="top-right" margin={[insetRight + 63, narrow ? 176 : 154]}>
+  const width = useThree((state) => state.size.width)
+  if (width < 640) return null
+  return <GizmoHelper alignment="top-right" margin={[insetRight + 63, width < 1024 ? 176 : 154]}>
     <GizmoViewcube
       faces={[t('cam.right'), t('cam.left'), t('arch.top'), '', t('cam.front'), t('cam.back')]}
       color="#f5f3e9"

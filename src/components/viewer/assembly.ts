@@ -1,6 +1,3 @@
-/** Build-up stages shown on the landing page: base, walls, openings, roof. */
-export const ASSEMBLY_STAGES = 4
-
 export interface AssemblyPart {
   stage: number
   order: number

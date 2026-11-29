@@ -1,4 +1,5 @@
-import { carportFrame, caravanShelter } from '@/domain/geometry/shelter'
+import { carportFrame, caravanShelter, sidePorchFrame } from '@/domain/geometry/shelter'
+import { frontRoofOverhang, leftPorchWidth, rearRoofOverhang } from '@/domain/geometry/roofs'
 import type { BuildingFloor, CabinConfiguration } from '@/domain/cabin/types'
 import { floorConfig, levelsOf } from './levels'
 import { planPoint } from '@/domain/geometry/plan'
@@ -8,7 +9,7 @@ const escape = (text: string) => text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;'
 
 /** Standalone SVG: all project text is escaped; dimensions and holes use the same domain geometry as the editor. */
 export function floorPlanSvg(config: CabinConfiguration, floor: BuildingFloor, title: string, disclaimer: string): string {
-  const cfg = floorConfig(config, floor, false)
+  const cfg = floorConfig(config, floor, floor.id === levelsOf(config).floors.at(-1)?.id)
   const w = floor.dimensions.widthM, d = floor.dimensions.depthM, t = floor.wallThicknessMm / 1000
   const line = (x0: number, z0: number, x1: number, z1: number, color = '#555', thickness = 0.015) => `<line x1="${x0}" y1="${z0}" x2="${x1}" y2="${z1}" stroke="${color}" stroke-width="${thickness}" />`
   const rect = (x: number, z: number, width: number, depth: number, fill: string, stroke = 'none') => `<rect x="${x}" y="${z}" width="${width}" height="${depth}" fill="${fill}" stroke="${stroke}" stroke-width="0.012" />`
@@ -42,10 +43,15 @@ export function floorPlanSvg(config: CabinConfiguration, floor: BuildingFloor, t
       + line(0, t / 2, w, t / 2, '#888', t) + line(0, d - t / 2, w, d - t / 2, '#888', t)
   const bay = annex ? rect(w, -cfg.roof.overhangM, annex.bay.dimensions.widthM + cfg.roof.overhangM, d + 2 * cfg.roof.overhangM, 'none', '#555')
     + carportFrame(annex.bay).posts.filter((post) => post.x > 0).map((post) => rect(w / 2 + annex.x + post.x - post.size / 2, d / 2 + post.z - post.size / 2, post.size, post.size, '#c8b597', '#555')).join('') : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2000" viewBox="-0.9 -1.1 ${w + (cfg.caravanBay?.widthM ?? 0) + 1.8} ${d + 2.2}">
-    ${rect(-0.9, -1.1, w + (cfg.caravanBay?.widthM ?? 0) + 1.8, d + 2.2, '#fff')}
+  const porchWidth = leftPorchWidth(cfg)
+  const porch = porchWidth > 0 ? rect(-porchWidth - cfg.roof.overhangM, -rearRoofOverhang(cfg), w + porchWidth + 2 * cfg.roof.overhangM, d + rearRoofOverhang(cfg) + frontRoofOverhang(cfg), 'none', '#555')
+    + sidePorchFrame(cfg).posts.map(({ x, z, size }) => rect(w / 2 + x - size / 2, d / 2 + z - size / 2, size, size, '#c8b597', '#555')).join('') : ''
+  const pageLeft = -0.9 - porchWidth
+  const pageWidth = w + porchWidth + (cfg.caravanBay?.widthM ?? 0) + 1.8
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="2000" viewBox="${pageLeft} -1.1 ${pageWidth} ${d + 2.2}">
+    ${rect(pageLeft, -1.1, pageWidth, d + 2.2, '#fff')}
     ${text(w / 2, -0.72, title, 0.2)}
-    ${shell}${bay}
+    ${shell}${bay}${porch}
     ${walls}${drawn}${openings}${stairs}
     ${line(0, -0.3, w, -0.3)}${line(-0.3, 0, -0.3, d)}
     ${text(w / 2, -0.35, `${(w * 100).toFixed(0)} cm`)}${text(-0.5, d / 2, `${(d * 100).toFixed(0)} cm`)}

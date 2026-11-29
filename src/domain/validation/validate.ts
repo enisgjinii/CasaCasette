@@ -1,3 +1,4 @@
+import { leftPorchWidth } from '@/domain/geometry/roofs'
 import { shelterPitchMin } from '@/domain/geometry/shelter'
 import { floorConfig, floorPlacements, levelsOf } from '@/domain/building/levels'
 import { wallErrors } from '@/domain/building/drawnWalls'
@@ -39,6 +40,7 @@ export type IssueCode =
   | 'opening-too-tall'
   | 'extension-dimensions'
   | 'extension-bounds'
+  | 'extension-porch'
   | 'extension-clearance'
   | 'extension-door-conflict'
   | 'extension-headroom'
@@ -132,6 +134,7 @@ export function validateExtension(cfg: CabinConfiguration, ext: ExtensionConfig)
   const add = (code: IssueCode, params?: Issue['params'], severity: IssueSeverity = 'error') =>
     issues.push({ code, severity, params, extensionId: ext.id })
   const lim = EXTENSION_LIMITS
+  if (ext.wall === 'left' && ext.covered && leftPorchWidth(cfg) > 0) add('extension-porch')
   if (ext.widthM < lim.widthM.min || ext.widthM > Math.min(lim.widthM.max, L) || ext.depthM < lim.depthM.min || ext.depthM > lim.depthM.max) {
     add('extension-dimensions', { minW: lim.widthM.min, maxW: lim.widthM.max, minD: lim.depthM.min, maxD: lim.depthM.max })
   }

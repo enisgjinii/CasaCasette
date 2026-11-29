@@ -12,9 +12,9 @@
 
 - Optional exterior extension (terrace, covered veranda, covered porch, deck) in the domain model, schema, validation, quantities, pricing and UI.
 - Extension controls in a dedicated inspector tab.
-- 2D plan outline and 3D procedural geometry for the extension: deck with rim joists and legs, posts, rafters, roof fascia/trim and a railing with balusters and a centred entry gap.
+- 2D plan outline and 3D procedural geometry for the extension: deck with rim joists and legs, posts, rafters, roof fascia/trim and a railing with a centred entry gap. Deck rims meet underneath the decking and railing caps meet at butt joints for clean edges when orbiting.
 - Connected lean-to extension roofs derive pitch from available wall height, deck elevation/thickness, slab thickness and overhang. A clearance below the 2.05 m demo target produces a technical-review advisory; independent roofs keep a manual pitch slider. Flat, lean-to and gable covers render distinct shapes.
-- 3D camera framing and dimension lines take the extension footprint into account.
+- 3D camera framing and dimension lines take the extension footprint into account. The Piacenza 3×2.5 preset includes the catalogue's 2.5 m open side porch in its 3D model and plan, with one shared front-to-back roof. The porch requires a rectangular cabin and a front-to-back mono-pitch roof.
 - Backward-compatible schema migration for v1 cabin configurations and v2 pricing configurations.
 - Separate `extension` pricing category with demo rates.
 - Tests for extension quantities/pricing, railing-gap-to-door validation, low-wall clearance advisory, migration and connected pitch.
@@ -75,8 +75,22 @@ The 3D viewport supports orbit, pan, cursor-centred zoom, pinch and true orthogr
 
 Opening an official preset starts in the lower **Catalogue** camera view. **Isometric** remains available in the view menu. **Environment and light** offers garden, neutral studio and evening lighting, plus exposure and shadows.
 
-The viewport tool menu provides Select, Move, Rotate and Pan. In Move mode, dragging a selected opening previews a snapped wall-local position and commits once when valid. Furniture and illustrative objects use horizontal translation and quarter-turn rotation handles. Width, depth and total height labels can be edited inline. Escape cancels the active interaction. Shortcuts are V, M, R, H and F.
+Templates open fully assembled. The viewer menu can replay the construction animation on demand.
+
+The viewport tool menu provides Select, Move, Rotate and Pan. In Move mode, dragging a selected opening previews a snapped wall-local position and commits once when valid. Furniture and illustrative objects support numeric rotation and free, 5°, 15°, 45° or 90° gizmo snapping. The rotated footprints feed the existing bounds and placement checks. Width, depth and total height labels can be edited inline. Escape cancels the active interaction. Shortcuts are V, M, R, H and F.
+
+Procedural doors and sash windows have movable leaves, adjustable angles and fixed frames. The stable doors open both panels together. Imported static assemblies and fixed sidelights remain display-only. Opening angles live in the active editor session and leave estimates, export drawings and saved project contents untouched.
+
+**Inspect model** offers width, depth and horizontal clipping planes, measurements snapped to nearby mesh vertices and edges, and a continuous exploded view. Clipping exposes surfaces as a visual cutaway without cross-section fill. **Scene hierarchy** lists semantic building layers and lets users control visibility and focus on individual openings, walls and objects.
+
+**Presentation mode** hides editing controls and offers saved camera views, fullscreen, a turntable and PNG export with a preview. Camera views persist locally for each project. Export sizes are constrained by the browser and graphics hardware. Environment and time of day are independent, with daylight, evening and night, optional room lighting and sun controls.
 
 ## Open shelters and stable presets
 
 The four carport listings now load open timber frames with six posts and no wooden floor or walls. Preingresso 470×320 includes a 4.70 × 2.50 m drive-in bay and a compatible teardrop caravan. Box Cavalli 7×3 has a central illustrative stall divider, split doors and a bare floor. Pescara 6×4 has the published 60 cm front overhang and all five windows. Shelter framing, stall layout and unlisted placements are visual estimates. Existing projects keep their saved structure and use the new geometry when a corrected catalog preset is loaded.
+
+## Catalogue exceptions and open V4 items
+
+- `casetta-3x3-70-portico-4`: the product page lists a 7100 cm width by mistake. The template uses a 3 × 3.7 m room with a 4 m open left porch; the slatted porch screen is not modelled.
+- `fioriera-12x12`: a planter has no walls or roof, so its card cannot be customized.
+- Not implemented from the V4 brief: motion for imported door models and sliding doors, wall/object alignment snapping, furniture collision checks, selecting the roof, floor or extension in 3D, a command palette, forest or countryside environments, bookmark sequence playback and adaptive quality settings.

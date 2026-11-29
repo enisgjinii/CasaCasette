@@ -11,7 +11,7 @@ import { t } from '@/lib/i18n'
 import { useProjectStore } from '@/store/projectStore'
 import { useViewerStore } from '@/store/viewerStore'
 import { Segmented } from '@/components/ui/Segmented'
-import { Group, Row } from './inspectorParts'
+import { Group, RotationField, Row } from './inspectorParts'
 
 const button = 'inline-flex min-h-8 items-center rounded-[7px] border border-line bg-paper px-2.5 text-[11px] font-bold text-muted transition-colors hover:border-secondary/40 hover:text-ink aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-paper disabled:cursor-not-allowed disabled:opacity-30'
 const check = 'size-3.5 accent-[#22380d]'
@@ -126,6 +126,17 @@ export function InteriorTab() {
     </Group>
     <Group title={t('arch.furniture')}>
       <Row><p className="text-xs leading-relaxed text-muted">{t('arch.furnitureHelp')}</p></Row>
+      {!s.config.carport && !s.config.openFront && <Row>
+        <button type="button" className={button} onClick={() => {
+          viewer.setSection({ axis: 'off' })
+          viewer.setExplosion(0)
+          viewer.setMeasuring(false)
+          viewer.setWalkthrough(false)
+          viewer.setView('top')
+          viewer.setViewportTool('move')
+          useViewerStore.setState({ showRoof: false })
+        }}>{t('arch.arrangeFurniture')}</button>
+      </Row>}
       {FURNITURE_CATEGORIES.map((category) => <Row key={category}>
         <p className="mb-2 text-xs font-semibold">{t(`furniture.cat.${category}`)}</p>
         <div className="flex flex-wrap gap-2">{FURNITURE_CATALOG.filter((d) => d.category === category).map((d) =>
@@ -142,6 +153,7 @@ export function InteriorTab() {
             {field(t('arch.x'), item.xM, -15, 15, (v) => s.moveFurniture(item.id, v, item.zM))}
             {field(t('arch.z'), item.zM, -15, 15, (v) => s.moveFurniture(item.id, item.xM, v))}
           </div>
+          <div className="mt-2"><RotationField value={item.rotation} onCommit={(rotation) => s.rotateFurniture(item.id, rotation)} /></div>
           <div className="mt-2 flex flex-wrap gap-2">
             <button className={button} onClick={() => s.rotateFurniture(item.id)}>{t('arch.rotate')} {item.rotation}°</button>
             <button className={button} onClick={() => s.duplicateFurniture(item.id)}>{t('arch.duplicate')}</button>

@@ -1,5 +1,6 @@
 import { canPlaceContext, contextInstances, type ContextInstance } from '@/domain/context/context'
 import { shelterPitchMin } from '@/domain/geometry/shelter'
+import { normalizeHeading } from '@/domain/geometry/rotation'
 import { ROOF_LIMITS } from '@/data/limits'
 import { stairGeometry } from '@/domain/building/stairs'
 import { levelsOf } from '@/domain/building/levels'
@@ -13,6 +14,7 @@ import { newId } from '@/lib/id'
 import { MAX_NAME_LENGTH } from '@/data/limits'
 import {
   addOpening,
+  duplicateOpening,
   autoFixOpenings,
   replaceVariant,
   resetOpeningToModel,
@@ -46,8 +48,9 @@ import { findFreeOffset, offsetRange } from '@/domain/geometry/openings'
 import { validateOpening } from '@/domain/validation/validate'
 import { asFloor, createWall, findOpeningOffset, WALL_OPENING_DEFAULTS, resizeWall, translateWall, wallErrors, type Point, type WallError } from '@/domain/building/drawnWalls'
 import { applyFootprint } from '@/domain/footprint/operations'
-import { fitFootprint, type FootprintSpec } from '@/domain/footprint/footprint'
-import { clampToFloor, createFurniture, duplicateFurniture, MAX_FURNITURE_PER_FLOOR, rotateFurniture } from '@/domain/furniture/furniture'
+import { fitFootprint, polygonContainsRect, type FootprintSpec } from '@/domain/footprint/footprint'
+import { cabinFootprint } from '@/domain/footprint/segments'
+import { clampToFloor, createFurniture, duplicateFurniture, footprintHalf, MAX_FURNITURE_PER_FLOOR, rotateFurniture } from '@/domain/furniture/furniture'
 import { readJson, writeJson } from '@/lib/storage'
 import type { TranslationKey } from '@/lib/i18n'
 
@@ -94,7 +97,7 @@ interface ProjectState {
   removeContext(id: string): void
   resetContext(): void
   moveFurniture(id: string, xM: number, zM: number, separateStep?: boolean): void
-  rotateFurniture(id: string, rotation?: 0 | 90 | 180 | 270): void
+  rotateFurniture(id: string, rotation?: number): void
   duplicateFurniture(id: string): void
   removeFurniture(id: string): void
   addStair(type: Staircase['type']): void
@@ -116,6 +119,7 @@ interface ProjectState {
   updateExtension(patch: Partial<ExtensionConfig>): void
   removeExtension(): void
   addOpening(variant: OpeningVariant): void
+  duplicateOpening(id: string): void
   updateOpening(id: string, patch: Partial<Pick<Opening, 'widthM' | 'heightM' | 'offsetM' | 'sillHeightM'>>): void
   /** Drag placement: snaps to the nearest free slot on the opening's wall; windows also follow the pointer vertically. */
   moveOpening(id: string, offsetM: number, sillHeightM?: number, wall?: WallId, separateStep?: boolean): void
@@ -270,6 +274,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       const item = items.find((candidate) => candidate.id === id)
       if (!item) return false
       const next = { ...item, ...changes }
+      if (!Number.isFinite(next.facing)) return false
+      if (changes.facing !== undefined) next.facing = normalizeHeading(changes.facing)
       if (!next.hidden && !canPlaceContext(config, next)) return false
       if (Object.keys(changes).every((key) => next[key as keyof ContextInstance] === item[key as keyof ContextInstance])) return true
       commit({ ...config, contextObjects: items.map((candidate) => candidate.id === id ? next : candidate) }, '')
@@ -302,14 +308,24 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     moveFurniture: (id, xM, zM, separateStep) => patch(separateStep ? '' : `furniture:${id}`, (c) => {
       const item = c.furniture?.find((f) => f.id === id)
       if (!item || !Number.isFinite(xM) || !Number.isFinite(zM)) return c
-      const moved = clampToFloor(c, { ...item, xM, zM })
+      // Deliberate placements (3D gizmo, typed position) keep centimetres; plan dragging snaps to 5 cm.
+      const moved = clampToFloor(c, { ...item, xM, zM }, separateStep ? 0.01 : 0.05)
       return moved.xM === item.xM && moved.zM === item.zM ? c : { ...c, furniture: c.furniture!.map((f) => f.id === id ? moved : f) }
     }),
     rotateFurniture: (id, rotation) => patch('', (c) => {
       const item = c.furniture?.find((f) => f.id === id)
-      if (!item || item.rotation === rotation) return c
-      const next = rotation === undefined ? rotateFurniture(item) : { ...item, rotation }
-      return { ...c, furniture: c.furniture!.map((f) => f.id === id ? clampToFloor(c, next) : f) }
+      if (!item || (rotation !== undefined && !Number.isFinite(rotation))) return c
+      const next = clampToFloor(c, rotation === undefined ? rotateFurniture(item) : { ...item, rotation: normalizeHeading(rotation) })
+      if (next.rotation === item.rotation) return c
+      const [hx, hz] = footprintHalf(next)
+      const rect = { x0: next.xM - hx, x1: next.xM + hx, z0: next.zM - hz, z1: next.zM + hz }
+      const footprint = cabinFootprint(c)
+      if ((footprint && !polygonContainsRect(footprint.polygon, rect)) ||
+          hx * 2 > c.dimensions.widthM - c.wallThicknessMm / 500 || hz * 2 > c.dimensions.depthM - c.wallThicknessMm / 500) {
+        set({ notice: notice('viewtool.invalidContext') })
+        return c
+      }
+      return { ...c, furniture: c.furniture!.map((f) => f.id === id ? next : f) }
     }),
     duplicateFurniture: (id) => {
       const c = get().config
@@ -426,6 +442,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       patch(`roof:${Object.keys(p).join(',')}`, (c) => {
         const roof = { ...c.roof, ...p }
         if (p.pitchDeg !== undefined) roof.pitchDeg = clampPitch(p.pitchDeg, shelterPitchMin(c, ROOF_LIMITS.pitchDeg.min))
+        // Leaving a roof the side porch can hang from also leaves its shallower pitch allowance.
+        roof.pitchDeg = Math.max(roof.pitchDeg, shelterPitchMin({ ...c, roof }, ROOF_LIMITS.pitchDeg.min))
         roof.overhangM = clampOverhang(roof.overhangM)
         if (roof.frontOverhangM !== undefined) roof.frontOverhangM = clampFrontOverhang(roof.frontOverhangM)
         return { ...c, roof }
@@ -441,6 +459,11 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       const preferred = selection?.kind === 'wall' ? selection.wall : undefined
       const res = addOpening(config, variant, preferred)
       if (res.ok) commit(res.config, '', { selection: { kind: 'opening', id: res.opening.id }, notice: null })
+      else set({ notice: notice('op.noSpace') })
+    },
+    duplicateOpening: (id) => {
+      const result = duplicateOpening(get().config, id)
+      if (result.ok) commit(result.config, '', { selection: { kind: 'opening', id: result.opening.id }, notice: null })
       else set({ notice: notice('op.noSpace') })
     },
     addOpeningAt: (variant, wall, offsetM) => {

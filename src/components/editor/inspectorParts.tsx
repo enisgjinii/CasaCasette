@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
+import { t } from '@/lib/i18n'
 
 /** Settings card with a technical section label and inset row dividers. */
 export function Group({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
@@ -19,6 +20,22 @@ export function Group({ title, children, className }: { title?: string; children
 /** Row inside a Group. */
 export function Row({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn('py-2', className)}>{children}</div>
+}
+
+export function RotationField({ value, onCommit }: { value: number; onCommit(degrees: number): void }) {
+  return <label className="flex min-w-0 items-center justify-between gap-2 text-xs text-muted">
+    {t('viewtool.heading')}
+    <input key={value} type="number" defaultValue={value} step="any" className="w-24 rounded-md bg-field px-2 py-1.5 text-sm text-ink"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') event.currentTarget.value = String(value)
+        if (event.key === 'Escape' || event.key === 'Enter') event.currentTarget.blur()
+      }}
+      onBlur={(event) => {
+        const degrees = event.currentTarget.valueAsNumber
+        event.currentTarget.value = String(value)
+        if (Number.isFinite(degrees) && degrees !== value) onCommit(degrees)
+      }} />
+  </label>
 }
 
 /** Single-choice list with a check mark (used for coverings, glazing). */

@@ -46,6 +46,23 @@ const WALL_PREFERENCE: Record<'door' | 'window', WallId[]> = {
 
 export type AddOpeningResult = { ok: true; config: CabinConfiguration; opening: Opening } | { ok: false; reason: 'no-space' }
 
+/** Copy the edited dimensions and sill into a validated free slot. */
+export function duplicateOpening(cfg: CabinConfiguration, id: string): AddOpeningResult {
+  const original = cfg.openings.find((opening) => opening.id === id)
+  if (original && !cfg.carport) {
+    for (const wall of new Set([original.wall, ...WALL_PREFERENCE[original.kind]])) {
+      if (wall === 'front' && cfg.openFront) continue
+      const preferred = wall === original.wall ? original.offsetM + original.widthM + OPENING_RULES.minGapM
+        : (wallLength(cfg, wall) - original.widthM) / 2
+      const offsetM = findFreeOffset(cfg, wall, original.widthM, preferred)
+      if (offsetM === null) continue
+      const opening = { ...original, wall, offsetM, id: newId('op') }
+      if (!validateOpening(cfg, opening).length) return { ok: true, config: { ...cfg, openings: [...cfg.openings, opening] }, opening }
+    }
+  }
+  return { ok: false, reason: 'no-space' }
+}
+
 /** Adds an opening at the first wall (preferring `preferredWall`) that has a free slot. */
 export function addOpening(
   cfg: CabinConfiguration,

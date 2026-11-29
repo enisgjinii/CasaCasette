@@ -74,7 +74,7 @@ export default function QuotePage() {
     `${t('quote.reference')}: ${ref} · ${formatDateTime(issued)}`,
     `${t('sum.size')}: ${formatM(d.widthM)} × ${formatM(d.depthM)} × ${formatM(d.wallHeightM)} (${formatM2(q.floorAreaM2)})`,
     `${t('sum.walls')}: ${config.wallThicknessMm} mm`,
-    `${t('sum.roof')}: ${t(`roof.${config.roof.type}`)}, ${config.roof.pitchDeg}°, ${t(`roof.${config.roof.covering}`)}`,
+    `${t('sum.roof')}: ${t(`roof.${config.roof.type}`)}, ${formatNumber(config.roof.pitchDeg, 1)}°, ${t(`roof.${config.roof.covering}`)}`,
     `${t('quote.openings')}: ${t('sum.componentsValue', { doors: q.doorCount, windows: q.windowCount })}`,
     `${t('price.total')}: ${formatEUR(breakdown.totalCents)} (${breakdown.vatEnabled ? t('sum.priceIncl') : t('sum.priceExcl')})`,
     t('price.disclaimer'),
@@ -155,7 +155,7 @@ export default function QuotePage() {
         <div className="mt-6 rounded-[14px] border border-line bg-wash/40 p-2">
           <div className="mb-2 flex items-center justify-between px-1">
             <span className="eyebrow">3D · {config.name}</span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-faint">{formatM(d.widthM, 1)} × {formatM(d.depthM, 1)} m</span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-faint">{formatM(d.widthM, 1)} × {formatM(d.depthM, 1)}</span>
           </div>
           <QuoteSnapshot config={config} onReady={() => setSnapshotDone(true)} />
         </div>
@@ -180,7 +180,7 @@ export default function QuotePage() {
             <Pair label={t('sum.walls')} value={`${config.wallThicknessMm} mm`} />
             <Pair label={t('quote.corner')} value={t(`corner.${config.cornerJoint}`)} />
             <Pair label={t('fin.floor')} value={`${config.finishes.floorThicknessMm} mm`} />
-            <Pair label={t('sum.roof')} value={`${t(`roof.${config.roof.type}`)} · ${config.roof.pitchDeg}° · ${formatM(config.roof.overhangM)}`} />
+            <Pair label={t('sum.roof')} value={`${t(`roof.${config.roof.type}`)} · ${formatNumber(config.roof.pitchDeg, 1)}° · ${formatM(config.roof.overhangM)}`} />
             {config.extension && (
               <Pair label={t('ext.group')} value={`${t(`ext.type.${config.extension.type}`)} · ${formatM(config.extension.widthM)} × ${formatM(config.extension.depthM)} · ${t(`wallName.${config.extension.wall}Long`)}`} />
             )}

@@ -63,6 +63,8 @@ export function ProductCard({ product, onCustomize }: { product: OfficialProduct
   const [open, setOpen] = useState(false)
   // Corner (pentagonal) cabins cannot be drawn by the rectangular model.
   const corner = /angol/i.test(`${product.name} ${product.image}`)
+  // A planter has no walls or roof, so there is nothing the cabin configurator can build from it.
+  const unsupported = product.id === 'fioriera-12x12'
   const summary = [spec?.external, spec?.area].filter(Boolean).join(' · ')
 
   return (
@@ -73,12 +75,13 @@ export function ProductCard({ product, onCustomize }: { product: OfficialProduct
         <h3 className="mt-0.5 font-display text-[15px] font-bold leading-snug tracking-[-0.01em]">{product.name}</h3>
         {summary && <p lang="it" className="mt-1 text-[12px] text-muted">{summary}</p>}
         {corner && <p className="mt-2 rounded-[10px] bg-warn-soft px-2.5 py-1.5 text-[11px] text-warn">{t('site.corner')}</p>}
+        {unsupported && <p className="mt-2 rounded-[10px] bg-warn-soft px-2.5 py-1.5 text-[11px] text-warn">{t('site.unsupported')}</p>}
         <div className="mt-auto flex items-center justify-between gap-2 pt-4">
           <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex h-9 items-center gap-1 text-[12.5px] font-bold text-secondary">
             {t('site.details')}
             <ChevronDown size={14} aria-hidden className={cn('transition-transform duration-200', open && 'rotate-180')} />
           </button>
-          <button type="button" onClick={onCustomize} className="h-9 rounded-full bg-deep px-4 text-[12.5px] font-bold text-paper transition-transform active:scale-[0.97]">{t('tpl.customize')}</button>
+          <button type="button" onClick={onCustomize} disabled={unsupported} className="disabled:cursor-not-allowed disabled:opacity-40 h-9 rounded-full bg-deep px-4 text-[12.5px] font-bold text-paper transition-transform active:scale-[0.97]">{t('tpl.customize')}</button>
         </div>
         {open && (
           <div className="mt-3 border-t border-black/[0.06] pt-2">

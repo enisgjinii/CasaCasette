@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import type { ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { notifyTexture } from './textures'
 
@@ -22,7 +23,7 @@ function fadeTexture() {
   return new THREE.CanvasTexture(canvas)
 }
 
-export function Ground({ studio = false }: { studio?: boolean }) {
+export function Ground({ studio = false, onClick }: { studio?: boolean; onClick?(event: ThreeEvent<MouseEvent>): void }) {
   const material = useMemo(() => {
     if (studio) return new THREE.MeshStandardMaterial({
       color: '#cfcfca', alphaMap: fadeTexture(), transparent: true, depthWrite: false, roughness: 0.92,
@@ -48,7 +49,7 @@ export function Ground({ studio = false }: { studio?: boolean }) {
     material.dispose()
   }, [material])
   return (
-    <mesh position={[0, GROUND_Y, 0]} rotation={[-Math.PI / 2, 0, 0]} material={material} renderOrder={-1} receiveShadow>
+    <mesh position={[0, GROUND_Y, 0]} rotation={[-Math.PI / 2, 0, 0]} material={material} renderOrder={-1} receiveShadow onClick={onClick}>
       <circleGeometry args={[RADIUS_M, 64]} />
     </mesh>
   )

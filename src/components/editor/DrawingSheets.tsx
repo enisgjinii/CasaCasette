@@ -31,7 +31,7 @@ export function DrawingSheets() {
             : sheet === 'elevation' ? <Elevation config={config} wall={wall} /> : <Foundation config={config} />}
         </div>
       )}
-      <div className="pointer-events-none absolute inset-x-2 top-2 z-10 flex flex-col items-center gap-1">
+      <div className="pointer-events-none absolute inset-x-2 top-[6.1rem] z-10 flex flex-col items-center gap-1 lg:top-2">
         <div role="group" aria-label={t('sheet.label')} className="glass pointer-events-auto flex gap-0.5 rounded-full p-1">
           {SHEETS.map((id) => <button key={id} type="button" aria-pressed={sheet === id} onClick={() => setSheet(id)} className={pill}>{t(`sheet.${id}`)}</button>)}
         </div>
@@ -54,8 +54,9 @@ function Paper({ label, title, note, bounds, children }: { label: string; title:
   const width = bounds.maxX - bounds.minX
   const height = bounds.maxY - bounds.minY
   const padX = Math.min(110, size.w * 0.18)
-  const top = 190
-  const bottom = 130
+  const compact = size.w < 640 || size.h < 460
+  const top = compact ? Math.min(198, size.h * 0.6) : 190
+  const bottom = compact ? Math.min(66, size.h * 0.2) : 130
   const s = Math.max(0.05, Math.min((size.w - 2 * padX) / width, (size.h - top - bottom) / height))
   const px = (n: number) => n / s
   const x = (size.w - width * s) / 2 - bounds.minX * s
@@ -65,13 +66,13 @@ function Paper({ label, title, note, bounds, children }: { label: string; title:
     <div ref={ref} className="h-full w-full overflow-hidden">
       <svg role="img" aria-label={label} width={size.w} height={size.h} style={{ fontFamily: 'Helvetica, Arial, sans-serif' }}>
         <g transform={`translate(${x} ${y}) scale(${s})`}>
-          <text x={cx} y={bounds.minY - px(34)} textAnchor="middle" fontSize={px(21)}>{title}</text>
+          {!compact && <text x={cx} y={bounds.minY - px(34)} textAnchor="middle" fontSize={px(21)}>{title}</text>}
           {children(px)}
-          <g fontSize={px(12)} textAnchor="middle">
+          {!compact && <g fontSize={px(12)} textAnchor="middle">
             <text x={cx} y={bounds.maxY + px(34)} fontSize={px(15)}>{label}</text>
             <text x={cx} y={bounds.maxY + px(54)}>Vittoria Srl - Casacasette.it · Via Magnano, 3</text>
             {note && <text x={cx} y={bounds.maxY + px(74)} fontSize={px(11)} fill="#666">{note}</text>}
-          </g>
+          </g>}
         </g>
       </svg>
     </div>

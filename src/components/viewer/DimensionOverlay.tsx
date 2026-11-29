@@ -1,6 +1,7 @@
 import { Html, Line } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
 import { useMemo, useState } from 'react'
-import { frontRoofOverhang, rearRoofOverhang, roofRise } from '@/domain/geometry/roofs'
+import { frontRoofOverhang, leftPorchWidth, rearRoofOverhang, roofRise } from '@/domain/geometry/roofs'
 import { caravanShelter } from '@/domain/geometry/shelter'
 import { extensionPlanBounds } from '@/domain/geometry/extension'
 import type { Vec3 } from '@/domain/geometry/walls'
@@ -10,17 +11,18 @@ import { t } from '@/lib/i18n'
 import { CalloutLayer, type CalloutItem } from './CalloutLayer'
 import { framePlan, wallFrame, wallLength } from '@/domain/geometry/walls'
 import { useProjectStore } from '@/store/projectStore'
+import { GUIDE_LAYER } from './viewportSpace'
 
 const COLOR = '#4a5233'
 const cm = (m: number) => `${formatNumber(m * 100, 0)} cm`
 
 function ExtensionLine({ from, to }: { from: Vec3; to: Vec3 }) {
-  return <Line points={[from, to]} color={COLOR} lineWidth={0.8} transparent opacity={0.45} />
+  return <Line points={[from, to]} layers-mask={1 << GUIDE_LAYER} color={COLOR} lineWidth={0.8} transparent opacity={0.45} />
 }
 
 function EndDot({ at }: { at: Vec3 }) {
   return (
-    <mesh position={at}>
+    <mesh position={at} layers-mask={1 << GUIDE_LAYER}>
       <sphereGeometry args={[0.022, 12, 12]} />
       <meshBasicMaterial color={COLOR} toneMapped={false} />
     </mesh>
@@ -32,7 +34,7 @@ function Dim({ from, to, name, value, onCommit }: { from: Vec3; to: Vec3; name?:
   const mid: Vec3 = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2]
   return (
     <group>
-      <Line points={[from, to]} color={COLOR} lineWidth={1.2} />
+      <Line points={[from, to]} layers-mask={1 << GUIDE_LAYER} color={COLOR} lineWidth={1.2} />
       <EndDot at={from} />
       <EndDot at={to} />
       <Html position={mid} center zIndexRange={[10, 0]} style={{ pointerEvents: onCommit ? 'auto' : 'none' }}>
@@ -87,14 +89,15 @@ export function DimensionOverlay({ config, detailed = false, insetRight = 0, edi
 }) {
   const setDimension = useProjectStore((s) => s.setDimension)
   const setRidgeHeight = useProjectStore((s) => s.setRidgeHeight)
+  const compact = useThree((s) => s.size.width) - insetRight < 700
   const { widthM: W, depthM: D, wallHeightM: H } = config.dimensions
   const { overhangM: o, pitchDeg, type } = config.roof
   const front = frontRoofOverhang(config)
-  // Dimension lines stand well clear of the eaves, joined back to the corners they measure.
-  const off = Math.max(o, front) + 0.95
+  // Keep the ground-level labels close to the model when the viewport has little space.
+  const off = compact ? 0.18 : Math.max(o, front) + 0.95
   // Keep dimensions outside the extension so they never sit on the deck or its roof.
   const bounds = config.extension ? extensionPlanBounds(config, config.extension) : null
-  const minX = bounds ? Math.min(-W / 2, bounds.minX) : -W / 2
+  const minX = Math.min(-W / 2 - leftPorchWidth(config), bounds?.minX ?? 0)
   const maxX = Math.max(W / 2, bounds?.maxX ?? 0, caravanShelter(config)?.maxX ?? 0)
   const maxZ = bounds ? Math.max(D / 2, bounds.maxZ) : D / 2
   const zf = maxZ + off

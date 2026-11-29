@@ -92,7 +92,7 @@ const drawnWallSchema = z.object({
 const furnitureSchema = z.object({
   id: z.string().min(1).max(64), kind: z.enum(FURNITURE_KINDS),
   xM: finite(-15, 15), zM: finite(-15, 15),
-  rotation: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),
+  rotation: z.number().finite().min(0).lt(360),
 })
 const stairSchema = z.object({
   id: z.string().min(1).max(64), fromFloorId: z.string().min(1).max(80), toFloorId: z.string().min(1).max(80),
@@ -116,12 +116,13 @@ const cabinConfigBaseSchema = z.object({
   productId: z.string().max(80).optional(),
   carport: z.object({ postSizeM: finite(0.06, 0.3) }).optional(),
   caravanBay: z.object({ widthM: finite(1, 5) }).optional(),
+  leftPorchM: finite(0.6, 5).optional(),
   bareFloor: z.boolean().optional(),
   contextObjects: z.array(z.object({
     id: z.string().min(1).max(80),
     asset: z.enum(Object.keys(contextAssets) as [keyof typeof contextAssets, ...(keyof typeof contextAssets)[]]),
     x: finite(-15, 15), z: finite(-15, 15),
-    facing: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]),
+    facing: z.number().finite().min(0).lt(360),
     surface: z.enum(['ground', 'floor']), hidden: z.boolean().optional(),
   })).max(32).refine((items) => new Set(items.map((item) => item.id)).size === items.length).optional(),
   roof: z.object({

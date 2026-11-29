@@ -1,8 +1,11 @@
 import { CONTEXT_ASSETS, contextInstances } from '@/domain/context/context'
-import { Move, Pencil, Trash2, X } from 'lucide-react'
+import { Ellipsis, Move, Pencil, Trash2, X } from 'lucide-react'
 import { useState } from 'react'
 import { PositionButtons } from './PositionButtons'
 import { openingLabel } from '@/data/openingCatalog'
+import { hasOpeningSwing, openingSwingKeys } from '@/domain/geometry/openingSwing'
+import { validateOpening } from '@/domain/validation/validate'
+import { MenuContent, MenuItem, MenuRoot, MenuSeparator, MenuTrigger, MenuRange } from '@/components/ui/Menu'
 import { formatNumber } from '@/lib/format'
 import { t } from '@/lib/i18n'
 import { useProjectStore } from '@/store/projectStore'
@@ -16,7 +19,12 @@ const action = 'flex h-8 items-center gap-1.5 rounded-full px-3 font-bold transi
 export function SelectionCard() {
   const selection = useProjectStore((s) => s.selection)
   const config = useProjectStore((s) => s.config)
-  const { select, removeOpening, removeExtension, removeFurniture, removeContext } = useProjectStore()
+  const { select, removeOpening, removeExtension, removeFurniture, removeContext, duplicateOpening, duplicateFurniture, duplicateContext } = useProjectStore()
+  const opening = selection?.kind === 'opening' ? config.openings.find((item) => item.id === selection.id) : undefined
+  const swingKeys = opening && hasOpeningSwing(opening) && validateOpening(config, opening).length === 0
+    ? openingSwingKeys(config.id, opening) : []
+  const viewer = useViewerStore()
+  const opened = swingKeys.some((key) => (viewer.openingAngles[key] ?? 0) > 0)
   if (!selection) return null
 
   let title: string
@@ -55,19 +63,42 @@ export function SelectionCard() {
   }
 
   return (
-    <div role="status" className="studio-glass anim-fade pointer-events-auto flex max-w-full items-center gap-1 rounded-full py-1 pl-4 pr-1 text-[12px]">
+    <div role="group" aria-label={title} className="studio-glass anim-fade pointer-events-auto flex max-w-full items-center gap-1 rounded-full py-1 pl-4 pr-1 text-[12px]">
       <span className="min-w-0 pr-2">
         <span className="block truncate font-bold text-ink">{title}</span>
         {detail && <span className="tnum block truncate text-[11px] text-muted">{detail}</span>}
       </span>
-      {selection.kind === 'opening' && config.openings.filter((o) => o.id === selection.id).map((o) => <PositionButtons key={o.id} opening={o} />)}
+      {opening && <div className="hidden sm:flex"><PositionButtons opening={opening} /></div>}
+      {swingKeys.length > 0 && <button type="button" aria-pressed={opened} className={action}
+        onClick={() => viewer.setOpeningAngles(swingKeys, opened ? 0 : opening?.kind === 'window' ? 45 : 75)}>
+        {t(opened ? 'swing.close' : 'swing.open')}
+      </button>}
       {(selection.kind === 'opening' || selection.kind === 'furniture' || selection.kind === 'context') &&
         <button type="button" aria-label={t('viewtool.move')} title={t('viewtool.move')} onClick={() => useViewerStore.getState().setViewportTool('move')} className={action}>
           <Move size={14} aria-hidden />
         </button>}
-      <button type="button" onClick={edit} className={`${action} text-secondary`}><Pencil size={14} aria-hidden />{t('hud.edit')}</button>
-      {remove && <button type="button" onClick={() => { remove(); select(null) }} className={`${action} text-danger`}><Trash2 size={14} aria-hidden />{t('op.remove')}</button>}
-      <button type="button" aria-label={t('common.close')} onClick={() => select(null)} className="grid size-8 place-items-center rounded-full text-muted hover:bg-black/5"><X size={15} aria-hidden /></button>
+      <MenuRoot>
+        <MenuTrigger label={t('swing.actions')} className="size-8 shrink-0 justify-center rounded-full px-0"><Ellipsis size={16} aria-hidden /></MenuTrigger>
+        <MenuContent align="end">
+          <MenuItem icon={<Pencil size={15} />} onSelect={edit}>{t('hud.edit')}</MenuItem>
+          <MenuItem onSelect={() => viewer.requestZoom('focus')}>{t('cam.focus')}</MenuItem>
+          {opening && <MenuItem onSelect={() => duplicateOpening(opening.id)}>{t('viewtool.duplicateContext')}</MenuItem>}
+          {(selection.kind === 'furniture' || selection.kind === 'context') && <MenuItem onSelect={() => viewer.setViewportTool('rotate')}>{t('viewtool.rotate')}</MenuItem>}
+          {selection.kind === 'furniture' && <MenuItem onSelect={() => duplicateFurniture(selection.id)}>{t('viewtool.duplicateContext')}</MenuItem>}
+          {selection.kind === 'context' && <MenuItem onSelect={() => duplicateContext(selection.id)}>{t('viewtool.duplicateContext')}</MenuItem>}
+          {swingKeys.length > 0 && <>
+            <MenuSeparator />
+            {swingKeys.map((key, index) => {
+              const angle = viewer.openingAngles[key] ?? 0
+              const label = t(swingKeys.length === 1 ? 'swing.angle' : index === 0 ? 'swing.upper' : 'swing.lower')
+              return <MenuRange key={key} label={label} text={`${label} · ${angle}°`} value={angle} min={0} max={90} step={5}
+                onChange={(value) => viewer.setOpeningAngles([key], value)} />
+            })}
+          </>}
+          {remove && <MenuItem icon={<Trash2 size={15} />} onSelect={() => { remove(); select(null) }}>{t('op.remove')}</MenuItem>}
+        </MenuContent>
+      </MenuRoot>
+      <button type="button" aria-label={t('swing.clearSelection')} onClick={() => select(null)} className="grid size-8 place-items-center rounded-full text-muted hover:bg-black/5"><X size={15} aria-hidden /></button>
     </div>
   )
 }

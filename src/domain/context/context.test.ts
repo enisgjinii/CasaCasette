@@ -7,12 +7,38 @@ import { floorPlanSvg } from '@/domain/building/planExport'
 import { levelsOf } from '@/domain/building/levels'
 import { calculateEstimate } from '@/domain/pricing/calculate'
 import { DEMO_PRICING } from '@/domain/pricing/demo-pricing'
+import { normalizeHeading, rotatedFootprint } from '@/domain/geometry/rotation'
+import { hasOpeningSwing } from '@/domain/geometry/openingSwing'
 import { canPlaceContext, CONTEXT_ASSETS, contextInstances, contextPlacements } from './context'
 
 const project = (id: string) => instantiateOfficialProduct(id)
 const objects = (id: string) => contextPlacements(project(id))
 
 describe('contextual objects', () => {
+  it('saves precise rotations alongside quarter-turn values and uses the rotated bounds', () => {
+    const config = createDefaultConfig()
+    const arrangement = {
+      ...config,
+      contextObjects: [{ id: 'car', asset: 'hatchback' as const, x: 0, z: 8, facing: 37.5, surface: 'ground' as const }],
+      furniture: [{ id: 'chair', kind: 'chair', xM: 0, zM: 0, rotation: 90 }],
+    }
+    const result = parseCabinConfig(JSON.parse(JSON.stringify(arrangement)))
+    expect(result.ok && result.value.contextObjects?.[0]?.facing).toBe(37.5)
+    expect(result.ok && result.value.furniture?.[0]?.rotation).toBe(90)
+    expect(normalizeHeading(-5.4)).toBe(354.6)
+    expect(rotatedFootprint(2, 1, 90)).toEqual([1, 2])
+    expect(rotatedFootprint(2, 1, 45)[0]).toBeCloseTo(3 / Math.sqrt(2))
+  })
+
+  it('exposes hinges only for openings with independently modeled leaves', () => {
+    const bologna = project('casetta-bologna-3x3')
+    expect(bologna.openings.filter(hasOpeningSwing).map((item) => item.variant)).toEqual(['door-double-glazed', 'window-double-grid'])
+    const doors = (id: string) => project(id).openings.filter((item) => item.kind === 'door' && hasOpeningSwing(item))
+    expect(doors('box-cavalli-7x3').map((item) => item.variant)).toEqual(['door-stable', 'door-stable'])
+    const gate = project('garage-como-3-2x5-2').openings.find((item) => item.kind === 'door' && item.wall === 'front')
+    expect(gate).toBeDefined()
+    expect(hasOpeningSwing(gate!)).toBe(false)
+  })
   it('loads only local, standalone glTF binaries that match the asset inventory', () => {
     for (const asset of Object.values(CONTEXT_ASSETS)) {
       const file = readFileSync(`public${asset.path}`)

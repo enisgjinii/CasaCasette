@@ -1,13 +1,13 @@
 import { Euler, Vector3 } from 'three'
 import type { CabinConfiguration } from '@/domain/cabin/types'
-import { carportFrame } from '@/domain/geometry/shelter'
+import { carportFrame, sidePorchFrame } from '@/domain/geometry/shelter'
 import { GROUND_Y } from './Ground'
 import { timberWallMaterial } from './materials'
 
-export function ShelterFrame({ config, attached = false }: { config: CabinConfiguration; attached?: boolean }) {
-  const { posts, beams, rafters } = carportFrame(config)
+export function ShelterFrame({ config, attached = false, porch = false }: { config: CabinConfiguration; attached?: boolean; porch?: boolean }) {
+  const { posts, beams, rafters } = porch ? sidePorchFrame(config) : carportFrame(config)
   const timber = timberWallMaterial(config.finishes.woodTone, 'none')
-  return <group name="carport-frame">
+  return <group name={porch ? 'side-porch-frame' : 'carport-frame'}>
     {posts.filter((post) => !attached || post.x > 0).map(({ x, z, size, height }) => <mesh key={`${x}:${z}`} position={[x, (height + GROUND_Y) / 2, z]} material={timber} castShadow receiveShadow>
       <boxGeometry args={[size, height - GROUND_Y, size]} />
     </mesh>)}

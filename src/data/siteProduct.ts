@@ -1,6 +1,7 @@
 import { clampExtension, createDefaultExtension } from '@/domain/cabin/operations'
 import { wallSegments } from '@/domain/footprint/segments'
 import { wallLength } from '@/domain/geometry/walls'
+import { shelterPitchMin } from '@/domain/geometry/shelter'
 import { createDefaultConfig } from '@/data/defaults'
 import { DIMENSION_LIMITS, openingLimits, OPENING_RULES, ROOF_LIMITS } from '@/data/limits'
 import { isKnownVariant, presetOf } from '@/data/openingCatalog'
@@ -249,7 +250,31 @@ export function configFromSite(id: string, name: string): CabinConfiguration | n
     observed = { ...photo, openings: photo.openings.map((opening, index) => ({ ...opening, offsetM: PESCARA_FRONT_OFFSETS[index] })) }
   }
   if (photo && id === 'casetta-bologna-3x3') observed = { ...photo, look: { ...photo.look, woodTone: 'whitewash' } }
+  if (photo && id === 'casetta-piacenza-3x2-5-portic-2-5') {
+    observed = { ...photo, openings: photo.openings.map((opening) => opening.kind === 'door'
+      ? { ...opening, variant: 'door-double-clear' } : opening) }
+  }
+  // This page lists "7100 cm" overall; its own text and photo give a 3 × 3.7 m room beside a 4 m open porch.
+  const porchRoom = id === 'casetta-3x3-70-portico-4'
+  if (photo && porchRoom) {
+    const [door, front, side] = photo.openings
+    // Door and window face into the porch (the left wall); the second window is on the front.
+    observed = { ...photo, look: { ...photo.look, porchDepthM: 0, highSide: 'front' }, openings: [
+      { ...door!, wall: 'left', position: 'start' }, { ...front!, wall: 'left', position: 'end' }, { ...side!, wall: 'front', position: 'centre' }] }
+    config.dimensions = { ...config.dimensions, widthM: 3, depthM: 3.7 }
+    config.leftPorchM = 4
+  }
   if (observed) config = applyLook(config, observed, ridge, eave)
+  if (porchRoom) {
+    config.roof.pitchDeg = clamp(Math.atan2(ridge - eave, config.dimensions.depthM) * 180 / Math.PI,
+      shelterPitchMin(config, ROOF_LIMITS.pitchDeg.min), ROOF_LIMITS.pitchDeg.max)
+  }
+  if (id === 'casetta-piacenza-3x2-5-portic-2-5') {
+    // The catalogue lists the cabin dimensions separately from its open side porch.
+    config.leftPorchM = 2.5
+    config.roof.pitchDeg = clamp(Math.atan2(ridge - eave, depthM) * 180 / Math.PI,
+      shelterPitchMin(config, ROOF_LIMITS.pitchDeg.min), ROOF_LIMITS.pitchDeg.max)
+  }
   if (id === 'preingresso-roulotte-470x320') {
     // The plan sheet shows the 4.70 m dimension along both modules.
     config = {

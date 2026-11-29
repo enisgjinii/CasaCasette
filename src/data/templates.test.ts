@@ -1,8 +1,11 @@
-import { carportFrame, caravanShelter } from '@/domain/geometry/shelter'
+import { carportFrame, caravanShelter, sidePorchFrame } from '@/domain/geometry/shelter'
+import { levelsOf } from '@/domain/building/levels'
+import { floorPlanSvg } from '@/domain/building/planExport'
 import { calculateQuantities } from '@/domain/geometry/quantities'
 import { parseCabinConfig } from '@/domain/cabin/schema'
-import { frontRoofOverhang } from '@/domain/geometry/roofs'
+import { buildRoofSlabs, frontRoofOverhang, totalHeight } from '@/domain/geometry/roofs'
 import { DIMENSION_LIMITS } from '@/data/limits'
+import { deckPieces, LOG_CAP_WIDTH, logRailingPlan } from '@/components/viewer/deckGeometry'
 
 import { describe, expect, it } from 'vitest'
 import { validateConfiguration } from '@/domain/validation/validate'
@@ -27,6 +30,29 @@ describe('starting templates', () => {
     expect(stable.partitions).toHaveLength(1)
     expect(stable.openings.filter((opening) => opening.variant === 'door-stable')).toHaveLength(2)
     expect(calculateQuantities(stable).floorDeckAreaM2).toBe(0)
+  })
+
+  it('keeps the Piacenza side porch under the cabin roof through saving, sizing and plan export', () => {
+    const config = instantiateOfficialProduct('casetta-piacenza-3x2-5-portic-2-5')
+    expect(config.leftPorchM).toBe(2.5)
+    expect(config.openings).toContainEqual(expect.objectContaining({ variant: 'door-double-clear', widthM: 1.44, heightM: 1.8 }))
+    expect(totalHeight(config)).toBeCloseTo(2.25)
+    const saved = parseCabinConfig(JSON.parse(JSON.stringify(config)))
+    expect(saved).toMatchObject({ ok: true, value: { leftPorchM: 2.5 } })
+    for (const widthM of [3, 4]) {
+      const sized = { ...config, dimensions: { ...config.dimensions, widthM } }
+      const [slab] = buildRoofSlabs(sized)
+      const edge = -widthM / 2 - 2.5
+      expect(slab?.corners[0][0]).toBeCloseTo(edge - sized.roof.overhangM)
+      const { posts, rafters } = sidePorchFrame(sized)
+      expect(posts).toHaveLength(2)
+      for (const post of posts) expect(post.x - post.size / 2).toBeCloseTo(edge)
+      for (const rafter of rafters) expect(rafter.to[0]).toBeCloseTo(-widthM / 2)
+      const quantities = calculateQuantities(sized)
+      expect(quantities.floorAreaM2).toBeCloseTo(widthM * sized.dimensions.depthM)
+      expect(quantities.roofSurfaceAreaM2).toBeGreaterThan(calculateQuantities({ ...sized, leftPorchM: undefined }).roofSurfaceAreaM2)
+    }
+    expect(floorPlanSvg(config, levelsOf(config).floors[0]!, 'Plan', 'Concept')).toContain('viewBox="-3.4 ')
   })
 
   it('keeps all five Pescara windows and its deeper front overhang', () => {
@@ -83,6 +109,49 @@ describe('starting templates', () => {
     }
   })
 
+  it('keeps roof and deck geometry well formed across every official and built-in template', () => {
+    const seeds = [...Object.values(TEMPLATE_CONFIGS), ...SITE_CATALOG.map(({ id }) => instantiateOfficialProduct(id))]
+    for (const config of seeds) {
+      const annex = caravanShelter(config)
+      for (const roof of [config, ...(annex ? [annex.bay] : [])]) {
+        const slabs = buildRoofSlabs(roof)
+        expect(slabs.length, config.name).toBeGreaterThan(0)
+        for (const slab of slabs) {
+          const [a, b, c] = slab.corners
+          const area = (b[0] - a[0]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[0] - a[0])
+          expect(Math.abs(area), config.name).toBeGreaterThan(0)
+          expect(slab.thicknessM, config.name).toBeGreaterThan(0)
+        }
+      }
+      if (!config.extension) continue
+      for (const elevation of [config.extension.deckElevationM, 0, 0.35]) {
+        const { deck, rim } = deckPieces({ ...config.extension, deckElevationM: elevation }, -0.032)
+        const pieces = [deck, ...rim]
+        expect(rim).toHaveLength(3)
+        for (const [index, a] of pieces.entries()) {
+          expect(a.size.every((value) => value > 0), config.name).toBe(true)
+          for (const b of pieces.slice(0, index)) {
+            const overlap = a.position.every((value, axis) =>
+              Math.abs(value - b.position[axis]!) < (a.size[axis]! + b.size[axis]!) / 2 - 1e-8)
+            expect(overlap, config.name).toBe(false)
+          }
+        }
+      }
+    }
+  })
+
+  it('joins the playhouse rail caps without stacking the same top surface', () => {
+    const config = instantiateOfficialProduct('casetta-per-bambini-182x254')
+    const extension = config.extension!
+    const plan = logRailingPlan(0, extension.widthM, extension.depthM, extension.railing.entryGapM)
+    expect(plan.frontPosts).toHaveLength(4)
+    expect(plan.capRuns[1]![0]! - plan.capRuns[0]![1]!).toBeCloseTo(extension.railing.entryGapM)
+    expect(plan.sideCapEnd).toBeCloseTo(plan.front - LOG_CAP_WIDTH / 2)
+    const closed = logRailingPlan(0, extension.widthM, extension.depthM, 0)
+    expect(closed.frontPosts).toHaveLength(2)
+    expect(closed.capRuns).toEqual([[0, extension.widthM]])
+  })
+
   it.each([3, 4])('keeps all four published Bologna %s×3 openings, including both sidelights', (widthM) => {
     const cfg = instantiateOfficialProduct(`casetta-bologna-${widthM}x3`)
     expect(cfg.openings).toHaveLength(4)
@@ -115,4 +184,13 @@ describe('starting templates', () => {
     ])
     expect(validateConfiguration(cfg).openingIssues).toEqual({})
   })
+})
+
+it('builds the porch room from its own dimensions, not the mistyped 7100 cm width', () => {
+  const config = instantiateOfficialProduct('casetta-3x3-70-portico-4')
+  expect(config.dimensions).toMatchObject({ widthM: 3, depthM: 3.7 })
+  expect(config.leftPorchM).toBe(4)
+  expect(config.openings.map((o) => o.wall)).toEqual(['left', 'left', 'front'])
+  expect(validateConfiguration(config).valid).toBe(true)
+  expect(parseCabinConfig(JSON.parse(JSON.stringify(config))).ok).toBe(true)
 })

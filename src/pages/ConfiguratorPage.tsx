@@ -1,8 +1,10 @@
 import { ChevronUp, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
-import { ASSEMBLY_STAGES } from '@/components/viewer/assembly'
+import type { CabinConfiguration } from '@/domain/cabin/types'
 import { ViewBar } from '@/components/editor/ViewBar'
+import { MeasurementHint } from '@/components/editor/InspectionMenu'
+import { PresentationBar } from '@/components/editor/PresentationBar'
 import { SelectionCard, ViewerHint } from '@/components/editor/ViewerHud'
 import { BuildSteps } from '@/components/editor/BuildSteps'
 import { CatalogDialog } from '@/components/catalog/CatalogDialog'
@@ -42,9 +44,8 @@ export default function ConfiguratorPage() {
   const setToast = viewer.setToast
   const [confirmNew, setConfirmNew] = useState(false)
   const motion = useMotion()
-  const [skipped, setSkipped] = useState(false)
-  const [replay, setReplay] = useState(0)
-  const [stage, setStage] = useState(0)
+  const [buildConfig, setBuildConfig] = useState<CabinConfiguration | null>(null)
+  const [timeline, setTimeline] = useState<gsap.core.Timeline | null>(null)
   const root = useRef<HTMLDivElement>(null)
 
   // One-time entrance. Props are cleared afterwards so layout and positioning stay CSS-owned.
@@ -100,10 +101,35 @@ export default function ConfiguratorPage() {
     return () => clearTimeout(id)
   }, [toast, setToast])
 
+  const projectId = est.config.id
+  const lastProject = useRef(projectId)
+  useEffect(() => {
+    if (lastProject.current === projectId) return
+    lastProject.current = projectId
+    useViewerStore.getState().resetInspection()
+  }, [projectId])
+
+  // Measured points are fixed in space, so they no longer describe a design whose geometry changed.
+  const { dimensions, roof, openings, footprint, extension } = est.config
+  const geometry = JSON.stringify([projectId, dimensions, roof, openings, footprint, extension])
+  const lastGeometry = useRef(geometry)
+  useEffect(() => {
+    if (lastGeometry.current === geometry) return
+    lastGeometry.current = geometry
+    useViewerStore.getState().clearMeasurements()
+  }, [geometry])
+
   // Keyboard shortcuts: undo/redo, delete the selected opening or extension.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e.target)) return
+      if (isTyping(e.target) || e.defaultPrevented) return
+      if (useViewerStore.getState().presenting) {
+        if (e.key === 'Escape') useViewerStore.getState().setPresenting(false)
+        return
+      }
+      const inspection = useViewerStore.getState()
+      if (inspection.mode === '3d' && inspection.view !== 'interior' && !inspection.walkthrough && (inspection.measuring || inspection.explosion > 0 || inspection.section.axis !== 'off') &&
+          (e.key === 'Delete' || e.key === 'Backspace')) return
       const mod = e.metaKey || e.ctrlKey
       if (mod && e.key.toLowerCase() === 'z') {
         e.preventDefault()
@@ -131,6 +157,14 @@ export default function ConfiguratorPage() {
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection?.kind === 'stair') {
         e.preventDefault(); removeStair(selection.id); select(null)
       } else if (e.key === 'Escape') {
+        if (buildConfig) { setBuildConfig(null); return }
+        const state = useViewerStore.getState()
+        // These tools only exist in the exterior 3D view; elsewhere Escape acts on what is visible.
+        if (state.mode === '3d' && state.view !== 'interior' && !state.walkthrough) {
+          if (state.measuring) { state.setMeasuring(false); return }
+          if (state.section.axis !== 'off') { state.setSection({ axis: 'off' }); return }
+          if (state.explosion > 0) { state.setExplosion(0); return }
+        }
         select(null)
         useViewerStore.getState().setPlanTool('select')
         useViewerStore.getState().setViewportTool('select')
@@ -147,12 +181,14 @@ export default function ConfiguratorPage() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [undo, redo, removeOpening, removeExtension, removePartition, removeStair, select, selection])
+  }, [undo, redo, removeOpening, removeExtension, removePartition, removeStair, select, selection, buildConfig])
 
   const recoveryRequired = useProjectStore((s) => s.recoveryRequired)
   const walking = viewer.mode === '3d' && viewer.walkthrough
+  const presenting = viewer.mode === '3d' && viewer.presenting
+  const ownsFullscreen = useRef(false)
   // Walk mode is full screen: settings, price and camera controls step out of the way.
-  const panelOpen = viewer.inspectorOpen && !walking
+  const panelOpen = viewer.inspectorOpen && !walking && !presenting
   /** Width in px covered by the floating settings panel, including its margins. */
   const panelInset = wide && panelOpen ? 336 : 0
   /** The cabin and plan are centred in what the panel and the dock leave free. */
@@ -160,21 +196,36 @@ export default function ConfiguratorPage() {
   const standing = viewer.mode === '3d' && !viewer.walkthrough && viewer.view === 'interior'
   // Going inside ends the build-up, so it neither moves the camera nor replays on the way out.
   const inside = walking || standing
-  useEffect(() => { if (inside) setSkipped(true) }, [inside])
+  useEffect(() => {
+    if (buildConfig && (!motion || presenting || inside || viewer.mode !== '3d' || viewer.measuring || viewer.section.axis !== 'off' || viewer.explosion > 0 || buildConfig !== est.config)) {
+      setBuildConfig(null)
+    }
+  }, [motion, presenting, inside, viewer.mode, viewer.measuring, viewer.section.axis, viewer.explosion, buildConfig, est.config])
+  useEffect(() => {
+    if (presenting || !ownsFullscreen.current) return
+    ownsFullscreen.current = false
+    if (document.fullscreenElement === document.documentElement) void document.exitFullscreen().catch(() => undefined)
+  }, [presenting])
   /** The cabin is still assembling, so size lines wait until it stands. */
-  const building = !inside && viewer.mode === '3d' && motion && !skipped && stage < ASSEMBLY_STAGES
-  const replayBuild = () => { setSkipped(false); setStage(0); setReplay((n) => n + 1) }
+  const building = motion && !inside && !presenting && !viewer.measuring && viewer.section.axis === 'off' && viewer.explosion === 0 && buildConfig === est.config
+  const replayBuild = () => {
+    viewer.setSection({ axis: 'off' })
+    viewer.setMeasuring(false)
+    viewer.setExplosion(0)
+    setBuildConfig(est.config)
+    timeline?.restart()
+  }
 
   return (
     <div ref={root} className={cn('studio relative flex h-dvh flex-col overflow-hidden', motion && 'studio-motion')}>
-      <TopBar
+      {!presenting && <TopBar
         onMessage={setToast}
         onNew={() => setConfirmNew(true)}
         onOpenHub={(tab) => { setHubTab(tab); setHubOpen(true) }}
         hidden={walking}
         panelOpen={panelOpen}
         onTogglePanel={wide ? () => viewer.toggle('inspectorOpen') : undefined}
-      />
+      />}
       <div className="relative flex min-h-0 flex-1 flex-col">
         <main className="relative min-h-0 min-w-0 flex-1" aria-label={viewer.mode === 'plan' ? t('plan.label') : t('view.label')}>
           {viewer.mode === 'plan' ? (
@@ -187,7 +238,7 @@ export default function ConfiguratorPage() {
                 onReady={() => window.dispatchEvent(new Event('casa-scene-ready'))}
                 config={est.config}
                 cutaway={viewer.cutaway}
-                exploded={viewer.exploded}
+                explosion={presenting ? 0 : viewer.explosion}
                 walkthrough={viewer.walkthrough}
                 isolatedFloorId={viewer.isolateFloor ? est.config.building?.activeFloorId : undefined}
                 selection={selection}
@@ -195,11 +246,11 @@ export default function ConfiguratorPage() {
                 onMoveOpening={(id, offset, sill) => moveOpening(id, offset, sill, undefined, true)}
                 view={viewer.view}
                 viewNonce={viewer.viewNonce}
-                showDimensions={viewer.showDimensions && !building}
+                showDimensions={viewer.showDimensions && !building && !presenting}
                 detailedDimensions={viewer.detailedDimensions}
                 showRoof={viewer.showRoof}
                 insetRight={viewInset}
-                assembly={motion && !skipped ? { replay, onStage: setStage } : undefined}
+                assembly={building ? { onTimeline: setTimeline } : undefined}
               />
             </div>
           )}
@@ -210,7 +261,16 @@ export default function ConfiguratorPage() {
             {recoveryRequired && <p role="alert" className="pointer-events-auto absolute inset-x-3 top-14 rounded-xl bg-warn-soft px-4 py-2 text-sm text-warn">{t('floors.recovery')}</p>}
             <ModelStatusPill />
             {walking && <WalkthroughHud />}
-            {!walking && (
+            {presenting && <div className="absolute bottom-4 left-0 right-0 flex justify-center">
+              <PresentationBar projectId={est.config.id} name={est.config.name} fullscreen={() => {
+                if (document.fullscreenElement) {
+                  void document.exitFullscreen().then(() => { ownsFullscreen.current = false }, () => undefined)
+                } else {
+                  void document.documentElement.requestFullscreen().then(() => { ownsFullscreen.current = true }, () => undefined)
+                }
+              }} />
+            </div>}
+            {!walking && !presenting && (
               <>
                 <div className={cn('absolute left-3 lg:bottom-3', viewer.priceOpen ? 'max-lg:top-[5.65rem]'
                   : 'max-lg:left-auto max-lg:right-2 max-lg:-top-[3.4rem] sm:max-lg:right-3')}>
@@ -225,8 +285,8 @@ export default function ConfiguratorPage() {
                       <button type="button" className="h-8 shrink-0 rounded-full bg-forest px-4 font-bold text-paper" onClick={() => viewer.setView('iso')}>{t('interior.exit')}</button>
                     </div>
                   )}
-                  {viewer.mode === '3d' && !standing && (motion && !skipped && stage < ASSEMBLY_STAGES ? (
-                    <BuildSteps stage={stage} onSkip={() => setSkipped(true)} />
+                  {viewer.mode === '3d' && !standing && (viewer.measuring ? <MeasurementHint /> : viewer.section.axis !== 'off' ? null : building ? (
+                    <BuildSteps timeline={timeline} onSkip={() => setBuildConfig(null)} />
                   ) : selection ? (
                     <SelectionCard />
                   ) : (
@@ -245,7 +305,7 @@ export default function ConfiguratorPage() {
           </div>
         </main>
 
-        {walking ? null : wide ? (
+        {walking || presenting ? null : wide ? (
           panelOpen && (
             <aside className="studio-aside absolute bottom-3 right-3 top-[7.4rem] z-20 w-[312px]">
               <div className="studio-panel studio-glass h-full overflow-hidden rounded-2xl">
@@ -300,7 +360,7 @@ export default function ConfiguratorPage() {
           reset()
           // Also drop temporary view states so the restored project is shown as it first appears.
           viewer.setCutaway(false)
-          viewer.setExploded(false)
+          viewer.setExplosion(0)
           viewer.setPlanTool('select')
           if (viewer.mode === '3d') viewer.setView('iso')
         }}

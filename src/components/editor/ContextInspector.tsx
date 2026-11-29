@@ -3,7 +3,7 @@ import { CONTEXT_ASSETS, contextInstances } from '@/domain/context/context'
 import { useProjectStore } from '@/store/projectStore'
 import { useViewerStore } from '@/store/viewerStore'
 import { t } from '@/lib/i18n'
-import { Group, Row } from './inspectorParts'
+import { Group, RotationField, Row } from './inspectorParts'
 
 export function ContextInspector({ id }: { id: string }) {
   const config = useProjectStore((s) => s.config)
@@ -36,13 +36,7 @@ export function ContextInspector({ id }: { id: string }) {
           }} />
       </label>)}
     </div></Row>
-    <Row><label className="flex w-full items-center justify-between gap-2 text-xs text-muted">
-      {t('viewtool.rotateContext')}
-      <select className={selectStyle} value={item.facing}
-        onChange={(event) => change({ facing: Number(event.currentTarget.value) as typeof item.facing })}>
-        {[0, 90, 180, 270].map((angle) => <option key={angle} value={angle}>{angle}°</option>)}
-      </select>
-    </label></Row>
+    <Row><RotationField value={item.facing} onCommit={(facing) => change({ facing })} /></Row>
     <Row><div className="flex flex-wrap gap-1.5">
       <Button size="sm" variant="secondary" onClick={() => change({ hidden: !item.hidden })}>{t(item.hidden ? 'viewtool.showObject' : 'viewtool.hideObject')}</Button>
       <Button size="sm" variant="secondary" onClick={() => duplicateContext(id)}>{t('viewtool.duplicateContext')}</Button>
