@@ -35,7 +35,7 @@ export type FloorThicknessMm = (typeof FLOOR_THICKNESSES_MM)[number]
 export const GLAZINGS = ['single', 'double', 'premium'] as const
 export type Glazing = (typeof GLAZINGS)[number]
 
-export const WOOD_TONES = ['natural', 'honey', 'walnut', 'grey', 'red'] as const
+export const WOOD_TONES = ['natural', 'whitewash', 'honey', 'walnut', 'grey', 'red'] as const
 export type WoodTone = (typeof WOOD_TONES)[number]
 
 export const FRAME_FINISHES = ['natural', 'honey', 'walnut', 'white', 'anthracite'] as const

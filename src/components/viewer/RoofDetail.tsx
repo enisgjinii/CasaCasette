@@ -4,9 +4,11 @@ import type { CabinConfiguration, RoofCovering } from '@/domain/cabin/types'
 import { ROOF_LIMITS } from '@/data/limits'
 import { frontRoofOverhang, rearRoofOverhang, type RoofSlab } from '@/domain/geometry/roofs'
 import { roofHeightAt } from '@/domain/geometry/walls'
+import { buildHipCapGeometry } from './buildGeometry'
+import { fasciaMaterial } from './materials'
 
 const COVERING_COLOR: Record<RoofCovering, string> = {
-  timber: '#c9a276', 'shingles-red': '#7c2a2c', 'shingles-green': '#3f5c45', 'steel-moro': '#54423a',
+  timber: '#c4ab8a', 'shingles-red': '#764842', 'shingles-green': '#4e5d4a', 'steel-moro': '#54423a',
 }
 
 const unitBox = new THREE.BoxGeometry(1, 1, 1)
@@ -130,7 +132,7 @@ export function RoofRelief({ slab, covering }: { slab: RoofSlab; covering: RoofC
     const matrix = new THREE.Matrix4()
     const rotation = new THREE.Quaternion()
     const color = new THREE.Color()
-    const spread = covering === 'steel-moro' ? 0.03 : covering === 'timber' ? 0.2 : 0.28
+    const spread = covering === 'steel-moro' ? 0.03 : covering === 'timber' ? 0.12 : 0.15
     layout.parts.forEach((p, i) => {
       rotation.setFromAxisAngle(new THREE.Vector3(1, 0, 0), p.tilt)
       matrix.compose(new THREE.Vector3(p.x, p.y, p.z), rotation, new THREE.Vector3(p.sx, p.sy, p.sz))
@@ -156,6 +158,38 @@ export function RoofRelief({ slab, covering }: { slab: RoofSlab; covering: RoofC
 }
 
 const gutterMetal = new THREE.MeshStandardMaterial({ color: '#6b4a38', roughness: 0.35, metalness: 0.7, side: THREE.DoubleSide })
+
+export function HipCap({ slab, previous, covering }: { slab: RoofSlab; previous: RoofSlab; covering: RoofCovering }) {
+  const geometry = useMemo(() => buildHipCapGeometry(slab, previous), [slab, previous])
+  useEffect(() => () => geometry.dispose(), [geometry])
+  return <mesh geometry={geometry} material={coveringMaterial(covering)} castShadow receiveShadow />
+}
+
+/** Trim the perimeter of a roof face, leaving the gable ridge and the hips free for their caps. */
+export function RoofFascia({ slab, config }: { slab: RoofSlab; config: CabinConfiguration }) {
+  const { woodTone, frame } = config.finishes
+  const paintedWhite = config.productId === 'casetta-bologna-3x3' && frame === 'white'
+  const material = fasciaMaterial(woodTone, paintedWhite)
+  const isHip = config.footprint?.shape === 'corner'
+  const perimeter = slab.corners.slice(0, isHip ? 2 : 4).map((point) => new THREE.Vector3(...point))
+  const diagonal = new THREE.Vector3(...slab.corners[2]).sub(perimeter[0]!)
+  const normal = perimeter[1]!.clone().sub(perimeter[0]!).cross(diagonal).normalize()
+  const height = Math.max(0.066, slab.thicknessM + 0.028)
+  const thickness = 0.018
+  return (isHip ? [0] : [0, 1, 2, 3]).map((index) => {
+    const start = perimeter[index]!
+    const end = perimeter[(index + 1) % perimeter.length]!
+    if (!isHip && config.roof.type === 'gable' && index === 1) return null
+    const edge = end.clone().sub(start)
+    const yaw = Math.atan2(-edge.z, edge.x)
+    const pitch = Math.atan2(edge.y, Math.hypot(edge.x, edge.z))
+    const centre = start.clone().lerp(end, 0.5)
+    centre.y += slab.thicknessM / Math.abs(normal.y) - height / 2
+    return <mesh key={index} position={centre} rotation={new THREE.Euler(0, yaw, pitch, 'YXZ')} material={material} castShadow receiveShadow>
+      <boxGeometry args={[edge.length() + thickness, height, thickness]} />
+    </mesh>
+  })
+}
 
 /** Ridge capping, plus half-round gutters and downpipes when that accessory is selected (rectangular gables). */
 export function RoofTrim({ config }: { config: CabinConfiguration }) {

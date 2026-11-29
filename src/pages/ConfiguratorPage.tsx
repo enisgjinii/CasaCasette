@@ -80,7 +80,7 @@ export default function ConfiguratorPage() {
     if (!id || !SITE_CATALOG.some((p) => p.id === id)) return
     history.replaceState(null, '', location.pathname)
     load(instantiateOfficialProduct(id))
-    useViewerStore.getState().setMode('3d')
+    useViewerStore.getState().setView('catalogue')
   }, [load])
 
   // Shared link (#p=…): validate, then load.

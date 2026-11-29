@@ -10,14 +10,13 @@ import { buildWallModel, type WallSegment } from '@/domain/geometry/wallModel'
 import { cabinFootprint, wallSegments } from '@/domain/footprint/segments'
 import { wallFrame, roofHeightAt, wallThicknessM } from '@/domain/geometry/walls'
 import { validateOpening, type ValidationReport } from '@/domain/validation/validate'
-import { ExtrudeGeometry, Quaternion, Shape, Vector2, Vector3 } from 'three'
+import { ExtrudeGeometry, Shape, Vector2 } from 'three'
 import type { Footprint } from '@/domain/footprint/footprint'
-import type { RoofSlab } from '@/domain/geometry/roofs'
 import { Firewood } from './Firewood'
 import { buildSlabGeometry, buildWallGeometry } from './buildGeometry'
 import { CornerPosts, Purlins } from './LogDetails'
 import { assemblyPart } from './assembly'
-import { RoofRelief, RoofTrim } from './RoofDetail'
+import { HipCap, RoofFascia, RoofRelief, RoofTrim } from './RoofDetail'
 import { OpeningMesh } from './OpeningMesh'
 import { ExtensionModel } from './ExtensionModel'
 import { timberWallMaterial, endGrainMaterial, floorMaterial, roofEdgeMaterial, roofMaterial, wallMaterial } from './materials'
@@ -144,29 +143,21 @@ function CornerFloor({ footprint, thicknessM, tone }: { footprint: Footprint; th
   return <mesh geometry={geometry} material={floorMaterial(tone)} receiveShadow />
 }
 
-/** Capping along one hip of a pyramid roof (from the eave corner to the apex). */
-function HipRidge({ slab, covering }: { slab: RoofSlab; covering: CabinConfiguration['roof']['covering'] }) {
-  const from = new Vector3(...slab.corners[0])
-  const along = new Vector3(...slab.corners[2]).sub(from)
-  const rotation = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), along.clone().normalize())
-  return <mesh position={from.clone().addScaledVector(along, 0.5).setY(from.y + along.y / 2 + slab.thicknessM + 0.01)} quaternion={rotation} material={roofEdgeMaterial(covering)} castShadow>
-    <cylinderGeometry args={[0.035, 0.035, along.length(), 8]} />
-  </mesh>
-}
-
 function Roof({ config }: { config: CabinConfiguration }) {
   const { dimensions, roof } = config
   const slabs = useMemo(() => buildRoofSlabs(config), [dimensions, roof, config.footprint]) // eslint-disable-line react-hooks/exhaustive-deps
   const geometries = useMemo(() => slabs.map(buildSlabGeometry), [slabs])
   useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries])
-  const materials = useMemo(() => [roofMaterial(roof.covering), roofEdgeMaterial(roof.covering)], [roof.covering])
+  const materials = useMemo(() => [roofMaterial(roof.covering), roofEdgeMaterial()], [roof.covering])
+  const isHip = config.footprint?.shape === 'corner'
   return (
     <>
       {geometries.map((g, i) => (
         <group key={i} userData={assemblyPart(3, i + 1, [0, 3.2, 0])}>
           <mesh geometry={g} material={materials} castShadow receiveShadow />
-          {config.footprint?.shape !== 'corner' && <RoofRelief slab={slabs[i]!} covering={roof.covering} />}
-          {config.footprint?.shape === 'corner' && <HipRidge slab={slabs[i]!} covering={roof.covering} />}
+          {!isHip && <RoofRelief slab={slabs[i]!} covering={roof.covering} />}
+          {isHip && <HipCap slab={slabs[i]!} previous={slabs[(i + slabs.length - 1) % slabs.length]!} covering={roof.covering} />}
+          {(!config.footprint || isHip) && <RoofFascia slab={slabs[i]!} config={config} />}
         </group>
       ))}
     </>

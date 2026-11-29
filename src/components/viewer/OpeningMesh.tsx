@@ -153,9 +153,9 @@ export function OpeningMesh({ opening, hole, thicknessM: t, tone, selected, inva
   return (
     <group ref={root} {...handlers}>
       {grid && panes === 2 ? (
-        // Two glazed leaves meeting in the middle, as on the product photos.
+        // A narrow reveal separates the two leaves at the meeting stile.
         [hole.u0, (hole.u0 + hole.u1) / 2].map((a, i) => (
-          <CottageOpening key={i} isDoor={opening.kind === 'door'} grid={grid} u0={a} u1={a + (hole.u1 - hole.u0) / 2} v0={hole.v0} v1={hole.v1}
+          <CottageOpening key={i} isDoor={opening.kind === 'door'} grid={grid} u0={a + (i === 1 ? 0.003 : 0)} u1={a + w / 2 - (i === 0 ? 0.003 : 0)} v0={hole.v0} v1={hole.v1}
             thicknessM={t} tone={tone} finish={frameFinish} glassTint={glassTint} solidShare={0.22}
             meetingEdge={i === 0 ? 'right' : 'left'} showHandle={i === 0} />
         ))

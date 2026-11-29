@@ -15,6 +15,10 @@ function get<T extends THREE.Material>(key: string, make: () => T): T {
 
 export type Highlight = 'none' | 'hover' | 'selected'
 
+const woodTint: Record<WoodTone, string> = {
+  natural: '#d8cdbb', whitewash: '#f3e9d4', honey: '#dcb987', walnut: '#8a5f3d', grey: '#aeaca6', red: '#904237',
+}
+
 const emissive = (m: THREE.MeshStandardMaterial, h: Highlight) => {
   m.emissive = new THREE.Color(ACCENT)
   m.emissiveIntensity = h === 'selected' ? 0.16 : h === 'hover' ? 0.08 : 0
@@ -23,7 +27,7 @@ const emissive = (m: THREE.MeshStandardMaterial, h: Highlight) => {
 export const wallMaterial = (tone: WoodTone, h: Highlight) =>
   get(`wall:${tone}:${h}`, () => {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.78, metalness: 0 })
-    const tint = { natural: '#d8cdbb', honey: '#e2bf8c', walnut: '#8a5f3d', grey: '#aeaca6', red: '#b02a20' }[tone]
+    const tint = woodTint[tone]
     const fallback = () => {
       m.map = woodTexture(tone)
       m.color.set('#ffffff')
@@ -31,7 +35,7 @@ export const wallMaterial = (tone: WoodTone, h: Highlight) =>
     }
     const real = plankTexture(fallback)
     if (real) {
-      m.map = real
+      m.map = tone === 'whitewash' ? null : real
       m.bumpMap = real
       m.bumpScale = 0.012
       m.color.set(tint)
@@ -50,18 +54,24 @@ export const roofMaterial = (covering: RoofCovering) =>
       }
       m.map = roofTimberTexture(fallback)
       m.bumpMap = m.map
-      m.bumpScale = 1.2
+      m.bumpScale = 0.035
       m.color.set('#a8998a')
       return m
     }
     return new THREE.MeshStandardMaterial({ map: roofTexture(covering), roughness: covering === 'steel-moro' ? 0.5 : 0.9, metalness: covering === 'steel-moro' ? 0.35 : 0 })
   })
 
-export const roofEdgeMaterial = (covering: RoofCovering) =>
-  get(`roofedge:${covering}`, () => {
+export const roofEdgeMaterial = () =>
+  get('roofedge', () => {
     // Whatever the covering, the roof is boarded: timber shows on the underside and edges of the overhang.
-    return new THREE.MeshStandardMaterial({ map: woodTexture('natural'), color: '#f0dcc0', roughness: 0.7 })
+    return new THREE.MeshStandardMaterial({ map: woodTexture('natural'), color: '#e8d8c2', roughness: 0.82 })
   })
+
+export const fasciaMaterial = (tone: WoodTone, paintedWhite: boolean) =>
+  get(`fascia:${tone}:${paintedWhite}`, () => new THREE.MeshStandardMaterial({
+    color: paintedWhite ? FRAME_COLORS.white : woodTint[tone],
+    roughness: 0.82,
+  }))
 
 /** Rafter / purlin ends under the roof edge. */
 export const beamMaterial = () =>
@@ -124,27 +134,32 @@ export const floorMaterial = (tone: WoodTone) =>
 export const endGrainMaterial = (tone: WoodTone) =>
   get(`endgrain:${tone}`, () => {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 })
-    m.color.set({ natural: '#d8cdbb', honey: '#e2bf8c', walnut: '#8a5f3d', grey: '#aeaca6', red: '#b02a20' }[tone])
-    m.map = endGrainTexture(() => {
+    m.color.set(woodTint[tone])
+    const grain = endGrainTexture(() => {
       m.map = woodTexture(tone)
+      m.bumpMap = null
       m.needsUpdate = true
     })
+    m.map = tone === 'whitewash' ? null : grain
+    m.bumpMap = tone === 'whitewash' ? grain : null
+    m.bumpScale = 0.025
     return m
   })
 
 /** Quiet longitudinal grain without painted screw heads or oversized black grooves. */
 export const timberWallMaterial = (tone: WoodTone, highlight: Highlight) =>
   get(`jointwall:${tone}:${highlight}`, () => {
-    const m = new THREE.MeshStandardMaterial({ roughness: 0.68, metalness: 0 })
-    m.color.set({ natural: '#d8cdbb', honey: '#e2bf8c', walnut: '#8a5f3d', grey: '#aeaca6', red: '#b02a20' }[tone])
-    m.map = jointTimberTexture(() => {
+    const m = new THREE.MeshStandardMaterial({ roughness: 0.83, metalness: 0 })
+    m.color.set(woodTint[tone])
+    const grain = jointTimberTexture(() => {
       m.map = woodTexture(tone)
       m.bumpMap = null
       m.color.set('#ffffff')
       m.needsUpdate = true
     })
-    m.bumpMap = m.map
-    m.bumpScale = 1.4
+    m.map = tone === 'whitewash' ? null : grain
+    m.bumpMap = grain
+    m.bumpScale = 0.045
     emissive(m, highlight)
     return m
   })

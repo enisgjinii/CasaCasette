@@ -105,6 +105,10 @@ describe('starting templates', () => {
     const cfg = instantiateOfficialProduct(id)
     expect(cfg.dimensions).toMatchObject({ widthM: side, depthM: side })
     expect(cfg.footprint?.shape).toBe('corner')
+    if (id === 'casetta-venezia-3x3') {
+      expect(cfg.footprint).toMatchObject({ notchXM: 1.1, notchZM: 1.1 })
+      expect(cfg.roof.boardThicknessM).toBe(0.02)
+    }
     expect(cfg.openings.filter((opening) => opening.kind === 'window')).toHaveLength(windowCount)
     expect(cfg.openings.filter((opening) => opening.kind === 'door')).toMatchObject([
       { wall: 'corner', variant: 'door-double-glazed', widthM: doorWidth, heightM: 1.77 },

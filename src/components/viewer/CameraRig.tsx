@@ -32,6 +32,7 @@ interface Props {
   insetRight: number
   selection: Selection
   projectId: string
+  productId?: string
 }
 
 const FOV = 32
@@ -40,6 +41,15 @@ const directions = {
   iso: [1, 1, 1], front: [0, 0, 1], back: [0, 0, -1],
   left: [-1, 0, 0], right: [1, 0, 0], top: [0, 1, 0],
 } as const
+
+function viewDirection(view: ViewPreset, productId?: string): readonly [number, number, number] {
+  if (view === 'catalogue') {
+    if (productId === 'casetta-venezia-3x3') return [1, 0.37, 1]
+    if (productId === 'casetta-pescara-6x4' || productId?.startsWith('casetta-bologna-')) return [-0.7, 0.35, 1]
+    return [0.72, 0.38, 1]
+  }
+  return directions[view === 'interior' ? 'iso' : view]
+}
 
 const isOrtho = (camera: Lens): camera is THREE.OrthographicCamera => 'isOrthographicCamera' in camera
 
@@ -163,7 +173,7 @@ export function CameraRig(props: Props) {
   }
 
   useEffect(() => {
-    const direction = new THREE.Vector3(...(orbitDirection ?? directions[view === 'interior' ? 'iso' : view])).normalize()
+    const direction = new THREE.Vector3(...(orbitDirection ?? viewDirection(view, latest.current.productId))).normalize()
     go(poseForBox(boxFor(true), direction, frame.current, framingScale), first.current || !animate)
     first.current = false
     // A geometry edit and a projection-only switch preserve the current orbit pose.

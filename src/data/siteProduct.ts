@@ -208,6 +208,8 @@ export function configFromSite(id: string, name: string): CabinConfiguration | n
   const pitchDeg = clamp(Math.atan2(Math.max(0, ridge - eave), widthM / 2) * 180 / Math.PI, ROOF_LIMITS.pitchDeg.min, ROOF_LIMITS.pitchDeg.max)
   const overhang = parseOverhang(spec.overhang)
   const overhangM = round(clamp(overhang.sideM ?? 0.2, ROOF_LIMITS.overhangM.min, ROOF_LIMITS.overhangM.max))
+  const listedRoofBoardMm = Number(/spessore\s*(\d+)\s*mm/i.exec(spec.roof ?? '')?.[1])
+  const boardThicknessM = listedRoofBoardMm >= 10 && listedRoofBoardMm <= 100 ? listedRoofBoardMm / 1000 : undefined
   let config: CabinConfiguration = {
     ...base,
     id,
@@ -215,7 +217,7 @@ export function configFromSite(id: string, name: string): CabinConfiguration | n
     dimensions: { widthM, depthM, wallHeightM: eave },
     wallThicknessMm: wallThickness(spec.walls),
     cornerJoint: 'protruding',
-    roof: { ...base.roof, type: 'gable', pitchDeg, overhangM, covering: 'timber',
+    roof: { ...base.roof, type: 'gable', pitchDeg, overhangM, covering: 'timber', ...boardThicknessM && { boardThicknessM },
       frontOverhangM: round(clamp(overhang.frontM ?? overhangM, 0, ROOF_LIMITS.frontOverhang.maxM)) },
     openings: [],
   }
@@ -233,8 +235,8 @@ export function configFromSite(id: string, name: string): CabinConfiguration | n
   const cornerShape = CORNER_PRODUCTS[id]
   if (cornerShape) {
     const side = Math.min(widthM, depthM)
-    // The published pages give no angled-face size: this cut is an estimate that fits the listed door.
-    const cut = round(Math.min(1.3, side - 1.2))
+    // The Venezia plan shows 1.90 m straight runs along both sides of the 3.00 m outline.
+    const cut = id === 'casetta-venezia-3x3' ? 1.1 : round(Math.min(1.3, side - 1.2))
     config.footprint = { shape: 'corner', at: 'se', notchXM: cut, notchZM: cut }
     config.cornerJoint = 'flush'
     config.roof = { ...config.roof, covering: 'shingles-red', frontOverhangM: undefined,
@@ -242,9 +244,11 @@ export function configFromSite(id: string, name: string): CabinConfiguration | n
     config.finishes = { ...config.finishes, ...cornerShape }
   }
   const photo = LOOKS[id]
-  const observed = id === 'casetta-pescara-6x4' && photo ? {
-    ...photo, openings: photo.openings.map((opening, index) => ({ ...opening, offsetM: PESCARA_FRONT_OFFSETS[index] })),
-  } : photo
+  let observed = photo
+  if (photo && id === 'casetta-pescara-6x4') {
+    observed = { ...photo, openings: photo.openings.map((opening, index) => ({ ...opening, offsetM: PESCARA_FRONT_OFFSETS[index] })) }
+  }
+  if (photo && id === 'casetta-bologna-3x3') observed = { ...photo, look: { ...photo.look, woodTone: 'whitewash' } }
   if (observed) config = applyLook(config, observed, ridge, eave)
   if (id === 'preingresso-roulotte-470x320') {
     // The plan sheet shows the 4.70 m dimension along both modules.

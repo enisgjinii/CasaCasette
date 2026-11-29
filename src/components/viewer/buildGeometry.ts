@@ -153,7 +153,10 @@ export function buildSlabGeometry(slab: RoofSlab): THREE.BufferGeometry {
   const c = slab.corners.map((p) => new THREE.Vector3(...p))
   const [c0, c1, , c3] = c as [THREE.Vector3, THREE.Vector3, THREE.Vector3, THREE.Vector3]
   const axisU = c1.clone().sub(c0).normalize()
-  const axisV = c3.clone().sub(c0).normalize()
+  const axisV = c3.clone().sub(c0)
+  // On a hip, the third point is the peak. Project out the eave direction so shingle courses
+  // follow the eave and retain their width and spacing on the triangular surface.
+  axisV.addScaledVector(axisU, -axisV.dot(axisU)).normalize()
   const n = new THREE.Vector3().crossVectors(c3.clone().sub(c0), c1.clone().sub(c0)).normalize()
   if (n.y < 0) n.negate()
   const top = c.map((p) => p.clone().addScaledVector(n, slab.thicknessM))
@@ -175,6 +178,37 @@ export function buildSlabGeometry(slab: RoofSlab): THREE.BufferGeometry {
     m.poly([c[i]!, c[j]!, top[j]!, top[i]!], sideN, () => [0.5, 0.5])
   }
   return m.build(topIndexCount)
+}
+
+/** A folded cap follows both roof faces at a hip and covers the join between their slabs. */
+export function buildHipCapGeometry(slab: RoofSlab, previous: RoofSlab): THREE.BufferGeometry {
+  const [eave, edgeEnd, peak] = slab.corners.map((p) => new THREE.Vector3(...p)) as [THREE.Vector3, THREE.Vector3, THREE.Vector3]
+  const otherEnd = new THREE.Vector3(...previous.corners[0])
+  const ridge = peak.clone().sub(eave)
+  const raised = (point: THREE.Vector3, faceEnd: THREE.Vector3, width: number) => {
+    const edge = faceEnd.clone().sub(eave)
+    const normal = new THREE.Vector3().crossVectors(edge, ridge).normalize()
+    const across = edge.addScaledVector(ridge, -edge.dot(ridge) / ridge.lengthSq()).normalize()
+    // Move across the actual surface before raising the cap vertically clear of the boards.
+    return point.clone().addScaledVector(across, width).add(new THREE.Vector3(0, slab.thicknessM / Math.abs(normal.y) + 0.005, 0))
+  }
+  const centre = (point: THREE.Vector3) =>
+    raised(point, edgeEnd, 0).lerp(raised(point, otherEnd, 0), 0.5).add(new THREE.Vector3(0, 0.007, 0))
+  const capWidth = 0.065
+  const inset = Math.min(capWidth / ridge.length(), 0.25)
+  const lower = eave.clone().lerp(peak, inset)
+  const upper = peak.clone().lerp(eave, inset)
+  const start = centre(lower)
+  const end = centre(peak)
+  const mesh = new Mesh()
+  for (const faceEnd of [edgeEnd, otherEnd]) {
+    const outerStart = raised(lower, faceEnd, capWidth)
+    const outerEnd = raised(upper, faceEnd, capWidth * 0.55)
+    const normal = end.clone().sub(start).cross(outerStart.clone().sub(start)).normalize()
+    if (normal.y < 0) normal.negate()
+    mesh.poly([centre(eave), start, end, outerEnd, outerStart], normal, () => [0.5, 0.5])
+  }
+  return mesh.build()
 }
 
 /**

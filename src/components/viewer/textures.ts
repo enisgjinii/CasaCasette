@@ -18,9 +18,10 @@ function rng(seed: number) {
 
 const TONES: Record<WoodTone, [number, number, number]> = {
   natural: [34, 46, 62],
+  whitewash: [40, 20, 84],
   honey: [31, 58, 52],
   walnut: [26, 34, 34],
-  red: [4, 62, 32],
+  red: [8, 40, 35],
   grey: [40, 4, 58],
 }
 
@@ -105,23 +106,31 @@ export function roofTexture(covering: RoofCovering): THREE.CanvasTexture {
         }
         return
       }
-      const base = covering === 'shingles-red' ? [8, 46, 33] : [140, 22, 28]
-      const rows = 10
+      const base = covering === 'shingles-red' ? [9, 28, 35] : [120, 13, 32]
+      const rows = 7
       const rh = h / rows
       const tabs = 3
       const tw = w / tabs
       for (let r = 0; r < rows; r++) {
         for (let c = -1; c < tabs; c++) {
           const x = c * tw + (r % 2 ? tw / 2 : 0)
-          const l = base[2]! + (rand() - 0.5) * 7
+          const l = base[2]! + (rand() - 0.5) * 5
           ctx.fillStyle = `hsl(${base[0]} ${base[1]}% ${l}%)`
-          ctx.fillRect(x + 1.5, r * rh, tw - 3, rh - 1)
-          ctx.fillStyle = 'rgba(0,0,0,0.28)'
-          ctx.fillRect(x + 1.5, r * rh + rh - 4, tw - 3, 3)
+          ctx.fillRect(x, r * rh, tw, rh)
+          ctx.fillStyle = 'rgba(24,18,13,0.4)'
+          ctx.fillRect(x, r * rh + rh - 2, tw, 2)
+          ctx.fillRect(x, r * rh + rh * 0.4, 2, rh * 0.6)
         }
-        ctx.fillStyle = 'rgba(0,0,0,0.22)'
-        ctx.fillRect(0, r * rh, w, 1.4)
       }
+      // Mineral granules break up the flat colour close up and blend in the mipmaps at a distance.
+      const grain = ctx.getImageData(0, 0, w, h)
+      for (let i = 0; i < grain.data.length; i += 4) {
+        const value = (rand() - 0.5) * 25
+        grain.data[i] = grain.data[i]! + value
+        grain.data[i + 1] = grain.data[i + 1]! + value
+        grain.data[i + 2] = grain.data[i + 2]! + value
+      }
+      ctx.putImageData(grain, 0, 0)
     }, 512, 512),
   )
 }

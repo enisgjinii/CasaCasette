@@ -139,7 +139,7 @@ export function ExtensionModel({ config, extension: ext }: Props) {
                   <boxGeometry args={[roofSlope, ROOF_T, roofZ]} />
                 </mesh>
               ))}
-              <mesh position={[cx, roofStartY + ROOF_T / 2, roofZ / 2]} material={roofEdgeMaterial(ext.roofCovering)} castShadow>
+              <mesh position={[cx, roofStartY + ROOF_T / 2, roofZ / 2]} material={roofEdgeMaterial()} castShadow>
                 <boxGeometry args={[0.08, 0.08, roofZ]} />
               </mesh>
               {Array.from({ length: ext.postCount }, (_, i) => {

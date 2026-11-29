@@ -2,7 +2,7 @@ import { caravanShelter } from '@/domain/geometry/shelter'
 import { OrientationCube } from './OrientationCube'
 import { ContextObjects } from './ContextObjects'
 import { contextPlacements } from '@/domain/context/context'
-import { useViewerStore } from '@/store/viewerStore'
+import { DEFAULT_SCENE_PRESENTATION, useViewerStore } from '@/store/viewerStore'
 import { SceneReadiness } from './SceneReadiness'
 import { Canvas, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment } from '@react-three/drei'
@@ -23,7 +23,6 @@ import { CameraRig } from './CameraRig'
 import { WalkthroughRig } from './WalkthroughRig'
 import { DimensionOverlay } from './DimensionOverlay'
 
-
 /** Redraws the (demand-mode) canvas when an image texture finishes loading. */
 function TextureWatcher() {
   const invalidate = useThree((s) => s.invalidate)
@@ -32,6 +31,22 @@ function TextureWatcher() {
     return () => window.removeEventListener(TEXTURE_EVENT, invalidate as () => void)
   }, [invalidate])
   return null
+}
+
+function SceneExposure({ exposure }: { exposure: number }) {
+  const gl = useThree((state) => state.gl)
+  const invalidate = useThree((state) => state.invalidate)
+  useEffect(() => {
+    gl.toneMappingExposure = exposure
+    invalidate()
+  }, [gl, invalidate, exposure])
+  return null
+}
+
+const lighting = {
+  garden: { key: '#fff9ef', intensity: 2.4, fill: '#fff7ec', hemisphere: '#f6f3ec', env: 0.65 },
+  studio: { key: '#fffaf1', intensity: 2.2, fill: '#f6f3ec', hemisphere: '#f4f1e9', env: 0.48 },
+  evening: { key: '#ffd6a1', intensity: 1.8, fill: '#ffd4b2', hemisphere: '#f8e5d4', env: 0.55 },
 }
 
 export default function Scene({
@@ -69,6 +84,9 @@ export default function Scene({
   useEffect(() => () => registerCapture(null), [])
   const panTool = useViewerStore((s) => s.viewportTool === 'pan')
   const showContext = useViewerStore((s) => s.showContext)
+  const presentation = useViewerStore((state) => state.presentation)
+  const { environment, shadows: showShadows, exposure } = showcase ? DEFAULT_SCENE_PRESENTATION : presentation
+  const environmentLighting = lighting[environment]
   const context = useMemo(() => {
     if (!showContext || showcase || walkthrough || exploded || deferred.id !== config.id) return []
     const items = contextPlacements(deferred)
@@ -100,7 +118,6 @@ export default function Scene({
         const { gl } = state
         if (import.meta.env.DEV) (window as unknown as { __r3f: unknown }).__r3f = state
         gl.toneMapping = THREE.NeutralToneMapping
-        gl.toneMappingExposure = 0.95
         gl.setClearColor(0x000000, 0)
         registerCapture(() => {
           // Render synchronously so the buffer is valid, then composite over white for a clean PNG.
@@ -128,9 +145,9 @@ export default function Scene({
       {/* One warm sun for form and shadows; the outdoor HDR supplies sky fill and reflections. */}
       <directionalLight
         position={[6, 9, 7]}
-        color="#fff6ea"
-        intensity={2.7}
-        castShadow
+        color={environmentLighting.key}
+        intensity={environmentLighting.intensity}
+        castShadow={showShadows}
         shadow-mapSize={[2048, 2048]}
         shadow-radius={3}
         shadow-bias={-0.0002}
@@ -143,16 +160,17 @@ export default function Scene({
         shadow-camera-far={30}
       />
       {/* Soft fill from behind so walls facing away from the sun stay readable as timber. */}
-      <directionalLight position={[-7, 5, -4]} color="#fff1e2" intensity={1.1} />
-      <hemisphereLight args={['#f6f2ea', '#8a7660', 0.6]} />
+      <directionalLight position={[-7, 5, -4]} color={environmentLighting.fill} intensity={0.85} />
+      <hemisphereLight args={[environmentLighting.hemisphere, '#8a7660', 0.6]} />
       {/* Its own boundary: loading the HDR must not suspend, and thereby reset, the whole canvas. */}
       <Suspense fallback={null}>
-        <Environment files="/environments/autumn-field-1k.hdr" resolution={256} background={false} environmentIntensity={0.7} />
+        <Environment files="/environments/autumn-field-1k.hdr" resolution={256} background={false} environmentIntensity={environmentLighting.env} />
       </Suspense>
-      {!showcase && <Ground />}
-      <ContactShadows position={[0, GROUND_Y + 0.004, 0]} scale={16} opacity={0.6} blur={1.8} far={1.4} resolution={512} color="#10120a" />
+      {!showcase && <Ground studio={environment === 'studio'} />}
+      {showShadows && <ContactShadows position={[0, GROUND_Y + 0.004, 0]} scale={16} opacity={environment === 'studio' ? 0.38 : 0.6} blur={1.8} far={1.4} resolution={512} color="#10120a" />}
       <ViewInset right={insetRight} />
 
+      <SceneExposure exposure={exposure} />
       <TextureWatcher />
       {inside && <pointLight position={[0, activePlacement.elevationM + 1.8, 0]} color="#ffe6c4" intensity={2.2} distance={8} decay={1.6} />}
       
@@ -180,6 +198,7 @@ export default function Scene({
         insetRight={insetRight}
         selection={selection}
         projectId={deferred.id}
+        productId={deferred.productId}
         view={view}
         nonce={viewNonce}
         animate={!reduced}

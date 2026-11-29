@@ -28,7 +28,7 @@ export function CottageOpening({ isDoor, grid, u0, u1, v0, v1, thicknessM: t, to
   const h = v1 - v0
   const cx = (u0 + u1) / 2
   const casing = 0.055
-  const stile = isDoor ? 0.095 : 0.05
+  const stile = isDoor ? (meetingEdge ? 0.077 : 0.095) : 0.05
   const glassBottom = isDoor ? v0 + h * solidShare : v0 + stile
   const glassTop = v1 - stile
   const gx0 = u0 + stile
@@ -59,7 +59,7 @@ export function CottageOpening({ isDoor, grid, u0, u1, v0, v1, thicknessM: t, to
         const bottom = v0 + 0.14
         return part(`p${i}`, cx, bottom + boardHeight * (i + 0.5), -t / 2 - 0.004, gw, boardHeight, t * 0.7)
       })}
-      <mesh position={[cx, glassBottom + gh / 2, -t / 2]} material={glassMaterial(glassTint)} renderOrder={2}>
+      <mesh position={[cx, glassBottom + gh / 2, -t / 2 - 0.008]} material={glassMaterial(glassTint)} renderOrder={2}>
         <boxGeometry args={[gw, gh, 0.006]} />
       </mesh>
       {Array.from({ length: grid.cols - 1 }, (_, i) => part(`m${i}`, gx0 + (gw / grid.cols) * (i + 1), glassBottom + gh / 2, -t / 2, 0.028, gh, t))}

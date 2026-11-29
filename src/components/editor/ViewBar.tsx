@@ -1,12 +1,12 @@
 import { CONTEXT_ASSETS, contextPlacements } from '@/domain/context/context'
 import { useProjectStore } from '@/store/projectStore'
-import { Hand, MousePointer2, Move, RotateCw, Armchair, ChevronDown, Footprints, House, Maximize, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react'
+import { Hand, MousePointer2, Move, RotateCw, Armchair, ChevronDown, Footprints, House, Maximize, RotateCcw, Sparkles, ZoomIn, ZoomOut, Sun } from 'lucide-react'
 import { motion, useReducedMotion } from 'motion/react'
 import type { ReactNode } from 'react'
-import { MenuContent, MenuItem, MenuRadio, MenuRoot, MenuSeparator, MenuTrigger } from '@/components/ui/Menu'
+import { MenuCheck, MenuContent, MenuItem, MenuRadio, MenuRoot, MenuSeparator, MenuTrigger } from '@/components/ui/Menu'
 import { cn } from '@/lib/cn'
 import { t } from '@/lib/i18n'
-import { useViewerStore, type Projection, type ViewPreset } from '@/store/viewerStore'
+import { DEFAULT_SCENE_PRESENTATION, useViewerStore, type Projection, type ViewPreset } from '@/store/viewerStore'
 
 type Measures = 'off' | 'main' | 'all'
 
@@ -30,6 +30,7 @@ export function ViewBar({ onReplay }: { onReplay?(): void }) {
   const reduced = useReducedMotion() || !viewer.animations
   const hasContext = useProjectStore((s) => s.config.contextObjects !== undefined || contextPlacements(s.config).length > 0)
   const views: { value: ViewPreset; label: string }[] = [
+    { value: 'catalogue', label: t('cam.catalogue') },
     { value: 'iso', label: t('cam.iso') },
     { value: 'top', label: t('arch.top') },
     { value: 'front', label: t('cam.front') },
@@ -41,6 +42,8 @@ export function ViewBar({ onReplay }: { onReplay?(): void }) {
   const measures: Measures = !viewer.showDimensions ? 'off' : viewer.detailedDimensions ? 'all' : 'main'
   const setMeasures = (value: Measures) =>
     useViewerStore.setState({ showDimensions: value !== 'off', detailedDimensions: value === 'all' })
+  const lighting = viewer.presentation
+  const updateScenePresentation = viewer.setPresentation
 
   return (
     <div role="toolbar" aria-label={t('cam.label')} className="studio-glass pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full p-1 [scrollbar-width:none]">
@@ -87,6 +90,23 @@ export function ViewBar({ onReplay }: { onReplay?(): void }) {
               ]} />
             </MenuContent>
           </MenuRoot>}
+          <MenuRoot>
+            <MenuTrigger label={t('scene.environment')} className="h-9 w-9 shrink-0 justify-center rounded-full px-0"><Sun size={16} aria-hidden /></MenuTrigger>
+            <MenuContent>
+              <MenuRadio value={lighting.environment} onChange={(environment) => updateScenePresentation({ ...lighting, environment })} options={[
+                { value: 'garden', label: t('scene.garden') },
+                { value: 'studio', label: t('scene.studio') },
+                { value: 'evening', label: t('scene.evening') },
+              ]} />
+              <MenuSeparator />
+              <MenuCheck checked={lighting.shadows} onChange={(shadows) => updateScenePresentation({ ...lighting, shadows })}>{t('scene.shadows')}</MenuCheck>
+              <div className="px-3 py-2">
+                <label htmlFor="scene-exposure" className="mb-1 flex justify-between text-xs text-muted"><span>{t('scene.exposure')}</span><span>{lighting.exposure.toFixed(2)}</span></label>
+                <input id="scene-exposure" type="range" min="0.65" max="1.25" step="0.05" value={lighting.exposure} onChange={(event) => updateScenePresentation({ ...lighting, exposure: Number(event.currentTarget.value) })} className="w-full accent-secondary" />
+              </div>
+              <MenuItem onSelect={() => updateScenePresentation(DEFAULT_SCENE_PRESENTATION)}>{t('scene.reset')}</MenuItem>
+            </MenuContent>
+          </MenuRoot>
           {hasContext && (
             <IconButton label={t('viewmenu.context')} pressed={viewer.showContext} onClick={() => viewer.toggle('showContext')}>
               <Armchair size={16} aria-hidden />

@@ -22,8 +22,11 @@ function fadeTexture() {
   return new THREE.CanvasTexture(canvas)
 }
 
-export function Ground() {
+export function Ground({ studio = false }: { studio?: boolean }) {
   const material = useMemo(() => {
+    if (studio) return new THREE.MeshStandardMaterial({
+      color: '#cfcfca', alphaMap: fadeTexture(), transparent: true, depthWrite: false, roughness: 0.92,
+    })
     const load = (name: string, color: boolean) => {
       const t = new THREE.TextureLoader().load(`/textures/ground/leafy_grass_${name}.jpg`, notifyTexture)
       t.wrapS = t.wrapT = THREE.RepeatWrapping
@@ -34,9 +37,10 @@ export function Ground() {
     }
     return new THREE.MeshStandardMaterial({
       map: load('diff', true), normalMap: load('nor_gl', false), alphaMap: fadeTexture(),
-      transparent: true, depthWrite: false, roughness: 0.95,
+      color: '#e4e8e1', normalScale: new THREE.Vector2(0.32, 0.32),
+      transparent: true, depthWrite: false, roughness: 0.98,
     })
-  }, [])
+  }, [studio])
   useEffect(() => () => {
     material.map?.dispose()
     material.normalMap?.dispose()

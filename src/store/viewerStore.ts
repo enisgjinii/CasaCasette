@@ -2,10 +2,13 @@ import { create } from 'zustand'
 
 /** `plan` = 2D floor plan editor, `3d` = orbit view of the model. */
 export type ViewMode = 'plan' | '3d'
-export type ViewPreset = 'iso' | 'top' | 'front' | 'back' | 'left' | 'right' | 'interior'
+export type ViewPreset = 'iso' | 'catalogue' | 'top' | 'front' | 'back' | 'left' | 'right' | 'interior'
 export type InspectorTab = 'structure' | 'elements' | 'finishes' | 'extension' | 'interior'
 export type ZoomKind = 'in' | 'out' | 'fit' | 'fit-building' | 'focus'
 export type Projection = 'perspective' | 'orthographic'
+export type SceneEnvironment = 'garden' | 'studio' | 'evening'
+export interface ScenePresentation { environment: SceneEnvironment; shadows: boolean; exposure: number }
+export const DEFAULT_SCENE_PRESENTATION: ScenePresentation = { environment: 'garden', shadows: true, exposure: 0.95 }
 
 export interface PlanViewport {
   /** Pixels per centimetre. */
@@ -34,6 +37,8 @@ interface ViewerState {
   projection: Projection
   orbitDirection: [number, number, number] | null
   setProjection(value: Projection): void
+  presentation: ScenePresentation
+  setPresentation(value: ScenePresentation): void
   setOrbitDirection(direction: [number, number, number]): void
   /** Incremented on every view change so re-selecting a preset re-frames the camera. */
   viewNonce: number
@@ -93,6 +98,8 @@ export const useViewerStore = create<ViewerState>((set) => ({
   mode: 'plan',
   view: 'iso',
   projection: 'perspective',
+  presentation: DEFAULT_SCENE_PRESENTATION,
+  setPresentation: (presentation) => set({ presentation }),
   orbitDirection: null,
   setProjection: (projection) => set({ projection }),
   setOrbitDirection: (orbitDirection) => set((s) => ({ mode: '3d', view: 'iso', orbitDirection, viewNonce: s.viewNonce + 1 })),
@@ -115,7 +122,10 @@ export const useViewerStore = create<ViewerState>((set) => ({
   setCatalogOpen: (catalogOpen) => set({ catalogOpen }),
   setToast: (toast) => set({ toast }),
   setMode: (mode) => set(mode === 'plan' ? { mode, walkthrough: false } : { mode }),
-  setView: (view) => set((s) => ({ mode: '3d', view, orbitDirection: null, projection: view === 'iso' || view === 'interior' ? 'perspective' : 'orthographic', viewNonce: s.viewNonce + 1 })),
+  setView: (view) => set((s) => ({
+    mode: '3d', view, orbitDirection: null, viewNonce: s.viewNonce + 1,
+    projection: view === 'iso' || view === 'catalogue' || view === 'interior' ? 'perspective' : 'orthographic',
+  })),
   toggle: (key) => set((s) => {
     const value = !s[key]
     if (key === 'showContext') {

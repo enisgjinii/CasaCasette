@@ -63,6 +63,8 @@ The 2D mode switches between the editable floor plan, a read-only elevation of e
 
 The Bologna 3×3 and 4×3 presets use the published 122 × 177 cm double door, two 45 × 180 cm fixed sidelights and one 125 × 78 cm double side window. The manufacturer photos inform the glazing grids and finishes. The positions and sidelight sill height are modeled estimates. The Venezia and Padova presets use glazed double doors on their angled faces. Padova's door is modeled at 129 cm wide because the published 131 cm width exceeds the available opening on the prototype's angled wall.
 
+The Venezia 3×3 preset uses a 1.10 m corner cut derived from the 1.90 m straight runs on the published 3.00 m plan. Official presets use the published roof board thickness where the specifications provide it. Roof fascia, shingle surfaces and hip caps are visual details based on the catalogue images. [Venezia technical sheet](https://www.casacasette.it/storage/attachment/qNy8Cn1Arekbb4dvRk5yHLma9WAElOZj8X87QSHU.pdf)
+
 ## Contextual 3D staging
 
 Selecting **Customize this model** opens the 3D view. Staging follows the product and fits its current dimensions. Select an object to move or rotate it, enter coordinates, hide it, duplicate it, replace it within its category, or remove it. Customized arrangements save with the project and support undo and redo. The global visibility preference stays in the browser. Illustrative objects are excluded from structural quantities, the estimate and technical drawings. See the [asset inventory](../public/models/contextual/README.md).
@@ -70,6 +72,8 @@ Selecting **Customize this model** opens the 3D view. Staging follows the produc
 ## Viewport navigation and editing
 
 The 3D viewport supports orbit, pan, cursor-centred zoom, pinch and true orthographic elevations. The view menu switches projection, fits the structure or scene, and focuses a selected object. The orientation cube tracks the camera and selects faces, upper edges and corners. Pointer input interrupts a camera transition. Perspective and orthographic switching preserve target and apparent scale.
+
+Opening an official preset starts in the lower **Catalogue** camera view. **Isometric** remains available in the view menu. **Environment and light** offers garden, neutral studio and evening lighting, plus exposure and shadows.
 
 The viewport tool menu provides Select, Move, Rotate and Pan. In Move mode, dragging a selected opening previews a snapped wall-local position and commits once when valid. Furniture and illustrative objects use horizontal translation and quarter-turn rotation handles. Width, depth and total height labels can be edited inline. Escape cancels the active interaction. Shortcuts are V, M, R, H and F.
 

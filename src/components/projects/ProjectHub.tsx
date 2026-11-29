@@ -60,7 +60,7 @@ export function ProjectHub({ open, onOpenChange, initialTab = 'projects', onMess
     load(instantiateOfficialProduct(id))
     const viewer = useViewerStore.getState()
     if (viewer.walkthrough) viewer.setWalkthrough(false)
-    viewer.setView('iso')
+    viewer.setView('catalogue')
     onOpenChange(false)
     onMessage?.(t('tpl.loaded'))
   }
