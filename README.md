@@ -101,3 +101,16 @@ Key decisions:
 - Their website lists a 70 mm wall option; the brief specifies 28/35/45/58, so 70 mm is not offered.
 
 See `DEMO_SCOPE.md`, `PRICING_ENGINE.md`, `CLIENT_DEMO.md`.
+
+---
+
+## Author & maintainer
+
+**Enis Gjini** — Full-Stack Engineer & founder of [ANEN Builds](https://anenbuilds.com)  
+Kosovo · Available worldwide
+
+I build software for products that don't fit into templates — real-time 3D configurators, custom commerce platforms, business software and AI-powered tools — from the first interface to the infrastructure behind it.
+
+**CasaCasette — Parametric Cabin Designer** is part of my project portfolio. It is built with React, Three.js, Vite, Tailwind, TypeScript. See [AUTHOR.md](AUTHOR.md) for my full profile.
+
+[GitHub](https://github.com/enisgjinii) · [Portfolio](https://enis-gjini.framer.website/) · [ANEN Builds](https://anenbuilds.com) · [LinkedIn](https://linkedin.com/in/enisgjinii) · [hello@enis.dev](mailto:hello@enis.dev)
